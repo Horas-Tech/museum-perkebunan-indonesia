@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Models\Collection;
+use App\Models\CollectionCategory;
+use Illuminate\Http\Request;
+
+class CollectionController extends Controller
+{
+    public function index(Request $request)
+    {
+        $sort = $request->get('sort', 'newest');
+        $query = Collection::with('category');
+
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
+        if ($sort === 'popular') {
+            $query->orderBy('view_count', 'desc');
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $collections = $query->paginate(12);
+        $categories = CollectionCategory::all();
+
+        // $carousels shared via View Composer in AppServiceProvider
+        return view('user.collection', compact('collections', 'categories', 'sort'));
+    }
+
+    public function show($id)
+    {
+        $collection = Collection::with('category')->findOrFail($id);
+
+        // Increment view count (once per session)
+        $sessionKey = 'viewed_collection_' . $collection->id;
+        if (!session()->has($sessionKey)) {
+            $collection->increment('view_count');
+            session([$sessionKey => true]);
+        }
+
+        // Related collections (same category, exclude current)
+        $related = Collection::where('category_id', $collection->category_id)
+            ->where('id', '!=', $collection->id)
+            ->limit(4)
+            ->get();
+
+        // $carousels shared via View Composer in AppServiceProvider
+        return view('user.collection-detail', compact('collection', 'related'));
+    }
+}

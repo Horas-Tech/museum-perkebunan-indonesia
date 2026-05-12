@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreNewsRequest;
+use App\Http\Requests\Admin\UpdateNewsRequest;
+use App\Models\News;
+use App\Models\NewsImage;
+use App\Models\Tag;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class NewsController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = News::with('tags')->latest();
+
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
+
+        $news = $query->paginate(10);
+        return view('admin.news', compact('news'));
+    }
+
+    public function create()
+    {
+        $tags = Tag::all();
+        return view('admin.news-form', compact('tags'));
+    }
+
+    public function store(StoreNewsRequest $request)
+    {
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($request, $validated) {
+            // Generate unique slug with collision check
+            $baseSlug = Str::slug($validated['title']);
+            $slug = $baseSlug;
+            $counter = 1;
+            while (News::withTrashed()->where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $counter++;
+            }
+
+            $news = News::create([
+                'title' => $validated['title'],
+                'slug' => $slug,
+                'author' => $validated['author'],
+                'quote' => $validated['quote'] ?? null,
+                'content' => $validated['content'],
+            ]);
+
+            // Handle images
+            for ($i = 1; $i <= 3; $i++) {
+                if ($request->hasFile("image_{$i}")) {
+                    $path = $request->file("image_{$i}")->store('news', 'public');
+                    NewsImage::create([
+                        'news_id' => $news->id,
+                        'image' => $path,
+                        'position' => $i,
+                    ]);
+                }
+            }
+
+            // Handle tags
+            if ($request->filled('tags')) {
+                $tagNames = array_map('trim', explode(',', $request->tags));
+                $tagIds = [];
+                foreach ($tagNames as $name) {
+                    if (empty($name)) continue;
+                    $tag = Tag::firstOrCreate(
+                        ['slug' => Str::slug($name)],
+                        ['name' => $name]
+                    );
+                    $tagIds[] = $tag->id;
+                }
+                $news->tags()->sync($tagIds);
+            }
+
+            // Handle subsections
+            if ($request->has('subsections')) {
+                foreach ($request->subsections as $index => $sub) {
+                    if (!empty($sub['title']) && !empty($sub['content'])) {
+                        $news->subsections()->create([
+                            'title' => $sub['title'],
+                            'content' => $sub['content'],
+                            'sort_order' => $index + 1,
+                        ]);
+                    }
+                }
+            }
+        });
+
+        return redirect()->route('admin.news.index')
+            ->with('success', 'Berita berhasil ditambahkan.');
+    }
+
+    public function edit(News $news)
+    {
+        $news->load('images', 'tags', 'subsections');
+        $tags = Tag::all();
+        return view('admin.news-form', compact('news', 'tags'));
+    }
+
+    public function update(UpdateNewsRequest $request, News $news)
+    {
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($request, $validated, $news) {
+            $news->update([
+                'title' => $validated['title'],
+                'author' => $validated['author'],
+                'quote' => $validated['quote'] ?? null,
+                'content' => $validated['content'],
+            ]);
+
+            // Handle images
+            for ($i = 1; $i <= 3; $i++) {
+                if ($request->hasFile("image_{$i}")) {
+                    $existing = $news->images()->where('position', $i)->first();
+                    if ($existing) {
+                        Storage::disk('public')->delete($existing->image);
+                        $existing->delete();
+                    }
+                    $path = $request->file("image_{$i}")->store('news', 'public');
+                    NewsImage::create([
+                        'news_id' => $news->id,
+                        'image' => $path,
+                        'position' => $i,
+                    ]);
+                }
+            }
+
+            // Handle tags
+            if ($request->filled('tags')) {
+                $tagNames = array_map('trim', explode(',', $request->tags));
+                $tagIds = [];
+                foreach ($tagNames as $name) {
+                    if (empty($name)) continue;
+                    $tag = Tag::firstOrCreate(
+                        ['slug' => Str::slug($name)],
+                        ['name' => $name]
+                    );
+                    $tagIds[] = $tag->id;
+                }
+                $news->tags()->sync($tagIds);
+            } else {
+                $news->tags()->detach();
+            }
+
+            // Handle subsections
+            $news->subsections()->delete();
+            if ($request->has('subsections')) {
+                foreach ($request->subsections as $index => $sub) {
+                    if (!empty($sub['title']) && !empty($sub['content'])) {
+                        $news->subsections()->create([
+                            'title' => $sub['title'],
+                            'content' => $sub['content'],
+                            'sort_order' => $index + 1,
+                        ]);
+                    }
+                }
+            }
+        });
+
+        return redirect()->route('admin.news.index')
+            ->with('success', 'Berita berhasil diperbarui.');
+    }
+
+    public function destroy(News $news)
+    {
+        foreach ($news->images as $image) {
+            Storage::disk('public')->delete($image->image);
+        }
+        $news->delete();
+
+        return redirect()->route('admin.news.index')
+            ->with('success', 'Berita berhasil dihapus.');
+    }
+}

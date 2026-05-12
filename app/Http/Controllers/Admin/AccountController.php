@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class AccountController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = User::query();
+        $currentUser = auth()->user();
+
+        // Admin users cannot see owner accounts
+        if ($currentUser->role === 'admin') {
+            $query->where('role', '!=', 'owner');
+        }
+
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('full_name', 'like', '%' . $request->search . '%')
+                  ->orWhere('username', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        $accounts = $query->orderBy('created_at', 'desc')->paginate(10);
+        return view('admin.accounts', compact('accounts'));
+    }
+
+    public function create()
+    {
+        $roles = $this->getAvailableRoles();
+        return view('admin.accounts-form', compact('roles'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'full_name' => 'required|string|max:255',
+            'username' => 'required|string|max:100|unique:users,username',
+            'password' => 'required|string|min:6|confirmed',
+            'role' => ['required', Rule::in($this->getAvailableRoles())],
+        ]);
+
+        // Password will be auto-hashed by User model's 'hashed' cast
+
+        User::create($validated);
+
+        return redirect()->route('admin.accounts.index')
+            ->with('success', 'Akun berhasil ditambahkan.');
+    }
+
+    public function edit(User $account)
+    {
+        $this->authorizeAccess($account);
+        $roles = $this->getAvailableRoles();
+        return view('admin.accounts-form', compact('account', 'roles'));
+    }
+
+    public function update(Request $request, User $account)
+    {
+        $this->authorizeAccess($account);
+
+        $validated = $request->validate([
+            'full_name' => 'required|string|max:255',
+            'username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($account->id)],
+            'password' => 'nullable|string|min:6|confirmed',
+            'role' => ['required', Rule::in($this->getAvailableRoles())],
+        ]);
+
+        // Password will be auto-hashed by User model's 'hashed' cast
+        if (empty($validated['password'])) {
+            unset($validated['password']);
+        }
+
+        $account->update($validated);
+
+        return redirect()->route('admin.accounts.index')
+            ->with('success', 'Akun berhasil diperbarui.');
+    }
+
+    public function destroy(User $account)
+    {
+        $this->authorizeAccess($account);
+
+        if ($account->id === auth()->id()) {
+            return back()->with('error', 'Tidak dapat menghapus akun sendiri.');
+        }
+
+        $account->delete();
+
+        return redirect()->route('admin.accounts.index')
+            ->with('success', 'Akun berhasil dihapus.');
+    }
+
+    private function getAvailableRoles(): array
+    {
+        if (auth()->user()->role === 'owner') {
+            return ['owner', 'admin', 'staff'];
+        }
+        return ['admin', 'staff'];
+    }
+
+    private function authorizeAccess(User $account): void
+    {
+        if (auth()->user()->role === 'admin' && $account->role === 'owner') {
+            abort(403, 'Anda tidak memiliki akses.');
+        }
+    }
+}

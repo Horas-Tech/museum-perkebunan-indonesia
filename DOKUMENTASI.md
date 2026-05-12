@@ -1,0 +1,562 @@
+# Dokumentasi Teknis — MUSPERIN (Museum Perkebunan Indonesia)
+
+> Dokumen ini dibuat untuk keperluan **handover** kepada developer baru.
+
+---
+
+## 1. Gambaran Umum Project
+
+### Fungsi Utama
+Website resmi **Museum Perkebunan Indonesia (Musperin)** — sebuah CMS (Content Management System) untuk mengelola dan menampilkan informasi museum kepada publik, meliputi: koleksi museum, berita/artikel, kegiatan/event, profil organisasi, dan carousel homepage.
+
+### Target Pengguna
+| Peran | Deskripsi |
+|-------|-----------|
+| **Pengunjung (Public)** | Masyarakat umum yang mengakses informasi museum |
+| **Owner** | Pemilik/pengelola tertinggi — akses penuh ke semua fitur admin termasuk manajemen akun |
+| **Admin** | Pengelola konten — akses ke semua fitur kecuali tidak bisa melihat/mengedit akun Owner |
+| **Staff** | Pengelola konten dasar — akses ke semua fitur konten, **tidak bisa** mengakses manajemen akun |
+
+### Teknologi / Stack
+
+| Komponen | Teknologi | Versi |
+|----------|-----------|-------|
+| Backend Framework | Laravel | 13.x |
+| Bahasa | PHP | ≥ 8.3 |
+| Database (Production) | MySQL | 5.7+ / 8.x |
+| Database (Dev/Test) | SQLite | - |
+| Frontend Build | Vite | 8.x |
+| CSS Framework | TailwindCSS | 4.x |
+| Frontend Library | jQuery, Slick Carousel, Chart.js | - |
+| Font | Google Fonts (Poppins, Roboto) | - |
+| Icon | Font Awesome | 6.x |
+| Testing | PHPUnit | 12.x |
+
+---
+
+## 2. Cara Menjalankan Project (Getting Started)
+
+### Prasyarat
+- **PHP** ≥ 8.3 (dengan ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`)
+- **Composer** ≥ 2.x
+- **Node.js** ≥ 18.x & **npm** ≥ 9.x
+- **MySQL** 5.7+ atau 8.x (untuk production)
+- **Git**
+
+### Langkah Setup
+
+```bash
+# 1. Clone repository
+git clone <repo-url> musperin
+cd musperin
+
+# 2. Install dependency PHP
+composer install
+
+# 3. Copy file environment
+cp .env.example .env
+
+# 4. Generate application key
+php artisan key:generate
+
+# 5. Konfigurasi database di file .env (lihat bagian Environment Variable)
+
+# 6. Jalankan migrasi & seeder
+php artisan migrate --seed
+
+# 7. Buat symbolic link untuk storage
+php artisan storage:link
+
+# 8. Install dependency Node.js
+npm install
+```
+
+### Menjalankan Development Server
+
+```bash
+# Cara cepat (menjalankan semua service sekaligus):
+composer dev
+# Ini menjalankan: php artisan serve, queue:listen, pail (log), dan vite secara bersamaan
+
+# Atau jalankan manual satu per satu:
+php artisan serve          # Backend di http://localhost:8000
+npm run dev                # Vite dev server (hot reload)
+php artisan queue:listen   # Queue worker
+```
+
+### Build Production
+
+```bash
+npm run build
+```
+
+### Konfigurasi Environment Variable (.env)
+
+| Variable | Deskripsi | Contoh |
+|----------|-----------|--------|
+| `APP_NAME` | Nama aplikasi | `Musperin` |
+| `APP_ENV` | Environment | `local` / `production` |
+| `APP_DEBUG` | Mode debug | `true` / `false` |
+| `APP_URL` | URL aplikasi | `http://localhost` |
+| `DB_CONNECTION` | Driver database | `mysql` / `sqlite` |
+| `DB_HOST` | Host database | `127.0.0.1` |
+| `DB_PORT` | Port database | `3306` |
+| `DB_DATABASE` | Nama database | `musperin` |
+| `DB_USERNAME` | Username DB | `root` |
+| `DB_PASSWORD` | Password DB | `****` |
+| `SESSION_DRIVER` | Driver session | `database` |
+| `QUEUE_CONNECTION` | Driver queue | `database` |
+| `CACHE_STORE` | Driver cache | `database` |
+| `FILESYSTEM_DISK` | Disk penyimpanan file | `local` |
+
+> **Catatan:** Akun admin default dibuat oleh seeder: username `admin`, password `changeme123`, role `owner`. **Segera ganti password setelah deploy.**
+
+---
+
+## 3. Struktur Folder dan File
+
+```
+musperin/
+├── app/
+│   ├── Console/Commands/
+│   │   └── PruneOldData.php          # Artisan command: hapus data lama (visitor & audit log)
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Admin/                # Controller panel admin
+│   │   │   │   ├── AuthController.php        # Login, logout, rate limiting
+│   │   │   │   ├── DashboardController.php   # Dashboard & statistik visitor
+│   │   │   │   ├── CollectionController.php  # CRUD koleksi museum
+│   │   │   │   ├── NewsController.php        # CRUD berita (+ gambar, tag, subsection)
+│   │   │   │   ├── ActivityController.php    # CRUD kegiatan/event
+│   │   │   │   ├── CarouselController.php    # CRUD carousel homepage
+│   │   │   │   ├── AccountController.php     # CRUD akun admin (role-based)
+│   │   │   │   ├── AuditLogController.php    # Histori perubahan data
+│   │   │   │   ├── ProfileController.php     # Halaman profil (index)
+│   │   │   │   └── Profile/                  # Sub-controller profil
+│   │   │   │       ├── HistoryController.php
+│   │   │   │       ├── VisionController.php
+│   │   │   │       ├── OrgMemberController.php
+│   │   │   │       ├── LocationController.php
+│   │   │   │       ├── AchievementController.php
+│   │   │   │       └── PartnerController.php
+│   │   │   └── User/                 # Controller halaman publik
+│   │   │       ├── HomeController.php        # Homepage
+│   │   │       ├── CollectionController.php  # Halaman koleksi publik
+│   │   │       ├── NewsController.php        # Halaman berita publik
+│   │   │       ├── ActivityController.php    # Halaman kegiatan publik
+│   │   │       ├── ProfileController.php     # Halaman profil publik
+│   │   │       └── ShareController.php       # API share berita
+│   │   ├── Middleware/
+│   │   │   ├── AdminAuth.php         # Cek login admin
+│   │   │   ├── RoleAccess.php        # Cek role (owner/admin/staff)
+│   │   │   └── TrackVisitor.php      # Tracking pengunjung via cookie
+│   │   └── Requests/Admin/           # Form Request validation
+│   ├── Models/                       # 18 Eloquent model (lihat bagian Database)
+│   ├── Observers/
+│   │   └── AuditObserver.php         # Auto-logging setiap CRUD ke audit_logs
+│   └── Providers/
+│       └── AppServiceProvider.php    # Register observer & view composer
+├── database/
+│   ├── migrations/                   # 22 file migrasi
+│   └── seeders/
+│       └── DatabaseSeeder.php        # Seed akun owner + kategori koleksi
+├── resources/views/
+│   ├── layouts/
+│   │   ├── admin.blade.php           # Layout utama admin (sidebar, flash msg)
+│   │   └── user.blade.php            # Layout utama publik (header, footer)
+│   ├── admin/                        # 13 view admin (dashboard, form, list, login)
+│   ├── user/                         # 7 view publik (home, koleksi, berita, profil, dll)
+│   ├── partials/                     # Komponen reusable (sidebar, header, footer, pagination)
+│   └── errors/                       # Custom error pages (403, 404, 500)
+├── public/
+│   ├── css/admin/                    # 14 file CSS admin
+│   ├── css/user/                     # 14 file CSS publik
+│   ├── js/admin/                     # 10 file JS admin
+│   ├── js/user/                      # 10 file JS publik
+│   └── images/                       # Asset gambar statis (logo, carousel, dll)
+├── routes/
+│   ├── web.php                       # Semua route (user + admin)
+│   └── console.php                   # Schedule: prune data harian jam 02:00
+├── tests/Feature/                    # 5 file test (Auth, RoleAccess, PublicPage, ShareApi)
+├── .env.example                      # Template environment
+├── composer.json                     # Dependency PHP
+├── package.json                      # Dependency Node.js
+└── vite.config.js                    # Konfigurasi Vite + TailwindCSS
+```
+
+---
+
+## 4. Alur Kerja Sistem (Flow)
+
+### 4.1 Alur Request Secara Umum
+
+```
+Browser → Route (web.php) → Middleware → Controller → Model/DB → Blade View → Response
+```
+
+### 4.2 Alur Autentikasi Admin
+
+```
+1. User akses /admin/* (route apapun)
+2. Middleware AdminAuth cek auth()->check()
+   ├── Tidak login → redirect ke /admin/login
+   └── Sudah login → lanjut ke controller
+3. Di halaman login:
+   - Rate limiting: max 5 percobaan/menit per IP+username
+   - Validasi credentials via Auth::attempt()
+   - Session regeneration setelah login sukses
+4. Logout: session invalidate + token regenerate → redirect ke login
+```
+
+### 4.3 Alur Role-Based Access
+
+```
+User login → Middleware RoleAccess cek role
+├── Route /admin/akun/* → hanya role 'owner' dan 'admin'
+│   └── Admin tidak bisa lihat/edit akun owner (filter di controller)
+├── Route admin lainnya → semua role (owner, admin, staff)
+└── Tidak punya akses → HTTP 403
+```
+
+### 4.4 Alur Tracking Pengunjung
+
+```
+1. Pengunjung akses halaman publik (/, /koleksi, /berita, dll)
+2. Middleware TrackVisitor:
+   - Cek cookie 'musperin_visitor_id'
+   - Jika tidak ada → buat UUID baru sebagai session_id
+   - Cek apakah sudah dicatat hari ini (unique per session_id + tanggal)
+   - Jika belum → simpan record ke tabel visitors
+   - Set cookie berlaku sampai akhir bulan
+```
+
+### 4.5 Alur Audit Log (Otomatis)
+
+```
+1. Admin melakukan operasi CRUD pada model tertentu
+2. AuditObserver (terdaftar di AppServiceProvider) menangkap event:
+   - created → log data baru
+   - updated → log data lama & perubahan
+   - deleted → log data yang dihapus
+3. Record disimpan ke tabel audit_logs dengan info: user, aksi, target, deskripsi, values
+```
+
+Model yang di-observe: `Collection`, `News`, `Activity`, `User`, `Carousel`, `OrgMember`
+
+---
+
+## 5. Penjelasan Fitur Utama
+
+### Halaman Publik (User-Facing)
+
+| Fitur | Route | Deskripsi |
+|-------|-------|-----------|
+| **Homepage** | `/` | Menampilkan carousel aktif (max 3) + 3 item terbaru dari koleksi/berita/kegiatan |
+| **Koleksi Museum** | `/koleksi` | Daftar koleksi museum dengan detail per item (`/koleksi/{id}`) |
+| **Berita** | `/berita` | Daftar berita/artikel, detail via slug (`/berita/{slug}`) |
+| **Kegiatan** | `/kegiatan` | Daftar kegiatan/event museum (permanent & special) |
+| **Profil Museum** | `/profil` | Sejarah, visi-misi, struktur organisasi, lokasi, prestasi, mitra |
+| **Share Berita** | `POST /api/berita/{slug}/share` | API increment share count (rate limited: 10 req/menit) |
+
+### Panel Admin
+
+| Fitur | Route | Deskripsi |
+|-------|-------|-----------|
+| **Dashboard** | `/admin` | Statistik: visitor bulanan, total konten, grafik visitor per jam (Chart.js) |
+| **Kelola Koleksi** | `/admin/koleksi` | CRUD koleksi museum + upload gambar + kategori |
+| **Kelola Berita** | `/admin/berita` | CRUD berita + multi gambar (max 3) + tag + subsection |
+| **Kelola Kegiatan** | `/admin/kegiatan` | CRUD kegiatan + filter tipe (permanent/special) |
+| **Kelola Carousel** | `/admin/carousel` | Upload, urutan, toggle aktif/nonaktif (max 3 aktif) |
+| **Kelola Profil** | `/admin/profil` | Sejarah, visi-misi, struktur organisasi, lokasi, prestasi, mitra |
+| **Kelola Akun** | `/admin/akun` | CRUD akun admin (hanya Owner & Admin). Owner bisa buat semua role |
+| **Histori Audit** | `/admin/histori` | Log semua perubahan data + filter (aksi, objek, role, tanggal) |
+
+---
+
+## 6. API / Endpoint
+
+### Endpoint Publik
+
+| Method | Endpoint | Deskripsi | Response |
+|--------|----------|-----------|----------|
+| `GET` | `/` | Homepage | HTML |
+| `GET` | `/koleksi` | Daftar koleksi | HTML |
+| `GET` | `/koleksi/{id}` | Detail koleksi | HTML |
+| `GET` | `/berita` | Daftar berita | HTML |
+| `GET` | `/berita/{slug}` | Detail berita | HTML |
+| `GET` | `/kegiatan` | Daftar kegiatan | HTML |
+| `GET` | `/profil` | Profil museum | HTML |
+| `POST` | `/api/berita/{slug}/share` | Increment share count | `{"success": true, "new_count": 5}` |
+
+### Endpoint Admin (Dilindungi Middleware `AdminAuth`)
+
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET/POST` | `/admin/login` | Halaman & proses login |
+| `POST` | `/admin/logout` | Logout |
+| `GET` | `/admin` | Dashboard |
+| `GET` | `/admin/api/visitors-today` | JSON data visitor per jam hari ini |
+| `GET/POST` | `/admin/koleksi[/create]` | List & create koleksi |
+| `GET/PUT` | `/admin/koleksi/{id}/edit` | Edit koleksi |
+| `DELETE` | `/admin/koleksi/{id}` | Hapus koleksi |
+| `GET/POST` | `/admin/berita[/create]` | List & create berita |
+| `GET/PUT` | `/admin/berita/{id}/edit` | Edit berita |
+| `DELETE` | `/admin/berita/{id}` | Hapus berita |
+| `GET/POST` | `/admin/kegiatan[/create]` | List & create kegiatan |
+| `GET/PUT` | `/admin/kegiatan/{id}/edit` | Edit kegiatan |
+| `DELETE` | `/admin/kegiatan/{id}` | Hapus kegiatan |
+| `GET/POST` | `/admin/carousel` | List & upload carousel |
+| `PUT/PATCH` | `/admin/carousel/{id}` | Update carousel |
+| `PATCH` | `/admin/carousel/{id}/toggle` | Toggle aktif/nonaktif |
+| `DELETE` | `/admin/carousel/{id}` | Hapus carousel |
+| `GET` | `/admin/profil` | Halaman kelola profil |
+| `POST/PUT/DELETE` | `/admin/profil/history[/{id}]` | CRUD sejarah |
+| `PUT` | `/admin/profil/vision` | Update visi-misi |
+| `POST/PUT/DELETE` | `/admin/profil/org-member[/{id}]` | CRUD anggota organisasi |
+| `POST/PUT/DELETE` | `/admin/profil/location[/{id}]` | CRUD lokasi |
+| `POST/PUT/DELETE` | `/admin/profil/achievement[/{id}]` | CRUD prestasi |
+| `POST/PUT/DELETE` | `/admin/profil/partner[/{id}]` | CRUD mitra |
+| `GET/POST` | `/admin/akun[/create]` | List & create akun ⚠️ Owner & Admin only |
+| `GET/PUT` | `/admin/akun/{id}/edit` | Edit akun ⚠️ Owner & Admin only |
+| `DELETE` | `/admin/akun/{id}` | Hapus akun ⚠️ Owner & Admin only |
+| `GET` | `/admin/histori` | Audit log |
+
+---
+
+## 7. Database & Model Data
+
+### Diagram Relasi (ERD Singkat)
+
+```
+users ──1:N──> audit_logs
+
+collection_categories ──1:N──> collections
+
+news ──1:N──> news_images
+news ──1:N──> news_subsections
+news ──N:N──> tags  (pivot: news_tag)
+
+visitors (standalone)
+carousels (standalone)
+activities (standalone)
+
+profile_histories (standalone)
+profile_history_images (standalone)
+profile_vision_missions (standalone)
+org_members (standalone)
+profile_locations (standalone)
+profile_achievements (standalone)
+profile_partners (standalone)
+```
+
+### Skema Tabel
+
+#### `users`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | Auto increment |
+| full_name | string | Nama lengkap |
+| username | string UNIQUE | Username login |
+| password | string | Hashed (auto via cast) |
+| role | enum(`owner`,`admin`,`staff`) | Default: `staff` |
+| timestamps | | created_at, updated_at |
+
+#### `collections`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| name | string | Nama koleksi |
+| category_id | FK → collection_categories | Nullable |
+| description | text | Deskripsi |
+| image | string | Path gambar di storage |
+| view_count | unsigned int | Default: 0 |
+| timestamps + soft_deletes | | |
+
+#### `collection_categories`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| name | string UNIQUE | Nama kategori |
+| timestamps | | |
+
+Kategori default (dari seeder): Peralatan Dapur, Peralatan Pertanian, Peralatan Kantor, Peralatan Rumah Tangga, Dokumen Sejarah, Foto Sejarah.
+
+#### `news`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| title | string | Judul berita |
+| slug | string UNIQUE | URL-friendly identifier |
+| author | string | Nama penulis |
+| quote | text nullable | Kutipan |
+| content | longText | Isi berita |
+| share_count | unsigned int | Default: 0 |
+| view_count | unsigned int | Default: 0 |
+| timestamps + soft_deletes | | |
+
+#### `news_images`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| news_id | FK → news | Cascade delete |
+| image | string | Path gambar |
+| position | tinyint unsigned | Posisi gambar (1-3) |
+| caption | string nullable | Keterangan gambar |
+
+#### `news_subsections`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| news_id | FK → news | Cascade delete |
+| title | string | Judul sub-bagian |
+| content | text | Isi sub-bagian |
+| sort_order | tinyint unsigned | Urutan |
+
+#### `tags` & `news_tag` (pivot)
+| Tabel | Kolom | Keterangan |
+|-------|-------|------------|
+| tags | id, name, slug | Tag berita |
+| news_tag | news_id, tag_id | Pivot many-to-many (composite PK) |
+
+#### `activities`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| name | string | Nama kegiatan |
+| type | enum(`permanent`,`special`) | Jenis kegiatan |
+| start_date | date nullable | Tanggal mulai |
+| end_date | date nullable | Tanggal selesai |
+| description | text | Deskripsi |
+| image | string | Path gambar |
+| status | enum(`active`,`inactive`) | Default: `active` |
+| timestamps + soft_deletes | | |
+
+#### `carousels`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| image | string | Path gambar |
+| sort_order | tinyint unsigned | Default: 0 |
+| is_active | boolean | Default: true. Max 3 aktif |
+
+#### `visitors`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| session_id | string(100) | UUID dari cookie |
+| ip_address | string(45) | IP pengunjung |
+| visited_date | date | Tanggal kunjungan |
+| visited_hour | tinyint unsigned | Jam kunjungan (0-23) |
+| UNIQUE constraint | | (session_id, visited_date) |
+
+#### `audit_logs`
+| Kolom | Tipe | Keterangan |
+|-------|------|------------|
+| id | bigint PK | |
+| user_id | FK → users nullable | Null on delete |
+| action | string(50) | `created` / `updated` / `deleted` |
+| target_type | string(100) | Full class name model |
+| target_id | bigint nullable | ID record target |
+| description | text | Deskripsi aksi dalam bahasa Indonesia |
+| old_values | JSON nullable | Data sebelum perubahan |
+| new_values | JSON nullable | Data sesudah perubahan |
+
+#### Tabel Profil Museum
+| Tabel | Kolom Utama |
+|-------|-------------|
+| `profile_histories` | year, title, description |
+| `profile_history_images` | image, caption |
+| `profile_vision_missions` | vision (text), missions (JSON array) |
+| `org_members` | name, position_title, photo, position_number, is_staff, staff_division, staff_count, details |
+| `profile_locations` | name, address, operating_hours, phone, facilities (JSON), map_embed |
+| `profile_achievements` | year, title, description, image, category |
+| `profile_partners` | name, logo |
+
+---
+
+## 8. Hal Penting Lainnya
+
+### Scheduled Task (Cron Job)
+Terdapat satu scheduled command yang **harus** di-setup di server production:
+
+```bash
+# Tambahkan ke crontab:
+* * * * * cd /path-to-project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+**Command yang terjadwal:**
+- `app:prune-old-data` — berjalan **setiap hari jam 02:00**
+  - Hapus data `visitors` lebih dari 90 hari
+  - Hapus data `audit_logs` lebih dari 365 hari
+  - Bisa dikustomisasi: `php artisan app:prune-old-data --visitor-days=60 --audit-days=180`
+
+### File Upload & Storage
+- Semua file upload disimpan di `storage/app/public/` melalui disk `public`
+- Sub-folder: `collections/`, `news/`, `activities/`, `carousels/`
+- **Wajib** jalankan `php artisan storage:link` agar file bisa diakses publik
+- Format gambar yang diterima: `jpg, jpeg, png, webp` — max **5MB** (carousel)
+
+### Akun & Akses Default
+| Akun | Username | Password | Role |
+|------|----------|----------|------|
+| Default Owner | `admin` | `changeme123` | owner |
+
+> ⚠️ **PENTING:** Ganti password default segera setelah deployment!
+
+### Fitur Keamanan yang Sudah Diterapkan
+- **Rate Limiting Login:** Max 5 percobaan/menit per IP + username
+- **Session Regeneration:** Setelah login sukses
+- **Session Invalidation:** Setelah logout
+- **CSRF Protection:** Otomatis oleh Laravel di semua form POST/PUT/DELETE
+- **Password Auto-Hashing:** Melalui `hashed` cast di model User
+- **Soft Deletes:** Untuk `news`, `collections`, `activities` — data tidak benar-benar hilang
+- **Role-Based Access:** Middleware `RoleAccess` membatasi akses per role
+- **Throttle API:** Share endpoint dibatasi 10 request/menit
+
+### Testing
+```bash
+# Jalankan semua test
+php artisan test
+
+# Test yang tersedia:
+# - AuthTest          → Login, logout, rate limiting, redirect
+# - RoleAccessTest    → Akses per role (owner/admin/staff)
+# - PublicPageTest    → Halaman publik accessible
+# - ShareApiTest      → API share berita
+# - ExampleTest       → Contoh dasar
+```
+
+### Troubleshooting
+
+| Masalah | Solusi |
+|---------|--------|
+| **Gambar tidak muncul** | Jalankan `php artisan storage:link`. Pastikan folder `storage/app/public` writable |
+| **Login gagal terus** | Cek apakah terkena rate limit. Tunggu 60 detik atau clear cache: `php artisan cache:clear` |
+| **Migration error** | Pastikan database sudah dibuat. Cek kredensial di `.env`. Untuk dev bisa pakai `DB_CONNECTION=sqlite` |
+| **Vite error / CSS tidak load** | Jalankan `npm run dev` (development) atau `npm run build` (production) |
+| **Queue job tidak berjalan** | Jalankan `php artisan queue:listen` atau gunakan `composer dev` |
+| **Session expired / CSRF mismatch** | Clear session: `php artisan session:table && php artisan migrate`. Atau clear browser cookies |
+| **Error 500 di production** | Set `APP_DEBUG=false`, cek log di `storage/logs/laravel.log` |
+| **Carousel tidak tampil** | Pastikan ada minimal 1 carousel dengan `is_active = true`. Max 3 carousel aktif |
+
+### Dependency External (CDN)
+Website menggunakan beberapa library dari CDN — **butuh koneksi internet**:
+- Font Awesome 6.x (ikon)
+- Google Fonts: Poppins (publik), Roboto (admin)
+- jQuery 3.6 (publik)
+- Slick Carousel 1.8.1 (publik)
+- Chart.js (admin dashboard)
+
+### Catatan Deployment Production
+1. Set `APP_ENV=production` dan `APP_DEBUG=false`
+2. Jalankan `composer install --optimize-autoloader --no-dev`
+3. Jalankan `npm run build`
+4. Jalankan `php artisan config:cache && php artisan route:cache && php artisan view:cache`
+5. Setup cron job untuk scheduler
+6. Pastikan folder `storage/` dan `bootstrap/cache/` writable oleh web server
+7. Setup queue worker (supervisor recommended untuk production)
+
+---
+
+*Dokumentasi ini di-generate pada: Mei 2026*
+*Versi Laravel: 13.x | PHP: ≥ 8.3*
