@@ -1,20 +1,12 @@
 @extends('layouts.user')
 @section('title', 'Berita - Museum Perkebunan Indonesia')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/user/caraousel.css') }}">
-<link rel="stylesheet" href="{{ asset('css/user/news.css') }}">
+@vite('resources/css/musperin-user-news.css')
 @endpush
 
 @section('content')
 <!-- Carousel -->
-<div class="carousel">
-    @forelse($carousels as $index => $carousel)
-    <div><img src="{{ asset('storage/' . $carousel->image) }}" alt="Carousel {{ $index + 1 }}"></div>
-    @empty
-    <div><img src="{{ asset('images/carousels/Banner.jpg') }}" alt="Banner Default 1"></div>
-    <div><img src="{{ asset('images/carousels/Banner Museum.jpeg') }}" alt="Banner Default 2"></div>
-    @endforelse
-</div>
+@include('partials.user.carousel')
 
 <section class="news-section">
     <form method="GET" action="{{ route('news.index') }}" class="search-container">
@@ -37,8 +29,8 @@
         <div class="news-card">
             <div class="news-image">
                 @php $heroImage = $item->images->where('position', 1)->first(); @endphp
-                <img src="{{ $heroImage ? asset('storage/' . $heroImage->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->title }}">
-                <div class="news-date">{{ $item->created_at->format('d M Y') }}</div>
+                <img src="{{ $heroImage ? asset('storage/' . $heroImage->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
+                <div class="news-date">{{ $item->created_at->translatedFormat('d M Y') }}</div>
             </div>
             <div class="news-content">
                 @if($item->tags->count() > 0)

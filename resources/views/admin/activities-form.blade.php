@@ -77,7 +77,7 @@
                             <label for="activityType">Jenis Kegiatan <span class="required">*</span></label>
                             <select id="activityType" name="type" required>
                                 <option value="">Pilih Jenis Kegiatan</option>
-                                <option value="temporary" {{ old('type', $activity->type ?? '') === 'temporary' ? 'selected' : '' }}>
+                                <option value="special" {{ old('type', $activity->type ?? '') === 'special' ? 'selected' : '' }}>
                                     Acara Khusus (Temporary)
                                 </option>
                                 <option value="permanent" {{ old('type', $activity->type ?? '') === 'permanent' ? 'selected' : '' }}>

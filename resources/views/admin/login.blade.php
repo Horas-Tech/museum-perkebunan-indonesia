@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Musperin Admin Login</title>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/admin/login.css') }}">
 </head>
@@ -11,7 +12,10 @@
     <div class="container">
         <div class="login-card">
             <div class="branding">
-                <img src="{{ asset('images/logos/logo.png') }}" alt="Logo" class="logo">
+                <picture>
+                    <source srcset="{{ asset('images/logos/logo.webp') }}" type="image/webp">
+                    <img src="{{ asset('images/logos/logo.png') }}" alt="Logo" class="logo" width="120" height="120" fetchpriority="high">
+                </picture>
                 <h1>Admin Panel</h1>
                 <p class="tagline">Selamat datang di sistem administrasi Musperin</p>
             </div>

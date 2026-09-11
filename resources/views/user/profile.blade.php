@@ -1,20 +1,12 @@
 @extends('layouts.user')
 @section('title', 'Profil - Museum Perkebunan Indonesia')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/user/caraousel.css') }}">
-<link rel="stylesheet" href="{{ asset('css/user/profile.css') }}">
+@vite('resources/css/musperin-user-profile.css')
 @endpush
 
 @section('content')
 <!-- Carousel -->
-<div class="carousel">
-    @forelse($carousels as $index => $carousel)
-    <div><img src="{{ asset('storage/' . $carousel->image) }}" alt="Carousel {{ $index + 1 }}"></div>
-    @empty
-    <div><img src="{{ asset('images/carousels/Banner.jpg') }}" alt="Banner Default 1"></div>
-    <div><img src="{{ asset('images/carousels/Banner Museum.jpeg') }}" alt="Banner Default 2"></div>
-    @endforelse
-</div>
+@include('partials.user.carousel')
 
 <!-- Profile Main Content -->
 <main class="profile-container">
@@ -54,7 +46,7 @@
             <div class="history-gallery">
                 @foreach($historyImages->take(2) as $img)
                 <div class="gallery-item">
-                    <img src="{{ asset('storage/' . $img->image) }}" alt="{{ $img->caption ?? 'Foto Sejarah' }}">
+                    <img src="{{ asset('storage/' . $img->image) }}" alt="{{ $img->caption ?? 'Foto Sejarah' }}" loading="lazy" decoding="async">
                     @if($img->caption)<p>{{ $img->caption }}</p>@endif
                 </div>
                 @endforeach
@@ -117,7 +109,7 @@
                 <div class="org-card">
                     <div class="org-avatar">
                         @if($member->photo)
-                        <img src="{{ asset('storage/' . $member->photo) }}" alt="{{ $member->name }}">
+                        <img src="{{ asset('storage/' . $member->photo) }}" alt="{{ $member->name }}" loading="lazy" decoding="async">
                         @else
                         <i class="fas fa-user" style="font-size: 40px; color: white;"></i>
                         @endif
@@ -164,12 +156,12 @@
         <div class="lokasi-container">
             <div class="lokasi-tabs">
                 @foreach($locations as $index => $location)
-                <button class="tab-btn {{ $index == 0 ? 'active' : '' }}" data-tab="loc{{ $location->id }}">{{ $location->name }}</button>
+                <button class="tab-btn {{ $index == 0 ? 'active' : '' }}" data-tab="musperin{{ $index + 1 }}">{{ $location->name }}</button>
                 @endforeach
             </div>
             
             @foreach($locations as $index => $location)
-            <div class="lokasi-content {{ $index == 0 ? 'active' : '' }}" id="loc{{ $location->id }}">
+            <div class="lokasi-content {{ $index == 0 ? 'active' : '' }}" id="musperin{{ $index + 1 }}">
                 <div class="lokasi-detail">
                     <h3><i class="fas {{ $index == 0 ? 'fa-university' : 'fa-building' }}"></i> {{ $location->name }}</h3>
                     <p><i class="fas fa-map-marker-alt"></i> {{ $location->address }}</p>
@@ -178,7 +170,7 @@
                     @if($location->facilities)
                     <p><i class="fas fa-info-circle"></i> Fasilitas: {{ implode(', ', $location->facilities) }}</p>
                     @endif
-                    <a href="#" class="direction-btn"><i class="fas fa-directions"></i> Dapatkan Petunjuk Arah</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($location->address) }}" class="direction-btn" target="_blank" rel="noopener"><i class="fas fa-directions"></i> Dapatkan Petunjuk Arah</a>
                 </div>
                 <div class="lokasi-map">
                     @if($location->map_embed)
@@ -208,7 +200,7 @@
                     <div class="prestasi-item">
                         <div class="prestasi-year">{{ $achievement->year }}</div>
                         <div class="prestasi-image">
-                            <img src="{{ url($achievement->image ? 'storage/'.$achievement->image : 'https://images.unsplash.com/photo-1561070791-2526d30994b5?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=200&w=200') }}" alt="{{ $achievement->title }}">
+                            <img src="{{ Str::startsWith((string) $achievement->image, ['http://', 'https://']) ? $achievement->image : ($achievement->image ? asset('storage/' . $achievement->image) : 'https://images.unsplash.com/photo-1561070791-2526d30994b5?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=200&w=200') }}" alt="{{ $achievement->title }}" loading="lazy" decoding="async">
                         </div>
                         <div class="prestasi-content">
                             <h3>{{ $achievement->title }}</h3>
@@ -237,7 +229,13 @@
         <div class="mitra-carousel">
             @foreach($partners as $partner)
             <div class="mitra-item">
-                <img src="{{ asset('storage/' . $partner->logo) }}" alt="{{ $partner->name }}">
+                @php($partnerWebp = \App\Services\ImageOptimizer::webpPath($partner->logo))
+                <picture>
+                    @if(\Illuminate\Support\Facades\Storage::disk('public')->exists($partnerWebp))
+                    <source srcset="{{ asset('storage/' . $partnerWebp) }}" type="image/webp">
+                    @endif
+                    <img src="{{ asset('storage/' . $partner->logo) }}" alt="{{ $partner->name }}" loading="lazy" decoding="async">
+                </picture>
                 <p>{{ $partner->name }}</p>
             </div>
             @endforeach
@@ -248,5 +246,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/user/profile.js') }}"></script>
+@vite('resources/js/musperin-user-profile.js')
 @endpush

@@ -1,30 +1,22 @@
 @extends('layouts.user')
 @section('title', 'Museum Perkebunan Indonesia')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/user/caraousel.css') }}">
-<link rel="stylesheet" href="{{ asset('css/user/home.css') }}">
+@vite('resources/css/musperin-user-home.css')
 @endpush
 
 @section('content')
 <!-- Carousel -->
-<div class="carousel">
-    @forelse($carousels as $index => $carousel)
-    <div><img src="{{ asset('storage/' . $carousel->image) }}" alt="Carousel {{ $index + 1 }}"></div>
-    @empty
-    <div><img src="{{ asset('images/carousels/Banner.jpg') }}" alt="Banner Default 1"></div>
-    <div><img src="{{ asset('images/carousels/Banner Museum.jpeg') }}" alt="Banner Default 2"></div>
-    @endforelse
-</div>
+@include('partials.user.carousel')
 
 <div class="content custom-content">
   <h1 class="museum-welcome">Selamat Datang di<br><span>Museum Perkebunan Indonesia!</span></h1>
   <div class="museum-buildings">
     <div class="building">
-      <img src="{{ asset('images/profile/bangunan.jpg') }}" alt="Gedung Musperin 1" class="building-img" />
+      <img src="{{ asset('images/profile/bangunan.jpg') }}" alt="Gedung Musperin 1" class="building-img" loading="lazy" decoding="async" />
       <div class="building-label">Gedung 1</div>
     </div>
     <div class="building">
-      <img src="{{ asset('images/profile/musperin 2.jpg') }}" alt="Gedung Musperin 2" class="building-img" />
+      <img src="{{ asset('images/profile/musperin 2.jpg') }}" alt="Gedung Musperin 2" class="building-img" loading="lazy" decoding="async" />
       <div class="building-label">Gedung 2</div>
     </div>
   </div>
@@ -53,7 +45,7 @@
         @forelse($latestItems as $item)
         <div class="news-card">
             <div class="news-image">
-                <img src="{{ $item->image ? asset('storage/' . $item->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->title }}">
+                <img src="{{ $item->image ? asset('storage/' . $item->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
                 <div class="news-badge">
                     @if($item->type === 'koleksi') Koleksi
                     @elseif($item->type === 'kegiatan') Kegiatan
@@ -65,11 +57,11 @@
                 <h3>{{ $item->title }}</h3>
                 <p>{{ Str::limit(strip_tags($item->description), 120) }}</p>
                 <div class="news-meta">
-                    <span><i class="fas fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($item->created_at)->format('d F Y') }}</span>
+                    <span><i class="fas fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($item->created_at)->translatedFormat('d F Y') }}</span>
                     @if($item->type === 'koleksi')
                     <a href="{{ route('collections.show', $item->id) }}" class="news-button">Selengkapnya <i class="fas fa-arrow-right"></i></a>
                     @elseif($item->type === 'berita')
-                    <a href="{{ route('news.show', $item->id ?? $item->slug ?? $item->id) }}" class="news-button">Selengkapnya <i class="fas fa-arrow-right"></i></a>
+                    <a href="{{ route('news.show', $item->slug) }}" class="news-button">Selengkapnya <i class="fas fa-arrow-right"></i></a>
                     @else
                     <a href="{{ route('activities.index') }}" class="news-button">Selengkapnya <i class="fas fa-arrow-right"></i></a>
                     @endif
@@ -101,5 +93,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/user/home.js') }}"></script>
+@vite('resources/js/musperin-user-home.js')
 @endpush

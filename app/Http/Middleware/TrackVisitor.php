@@ -26,17 +26,16 @@ class TrackVisitor
         $today = Carbon::today();
         $currentHour = Carbon::now()->hour;
 
-        $exists = Visitor::where('session_id', $sessionId)
-            ->where('visited_date', $today->toDateString())
-            ->exists();
-
-        if (!$exists) {
-            Visitor::create([
-                'session_id' => $sessionId,
-                'ip_address' => $request->ip(),
-                'visited_date' => $today->toDateString(),
-                'visited_hour' => $currentHour,
-            ]);
+        $visitKey = 'visitor_logged_' . $today->toDateString();
+        if (!$request->session()->has($visitKey)) {
+            // The session is already opened by Laravel. Remembering the daily
+            // visit there avoids an extra database existence query on each
+            // page navigation while retaining one unique visit per day.
+            Visitor::firstOrCreate(
+                ['session_id' => $sessionId, 'visited_date' => $today->toDateString()],
+                ['ip_address' => $request->ip(), 'visited_hour' => $currentHour],
+            );
+            $request->session()->put($visitKey, true);
         }
 
         if ($isNew) {

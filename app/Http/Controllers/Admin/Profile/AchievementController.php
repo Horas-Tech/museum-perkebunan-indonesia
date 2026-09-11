@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Profile;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProfileAchievement;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -19,7 +20,7 @@ class AchievementController extends Controller
             'category' => 'nullable|string|max:255',
         ]);
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('achievements', 'public');
+            $validated['image'] = ImageOptimizer::store($request->file('image'), 'achievements', 1200, 1200);
         }
         ProfileAchievement::create($validated);
         return back()->with('success', 'Pencapaian berhasil ditambahkan.');
@@ -36,7 +37,7 @@ class AchievementController extends Controller
         ]);
         if ($request->hasFile('image')) {
             if ($achievement->image) Storage::disk('public')->delete($achievement->image);
-            $validated['image'] = $request->file('image')->store('achievements', 'public');
+            $validated['image'] = ImageOptimizer::store($request->file('image'), 'achievements', 1200, 1200);
         } else {
             unset($validated['image']);
         }

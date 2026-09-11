@@ -1,10 +1,10 @@
-/* =============================================
-   LAYOUT.CSS — SINGLE SOURCE OF TRUTH
-   Controls sidebar-aware content positioning.
-   Loaded AFTER sidebar.css and BEFORE per-page CSS
-   in admin.blade.php. Uses !important to override
-   all per-page .main-content rules.
-   ============================================= */
+/* ===================================================
+   LAYOUT.CSS — GLOBAL SINGLE SOURCE OF TRUTH
+   Controls sidebar-aware content positioning and
+   guarantees consistent, centered 1200px layout across
+   all admin pages (Profile, Koleksi, Carousel, Berita,
+   Kegiatan, Akun, Histori, Dashboard).
+   =================================================== */
 
 :root {
     --primary-color: #2e7d32;
@@ -19,148 +19,160 @@ body {
     font-family: 'Roboto', sans-serif;
     background-color: var(--background-color);
     margin: 0;
-    display: flex;
     min-height: 100vh;
     overflow-x: hidden;
 }
 
 /* ═══════════════════════════════════════════════
-   DESKTOP: Main content area (right of sidebar)
-   Covers ALL wrapper class names used across pages:
-   - .main-content  (base layout + accounts/news/activities/histori)
-   - .app-container  (carousel page)
-   - .content        (dashboard page)
+   SIDEBAR CORE SIZING
    ═══════════════════════════════════════════════ */
+.sidebar {
+    width: var(--sidebar-width) !important;
+    min-width: var(--sidebar-width) !important;
+    max-width: var(--sidebar-width) !important;
+    height: 100vh !important;
+    position: fixed !important;
+    z-index: 9999 !important;
+    top: 0 !important;
+    left: 0 !important;
+}
 
-/* --- Base positioning for the OUTER .main-content from admin.blade.php --- */
-body > .main-content,
-body > .content,
-body > .app-container,
-.sidebar ~ .main-content,
-.sidebar ~ .content,
-.sidebar ~ .app-container {
+.sidebar.collapsed {
+    width: var(--sidebar-collapsed-width) !important;
+    min-width: var(--sidebar-collapsed-width) !important;
+    max-width: var(--sidebar-collapsed-width) !important;
+}
+
+/* ═══════════════════════════════════════════════
+   AREA NEXT TO SIDEBAR (takes remaining space)
+   ═══════════════════════════════════════════════ */
+.admin-main-wrapper {
     margin-left: var(--sidebar-width) !important;
-    width: calc(100vw - var(--sidebar-width)) !important;
+    width: calc(100% - var(--sidebar-width)) !important;
     min-height: 100vh;
-    padding: 2rem 3rem !important;
     box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 30px 0 !important;
     transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
+                width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
     background-color: var(--background-color);
-
-    /* Flexbox centering: children are centered horizontally */
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
+    position: relative;
 }
 
-/* --- Sidebar collapsed state --- */
-.sidebar.collapsed ~ .main-content,
-.sidebar.collapsed ~ .content,
-.sidebar.collapsed ~ .app-container {
+.sidebar.collapsed ~ .admin-main-wrapper,
+body:has(.sidebar.collapsed) .admin-main-wrapper {
     margin-left: var(--sidebar-collapsed-width) !important;
-    width: calc(100vw - var(--sidebar-collapsed-width)) !important;
+    width: calc(100% - var(--sidebar-collapsed-width)) !important;
 }
 
-/* --- All direct children of the content area get capped width + centered --- */
-.main-content > *,
-.content > *,
-.app-container > * {
-    width: 100% !important;
+/* ═══════════════════════════════════════════════
+   MAIN CONTENT CONTAINER (Centered with max-width)
+   Matches the Profile page width & side spacing
+   ═══════════════════════════════════════════════ */
+.admin-main-wrapper > .main-content,
+body > .admin-main-wrapper > .main-content,
+.main-content {
     max-width: 1200px !important;
+    margin: 0 auto !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 0 24px !important;
+    width: 100% !important;
     box-sizing: border-box !important;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
-/* --- NESTED .main-content (pages that have inner .main-content divs) ---
-   accounts.blade.php, news.blade.php, activities.blade.php all put a
-   <div class="main-content"> inside @section('content') which is ALREADY
-   wrapped in .main-content by admin.blade.php. These inner divs must NOT
-   have sidebar margin/width — they should just be transparent wrappers. */
+/* ═══════════════════════════════════════════════
+   NEUTRALIZE PER-PAGE LEGACY CONTAINER SHIFTS
+   Pages that have inner .main-content, .app-container,
+   or .crud-panel-wrapper should expand to 100% of
+   .main-content without adding duplicate sidebar margins.
+   ═══════════════════════════════════════════════ */
 .main-content .main-content,
+.main-content .app-container,
 .main-content .crud-panel-wrapper,
-.main-content .app-container {
+.main-content .content-wrapper,
+.main-content .content {
+    margin: 0 !important;
     margin-left: 0 !important;
-    width: 100% !important;
+    margin-right: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
     padding: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
     min-height: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
     background: transparent !important;
     position: static !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
 }
 
-/* Inner wrapper children also get the max-width cap */
-.main-content .main-content > *,
-.main-content .crud-panel-wrapper > *,
-.main-content .app-container > * {
+/* ═══════════════════════════════════════════════
+   SPECIFIC INNER CARDS & COMPONENTS
+   Ensure full width inside the centered 1200px main-content
+   ═══════════════════════════════════════════════ */
+.main-content .content-container,
+.main-content .crud-card,
+.main-content .profile-container,
+.main-content .dashboard-grid,
+.main-content .welcome-message,
+.main-content .chart-container,
+.main-content .table-responsive,
+.main-content .table-wrapper,
+.main-content .account-tabs,
+.main-content .switcher,
+.main-content .tabs {
     width: 100% !important;
-    max-width: 1200px !important;
+    max-width: 100% !important;
     box-sizing: border-box !important;
 }
 
-/* --- Copyright footer --- */
-.main-content > .copyright-footer,
-.content > .copyright-footer,
-.app-container > .copyright-footer {
+.main-content .content-container {
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+/* ═══════════════════════════════════════════════
+   COPYRIGHT FOOTER
+   ═══════════════════════════════════════════════ */
+.copyright-footer {
     margin-top: auto;
     padding-top: 2rem;
+    padding-bottom: 1rem;
     text-align: center;
+    color: #666;
+    font-size: 0.9rem;
+    width: 100%;
 }
 
 /* ═══════════════════════════════════════════════
-   TABLET (max-width: 900px)
-   Sidebar shrinks to 200px
-   ═══════════════════════════════════════════════ */
-@media (max-width: 900px) {
-    body > .main-content,
-    body > .content,
-    body > .app-container,
-    .sidebar ~ .main-content,
-    .sidebar ~ .content,
-    .sidebar ~ .app-container {
-        margin-left: 200px !important;
-        width: calc(100vw - 200px) !important;
-        padding: 1.5rem 2rem !important;
-    }
-
-    .sidebar.collapsed ~ .main-content,
-    .sidebar.collapsed ~ .content,
-    .sidebar.collapsed ~ .app-container {
-        margin-left: var(--sidebar-collapsed-width) !important;
-        width: calc(100vw - var(--sidebar-collapsed-width)) !important;
-    }
-}
-
-/* ═══════════════════════════════════════════════
-   MOBILE (max-width: 768px)
-   Sidebar off-screen; full-width content
+   RESPONSIVE (Mobile / Tablet)
    ═══════════════════════════════════════════════ */
 @media (max-width: 768px) {
-    body > .main-content,
-    body > .content,
-    body > .app-container,
-    .sidebar ~ .main-content,
-    .sidebar ~ .content,
-    .sidebar ~ .app-container,
-    .sidebar.collapsed ~ .main-content,
-    .sidebar.collapsed ~ .content,
-    .sidebar.collapsed ~ .app-container {
+    .admin-main-wrapper {
         margin-left: 0 !important;
         width: 100% !important;
-        padding: 60px 1rem 1rem 1rem !important;
+        padding: 60px 0 20px 0 !important;
     }
 
-    .main-content > *,
-    .content > *,
-    .app-container > * {
-        max-width: 100% !important;
+    .sidebar.collapsed ~ .admin-main-wrapper,
+    body:has(.sidebar.collapsed) .admin-main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
     }
 
-    .main-content .main-content > *,
-    .main-content .crud-panel-wrapper > *,
-    .main-content .app-container > * {
+    .admin-main-wrapper > .main-content,
+    .main-content {
         max-width: 100% !important;
+        padding: 0 16px !important;
+        margin: 0 !important;
     }
 }

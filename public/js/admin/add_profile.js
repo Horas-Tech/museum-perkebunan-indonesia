@@ -29,6 +29,32 @@ document.addEventListener('DOMContentLoaded', function() {
     const historyImageForm = document.querySelector('#history .image-form');
     const historyListContainer = document.querySelector('#history .list-container');
     
+    // Fungsi untuk reset mode form peristiwa sejarah kembali ke mode Tambah (POST)
+    function resetHistoryEventFormMode() {
+        const form = document.getElementById('history-event-form');
+        if (!form) return;
+        const defaultAction = form.getAttribute('data-default-action') || form.action;
+        form.action = defaultAction;
+        const methodInput = document.getElementById('history-event-method');
+        if (methodInput) methodInput.value = 'POST';
+        const saveBtnText = document.getElementById('history-save-btn-text');
+        if (saveBtnText) saveBtnText.textContent = 'Simpan Peristiwa';
+    }
+
+    // Fungsi untuk reset mode form gambar sejarah kembali ke mode Tambah (POST)
+    function resetHistoryImageFormMode() {
+        const form = document.getElementById('history-image-form');
+        if (!form) return;
+        const defaultAction = form.getAttribute('data-default-action') || form.action;
+        form.action = defaultAction;
+        const methodInput = document.getElementById('history-image-method');
+        if (methodInput) methodInput.value = 'POST';
+        const saveBtnText = document.getElementById('history-image-save-text');
+        if (saveBtnText) saveBtnText.textContent = 'Simpan Gambar';
+        const imageInput = document.getElementById('history-image');
+        if (imageInput) imageInput.setAttribute('required', 'required');
+    }
+
     // Event listener untuk tombol daftar sejarah
     if (historyListButton) {
         historyListButton.addEventListener('click', function() {
@@ -39,6 +65,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Event listener untuk tombol tambah peristiwa
     if (historyAddEventButton) {
         historyAddEventButton.addEventListener('click', function() {
+            resetHistoryEventFormMode();
             showHistoryEventForm();
         });
     }
@@ -46,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Event listener untuk tombol tambah gambar
     if (historyAddImageButton) {
         historyAddImageButton.addEventListener('click', function() {
+            resetHistoryImageFormMode();
             showHistoryImageForm();
         });
     }
@@ -64,6 +92,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Reset forms
         resetForm('history-event-form');
         resetForm('history-image-form');
+        resetHistoryEventFormMode();
+        resetHistoryImageFormMode();
     }
     
     // Fungsi untuk menampilkan form peristiwa
@@ -96,6 +126,106 @@ document.addEventListener('DOMContentLoaded', function() {
             showHistoryList();
         });
     });
+
+    // Event listener untuk tombol edit peristiwa sejarah pada tabel Sejarah Museum
+    const historyTable = document.querySelector('#history .data-table');
+    if (historyTable) {
+        historyTable.addEventListener('click', function(e) {
+            const editBtn = e.target.closest('.edit-history-btn, .edit-button');
+            if (!editBtn || editBtn.closest('form')) return;
+
+            e.preventDefault();
+
+            const year = editBtn.getAttribute('data-year');
+            const title = editBtn.getAttribute('data-title');
+            const description = editBtn.getAttribute('data-description');
+            const updateUrl = editBtn.getAttribute('data-update-url');
+
+            const form = document.getElementById('history-event-form');
+            if (!form) return;
+
+            const yearInput = document.getElementById('history-year');
+            const titleInput = document.getElementById('history-title');
+            const descInput = document.getElementById('history-description');
+            const methodInput = document.getElementById('history-event-method');
+            const saveBtnText = document.getElementById('history-save-btn-text');
+
+            if (yearInput) yearInput.value = year || '';
+            if (titleInput) titleInput.value = title || '';
+            if (descInput) descInput.value = description || '';
+
+            if (updateUrl) form.action = updateUrl;
+            if (methodInput) methodInput.value = 'PUT';
+            if (saveBtnText) saveBtnText.textContent = 'Perbarui Peristiwa';
+
+            showHistoryEventForm();
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
+    // Event listener untuk tombol edit gambar sejarah pada galeri Sejarah Museum
+    const historyGalleryGrid = document.getElementById('history-gallery-grid');
+    if (historyGalleryGrid) {
+        historyGalleryGrid.addEventListener('click', function(e) {
+            const editBtn = e.target.closest('.edit-history-image-btn, .edit-button');
+            if (!editBtn || editBtn.closest('form')) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const caption = editBtn.getAttribute('data-caption') || '';
+            const imageUrl = editBtn.getAttribute('data-image-url');
+            const updateUrl = editBtn.getAttribute('data-update-url');
+
+            const form = document.getElementById('history-image-form');
+            if (!form) return;
+
+            const captionInput = document.getElementById('history-caption');
+            const imageInput = document.getElementById('history-image');
+            const methodInput = document.getElementById('history-image-method');
+            const saveBtnText = document.getElementById('history-image-save-text');
+            const preview = document.getElementById('history-image-preview');
+
+            if (captionInput) captionInput.value = caption;
+            if (imageInput) imageInput.removeAttribute('required');
+
+            if (preview && imageUrl) {
+                preview.innerHTML = `
+                    <img src="${imageUrl}" alt="Preview">
+                    <button type="button" class="delete-image-btn" style="display:none;"></button>
+                `;
+                preview.classList.add('has-image');
+            }
+
+            if (updateUrl) form.action = updateUrl;
+            if (methodInput) methodInput.value = 'PUT';
+            if (saveBtnText) saveBtnText.textContent = 'Perbarui Gambar';
+
+            showHistoryImageForm();
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
+    // ===== TAB VISI & MISI =====
+    document.querySelectorAll('#vision .edit-vision-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const visionTab = document.getElementById('vision');
+            if (!visionTab) return;
+            const formContainer = visionTab.querySelector('.form-container');
+            const listContainer = visionTab.querySelector('.list-container');
+            const listButton = visionTab.querySelector('.list-button');
+            const addButton = visionTab.querySelector('.add-button');
+
+            if (formContainer) formContainer.classList.remove('hidden');
+            if (listContainer) listContainer.classList.add('hidden');
+            if (listButton) listButton.classList.remove('active');
+            if (addButton) addButton.classList.add('active');
+
+            const form = document.getElementById('vision-form');
+            if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
     
     // ===== TAB STRUKTUR ORGANISASI - PERBAIKAN UTAMA =====
     const structureListButton = document.querySelector('#structure .list-button');
@@ -105,6 +235,30 @@ document.addEventListener('DOMContentLoaded', function() {
     const structureStaffFormContainer = document.querySelector('#structure #staff-form-container');
     const structureListContainer = document.querySelector('#structure .list-container');
     
+    // Fungsi untuk reset mode form anggota kembali ke mode Tambah (POST)
+    function resetMemberFormMode() {
+        const form = document.getElementById('member-form');
+        if (!form) return;
+        const defaultAction = form.getAttribute('data-default-action') || form.action;
+        form.action = defaultAction;
+        const methodInput = document.getElementById('member-method');
+        if (methodInput) methodInput.value = 'POST';
+        const saveBtnText = document.getElementById('member-save-btn-text');
+        if (saveBtnText) saveBtnText.textContent = 'Simpan Anggota';
+    }
+
+    // Fungsi untuk reset mode form staff kembali ke mode Tambah (POST)
+    function resetStaffFormMode() {
+        const form = document.getElementById('staff-form');
+        if (!form) return;
+        const defaultAction = form.getAttribute('data-default-action') || form.action;
+        form.action = defaultAction;
+        const methodInput = document.getElementById('staff-method');
+        if (methodInput) methodInput.value = 'POST';
+        const saveBtnText = document.getElementById('staff-save-btn-text');
+        if (saveBtnText) saveBtnText.textContent = 'Simpan Staff';
+    }
+
     // Event listener untuk tombol daftar staf
     if (structureListButton) {
         structureListButton.addEventListener('click', function() {
@@ -112,16 +266,20 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Event listener untuk tombol tambah anggota - PERBAIKAN
+    // Event listener untuk tombol tambah anggota
     if (structureAddMemberButton) {
         structureAddMemberButton.addEventListener('click', function() {
+            resetMemberFormMode();
+            resetForm('member-form');
             showStructureMemberForm();
         });
     }
     
-    // Event listener untuk tombol tambah staff - PERBAIKAN  
+    // Event listener untuk tombol tambah staff
     if (structureAddStaffButton) {
         structureAddStaffButton.addEventListener('click', function() {
+            resetStaffFormMode();
+            resetForm('staff-form');
             showStructureStaffForm();
         });
     }
@@ -140,9 +298,11 @@ document.addEventListener('DOMContentLoaded', function() {
         // Reset forms
         resetForm('member-form');
         resetForm('staff-form');
+        resetMemberFormMode();
+        resetStaffFormMode();
     }
     
-    // Fungsi untuk menampilkan form tambah anggota - BARU
+    // Fungsi untuk menampilkan form tambah anggota
     function showStructureMemberForm() {
         if (structureMemberFormContainer) structureMemberFormContainer.classList.remove('hidden');
         if (structureStaffFormContainer) structureStaffFormContainer.classList.add('hidden');
@@ -154,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (structureAddStaffButton) structureAddStaffButton.classList.remove('active');
     }
     
-    // Fungsi untuk menampilkan form tambah staff - BARU
+    // Fungsi untuk menampilkan form tambah staff
     function showStructureStaffForm() {
         if (structureMemberFormContainer) structureMemberFormContainer.classList.add('hidden');
         if (structureStaffFormContainer) structureStaffFormContainer.classList.remove('hidden');
@@ -166,17 +326,131 @@ document.addEventListener('DOMContentLoaded', function() {
         if (structureAddStaffButton) structureAddStaffButton.classList.add('active');
     }
     
-    // Event listener untuk tombol batal di form struktur organisasi - PERBAIKAN
+    // Event listener untuk tombol batal di form struktur organisasi
     document.querySelectorAll('#structure .cancel-button').forEach(button => {
         button.addEventListener('click', function() {
             showStructureList();
         });
     });
+
+    // Event listener untuk edit anggota di tabel Struktur Organisasi
+    const structureTable = document.querySelector('#structure .data-table');
+    if (structureTable) {
+        structureTable.addEventListener('click', function(e) {
+            const editBtn = e.target.closest('.edit-member-btn, .edit-button');
+            if (!editBtn || editBtn.closest('form')) return;
+
+            e.preventDefault();
+
+            const name = editBtn.getAttribute('data-name');
+            const posTitle = editBtn.getAttribute('data-position-title');
+            const posNumber = editBtn.getAttribute('data-position-number');
+            const details = editBtn.getAttribute('data-details');
+            const photoUrl = editBtn.getAttribute('data-photo-url');
+            const updateUrl = editBtn.getAttribute('data-update-url');
+
+            const form = document.getElementById('member-form');
+            if (!form) return;
+
+            const nameInput = document.getElementById('staff-name');
+            const posInput = document.getElementById('staff-position');
+            const rankInput = document.getElementById('staff-rank');
+            const detailsInput = document.getElementById('staff-details');
+            const methodInput = document.getElementById('member-method');
+            const saveBtnText = document.getElementById('member-save-btn-text');
+            const preview = document.getElementById('staff-photo-preview');
+
+            if (nameInput) nameInput.value = name || '';
+            if (posInput) posInput.value = posTitle || '';
+            if (rankInput) rankInput.value = posNumber || '';
+            if (detailsInput) detailsInput.value = details || '';
+
+            if (preview && photoUrl) {
+                preview.innerHTML = `
+                    <img src="${photoUrl}" alt="Preview">
+                    <button type="button" class="delete-image-btn" style="display:none;"></button>
+                `;
+                preview.classList.add('has-image');
+            }
+
+            if (updateUrl) form.action = updateUrl;
+            if (methodInput) methodInput.value = 'PUT';
+            if (saveBtnText) saveBtnText.textContent = 'Perbarui Anggota';
+
+            showStructureMemberForm();
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
+    // Event listener untuk edit staf divisi
+    document.addEventListener('click', function(e) {
+        const editBtn = e.target.closest('.edit-staff-btn');
+        if (!editBtn) return;
+
+        e.preventDefault();
+
+        const division = editBtn.getAttribute('data-division');
+        const count = editBtn.getAttribute('data-count');
+        const updateUrl = editBtn.getAttribute('data-update-url');
+
+        const form = document.getElementById('staff-form');
+        if (!form) return;
+
+        const divInput = document.getElementById('division-name');
+        const staffInput = document.getElementById('division-staff');
+        const methodInput = document.getElementById('staff-method');
+        const saveBtnText = document.getElementById('staff-save-btn-text');
+
+        if (divInput) divInput.value = division || '';
+        if (staffInput) staffInput.value = count || '';
+
+        if (updateUrl) form.action = updateUrl;
+        if (methodInput) methodInput.value = 'PUT';
+        if (saveBtnText) saveBtnText.textContent = 'Perbarui Staff';
+
+        showStructureStaffForm();
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     
-    // ===== TAB LAINNYA - MENGGUNAKAN LOGIKA UMUM =====
+    // ===== TAB LAINNYA (LOKASI, PRESTASI, MITRA) =====
     const listButtons = document.querySelectorAll('.list-button');
     const addButtons = document.querySelectorAll('.add-button');
     const cancelButtons = document.querySelectorAll('.cancel-button');
+
+    function resetLocationFormMode() {
+        const form = document.getElementById('location-form');
+        if (!form) return;
+        const defaultAction = form.getAttribute('data-default-action') || form.action;
+        form.action = defaultAction;
+        const methodInput = document.getElementById('location-method');
+        if (methodInput) methodInput.value = 'POST';
+        const saveBtnText = document.getElementById('location-save-btn-text');
+        if (saveBtnText) saveBtnText.textContent = 'Simpan Lokasi';
+    }
+
+    function resetAchievementFormMode() {
+        const form = document.getElementById('achievement-form');
+        if (!form) return;
+        const defaultAction = form.getAttribute('data-default-action') || form.action;
+        form.action = defaultAction;
+        const methodInput = document.getElementById('achievement-method');
+        if (methodInput) methodInput.value = 'POST';
+        const saveBtnText = document.getElementById('achievement-save-btn-text');
+        if (saveBtnText) saveBtnText.textContent = 'Simpan Prestasi';
+    }
+
+    function resetPartnerFormMode() {
+        const form = document.getElementById('partner-form');
+        if (!form) return;
+        const defaultAction = form.getAttribute('data-default-action') || form.action;
+        form.action = defaultAction;
+        const methodInput = document.getElementById('partner-method');
+        if (methodInput) methodInput.value = 'POST';
+        const saveBtnText = document.getElementById('partner-save-btn-text');
+        if (saveBtnText) saveBtnText.textContent = 'Simpan Mitra';
+        const logoInput = document.getElementById('partner-logo');
+        if (logoInput) logoInput.setAttribute('required', 'required');
+    }
     
     // Fungsi untuk menampilkan form dan menyembunyikan daftar (untuk tab selain sejarah dan struktur)
     function showForm(event) {
@@ -213,17 +487,30 @@ document.addEventListener('DOMContentLoaded', function() {
         if (listButton) listButton.classList.add('active');
         if (addButton) addButton.classList.remove('active');
         
-        // Reset form
+        // Reset form & mode
         const form = formContainer ? formContainer.querySelector('form') : null;
         if (form) {
             resetForm(form.id);
         }
+        if (tabContent.id === 'location') resetLocationFormMode();
+        if (tabContent.id === 'achievement') resetAchievementFormMode();
+        if (tabContent.id === 'partner') resetPartnerFormMode();
     }
     
     // Event listener untuk tombol tambah (untuk tab selain sejarah dan struktur)
     addButtons.forEach(button => {
         if (button.closest('#history') || button.closest('#structure')) return; // Skip history and structure tabs
-        button.addEventListener('click', showForm);
+        button.addEventListener('click', function(e) {
+            const tabContent = e.target.closest('.tab-content');
+            if (tabContent) {
+                if (tabContent.id === 'location') resetLocationFormMode();
+                if (tabContent.id === 'achievement') resetAchievementFormMode();
+                if (tabContent.id === 'partner') resetPartnerFormMode();
+                const form = tabContent.querySelector('form');
+                if (form && tabContent.id !== 'vision') resetForm(form.id);
+            }
+            showForm(e);
+        });
     });
     
     // Event listener untuk tombol daftar (untuk tab selain sejarah dan struktur)
@@ -237,6 +524,172 @@ document.addEventListener('DOMContentLoaded', function() {
         if (button.closest('#history') || button.closest('#structure')) return; // Skip history and structure tabs
         button.addEventListener('click', showList);
     });
+
+    // Event listener untuk edit Lokasi Museum
+    const locationTable = document.querySelector('#location .data-table');
+    if (locationTable) {
+        locationTable.addEventListener('click', function(e) {
+            const editBtn = e.target.closest('.edit-location-btn, .edit-button');
+            if (!editBtn || editBtn.closest('form')) return;
+
+            e.preventDefault();
+
+            const name = editBtn.getAttribute('data-name');
+            const address = editBtn.getAttribute('data-address');
+            const hours = editBtn.getAttribute('data-operating-hours');
+            const phone = editBtn.getAttribute('data-phone');
+            const map = editBtn.getAttribute('data-map-embed');
+            const updateUrl = editBtn.getAttribute('data-update-url');
+
+            const form = document.getElementById('location-form');
+            if (!form) return;
+
+            const nameInput = document.getElementById('location-name');
+            const addressInput = document.getElementById('location-address');
+            const hoursInput = document.getElementById('location-hours');
+            const phoneInput = document.getElementById('location-phone');
+            const mapInput = document.getElementById('location-map');
+            const methodInput = document.getElementById('location-method');
+            const saveBtnText = document.getElementById('location-save-btn-text');
+
+            if (nameInput) nameInput.value = name || '';
+            if (addressInput) addressInput.value = address || '';
+            if (hoursInput) hoursInput.value = hours || '';
+            if (phoneInput) phoneInput.value = phone || '';
+            if (mapInput) mapInput.value = map || '';
+
+            if (updateUrl) form.action = updateUrl;
+            if (methodInput) methodInput.value = 'PUT';
+            if (saveBtnText) saveBtnText.textContent = 'Perbarui Lokasi';
+
+            const locTab = document.getElementById('location');
+            if (locTab) {
+                const formContainer = locTab.querySelector('.form-container');
+                const listContainer = locTab.querySelector('.list-container');
+                const listButton = locTab.querySelector('.list-button');
+                const addButton = locTab.querySelector('.add-button');
+                if (formContainer) formContainer.classList.remove('hidden');
+                if (listContainer) listContainer.classList.add('hidden');
+                if (listButton) listButton.classList.remove('active');
+                if (addButton) addButton.classList.add('active');
+            }
+
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
+    // Event listener untuk edit Prestasi & Penghargaan
+    const achievementTable = document.querySelector('#achievement .data-table');
+    if (achievementTable) {
+        achievementTable.addEventListener('click', function(e) {
+            const editBtn = e.target.closest('.edit-achievement-btn, .edit-button');
+            if (!editBtn || editBtn.closest('form')) return;
+
+            e.preventDefault();
+
+            const year = editBtn.getAttribute('data-year');
+            const title = editBtn.getAttribute('data-title');
+            const category = editBtn.getAttribute('data-category');
+            const description = editBtn.getAttribute('data-description');
+            const imageUrl = editBtn.getAttribute('data-image-url');
+            const updateUrl = editBtn.getAttribute('data-update-url');
+
+            const form = document.getElementById('achievement-form');
+            if (!form) return;
+
+            const yearInput = document.getElementById('achievement-year');
+            const titleInput = document.getElementById('achievement-title');
+            const catInput = document.getElementById('achievement-category');
+            const descInput = document.getElementById('achievement-description');
+            const methodInput = document.getElementById('achievement-method');
+            const saveBtnText = document.getElementById('achievement-save-btn-text');
+            const preview = document.getElementById('achievement-image-preview');
+
+            if (yearInput) yearInput.value = year || '';
+            if (titleInput) titleInput.value = title || '';
+            if (catInput) catInput.value = category || '';
+            if (descInput) descInput.value = description || '';
+
+            if (preview && imageUrl) {
+                preview.innerHTML = `
+                    <img src="${imageUrl}" alt="Preview">
+                    <button type="button" class="delete-image-btn" style="display:none;"></button>
+                `;
+                preview.classList.add('has-image');
+            }
+
+            if (updateUrl) form.action = updateUrl;
+            if (methodInput) methodInput.value = 'PUT';
+            if (saveBtnText) saveBtnText.textContent = 'Perbarui Prestasi';
+
+            const achTab = document.getElementById('achievement');
+            if (achTab) {
+                const formContainer = achTab.querySelector('.form-container');
+                const listContainer = achTab.querySelector('.list-container');
+                const listButton = achTab.querySelector('.list-button');
+                const addButton = achTab.querySelector('.add-button');
+                if (formContainer) formContainer.classList.remove('hidden');
+                if (listContainer) listContainer.classList.add('hidden');
+                if (listButton) listButton.classList.remove('active');
+                if (addButton) addButton.classList.add('active');
+            }
+
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
+    // Event listener untuk edit Mitra Museum
+    const partnerTable = document.querySelector('#partner .data-table');
+    if (partnerTable) {
+        partnerTable.addEventListener('click', function(e) {
+            const editBtn = e.target.closest('.edit-partner-btn, .edit-button');
+            if (!editBtn || editBtn.closest('form')) return;
+
+            e.preventDefault();
+
+            const name = editBtn.getAttribute('data-name');
+            const logoUrl = editBtn.getAttribute('data-logo-url');
+            const updateUrl = editBtn.getAttribute('data-update-url');
+
+            const form = document.getElementById('partner-form');
+            if (!form) return;
+
+            const nameInput = document.getElementById('partner-name');
+            const logoInput = document.getElementById('partner-logo');
+            const methodInput = document.getElementById('partner-method');
+            const saveBtnText = document.getElementById('partner-save-btn-text');
+            const preview = document.getElementById('partner-logo-preview');
+
+            if (nameInput) nameInput.value = name || '';
+            if (logoInput) logoInput.removeAttribute('required');
+
+            if (preview && logoUrl) {
+                preview.innerHTML = `
+                    <img src="${logoUrl}" alt="Preview">
+                    <button type="button" class="delete-image-btn" style="display:none;"></button>
+                `;
+                preview.classList.add('has-image');
+            }
+
+            if (updateUrl) form.action = updateUrl;
+            if (methodInput) methodInput.value = 'PUT';
+            if (saveBtnText) saveBtnText.textContent = 'Perbarui Mitra';
+
+            const partTab = document.getElementById('partner');
+            if (partTab) {
+                const formContainer = partTab.querySelector('.form-container');
+                const listContainer = partTab.querySelector('.list-container');
+                const listButton = partTab.querySelector('.list-button');
+                const addButton = partTab.querySelector('.add-button');
+                if (formContainer) formContainer.classList.remove('hidden');
+                if (listContainer) listContainer.classList.add('hidden');
+                if (listButton) listButton.classList.remove('active');
+                if (addButton) addButton.classList.add('active');
+            }
+
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
     
     // ===== UTILITY FUNCTIONS =====
     
@@ -1109,31 +1562,4 @@ document.addEventListener('DOMContentLoaded', function() {
             clearTimeout(resizeTimer);
         }
     });
-});
-
-// ===== GALLERY IMAGE ACTIONS =====
-document.querySelectorAll('#history .gallery-item').forEach(item => {
-  const editBtn = item.querySelector('.gallery-img-actions .edit-button');
-  const delBtn  = item.querySelector('.gallery-img-actions .delete-button');
-  const caption = item.querySelector('.gallery-caption')?.textContent?.trim() || 'Gambar tanpa judul';
-
-  if (editBtn) {
-    editBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      // TODO: Buka form modal edit gambar (caption/file). Untuk demo:
-      alert('Edit: ' + caption);
-      // kamu bisa isi data ke form #history-image-form lalu panggil showHistoryImageForm()
-    });
-  }
-
-  if (delBtn) {
-    delBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (confirm('Hapus gambar ini?\n' + caption)) {
-        // TODO: Panggil API hapus di backend. Untuk demo, hapus dari DOM:
-        item.remove();
-        // showNotification('Gambar dihapus', 'success'); // jika ingin pakai notifikasi kamu
-      }
-    });
-  }
 });

@@ -2,7 +2,10 @@
     <div class="footer-container">
         <div class="footer-column footer-info">
             <div class="footer-logo">
-                <img src="{{ asset('images/logos/logo.png') }}" alt="Museum Perkebunan Indonesia">
+                <picture>
+                    <source srcset="{{ asset('images/logos/logo.webp') }}" type="image/webp">
+                    <img src="{{ asset('images/logos/logo.png') }}" alt="Museum Perkebunan Indonesia" width="45" height="45" loading="lazy" decoding="async">
+                </picture>
                 <div>
                     <h3>Museum Perkebunan Indonesia</h3>
                     <p class="footer-tagline">"Menghubungkan Masa Lalu dan Masa Depan"</p>

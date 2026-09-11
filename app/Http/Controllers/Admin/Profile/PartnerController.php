@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Profile;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProfilePartner;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -15,7 +16,7 @@ class PartnerController extends Controller
             'name' => 'required|string|max:255',
             'logo' => 'required|image|mimes:jpg,jpeg,png,webp|max:1024',
         ]);
-        $path = $request->file('logo')->store('partners', 'public');
+        $path = ImageOptimizer::store($request->file('logo'), 'partners', 400, 400);
         ProfilePartner::create(['name' => $request->name, 'logo' => $path]);
         return back()->with('success', 'Partner berhasil ditambahkan.');
     }
@@ -28,7 +29,7 @@ class PartnerController extends Controller
         ]);
         if ($request->hasFile('logo')) {
             Storage::disk('public')->delete($partner->logo);
-            $partner->logo = $request->file('logo')->store('partners', 'public');
+            $partner->logo = ImageOptimizer::store($request->file('logo'), 'partners', 400, 400);
         }
         $partner->name = $request->name;
         $partner->save();

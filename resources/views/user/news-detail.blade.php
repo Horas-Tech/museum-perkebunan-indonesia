@@ -1,8 +1,7 @@
 @extends('layouts.user')
 @section('title', $news->title . ' - Museum Perkebunan Indonesia')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/user/caraousel.css') }}">
-<link rel="stylesheet" href="{{ asset('css/user/page_news.css') }}">
+@vite('resources/css/musperin-user-news-detail.css')
 @endpush
 
 @section('content')
@@ -27,7 +26,7 @@
         <div class="news-header">
             <h1>{{ $news->title }}</h1>
             <div class="news-meta">
-                <span><i class="far fa-calendar"></i> {{ $news->created_at->format('d F Y') }}</span>
+                <span><i class="far fa-calendar"></i> {{ $news->created_at->translatedFormat('d F Y') }}</span>
                 <span><i class="far fa-user"></i> {{ $news->author }}</span>
                 @if($news->tags->count() > 0)
                 <span><i class="far fa-folder"></i> {{ $news->tags->first()->name }}</span>
@@ -57,13 +56,13 @@
                 <div class="news-gallery">
                     @if(isset($images[2]))
                     <div class="gallery-item">
-                        <img src="{{ asset('storage/' . $images[2]->image) }}" alt="Gambar 2">
+                        <img src="{{ asset('storage/' . $images[2]->image) }}" alt="Gambar 2" loading="lazy" decoding="async">
                         @if($images[2]->caption)<div class="gallery-caption">{{ $images[2]->caption }}</div>@endif
                     </div>
                     @endif
                     @if(isset($images[3]))
                     <div class="gallery-item">
-                        <img src="{{ asset('storage/' . $images[3]->image) }}" alt="Gambar 3">
+                        <img src="{{ asset('storage/' . $images[3]->image) }}" alt="Gambar 3" loading="lazy" decoding="async">
                         @if($images[3]->caption)<div class="gallery-caption">{{ $images[3]->caption }}</div>@endif
                     </div>
                     @endif
@@ -85,13 +84,13 @@
                     <div class="news-gallery">
                         @if(isset($images[2]))
                         <div class="gallery-item">
-                            <img src="{{ asset('storage/' . $images[2]->image) }}" alt="Gambar 2">
+                            <img src="{{ asset('storage/' . $images[2]->image) }}" alt="Gambar 2" loading="lazy" decoding="async">
                             @if($images[2]->caption)<div class="gallery-caption">{{ $images[2]->caption }}</div>@endif
                         </div>
                         @endif
                         @if(isset($images[3]))
                         <div class="gallery-item">
-                            <img src="{{ asset('storage/' . $images[3]->image) }}" alt="Gambar 3">
+                            <img src="{{ asset('storage/' . $images[3]->image) }}" alt="Gambar 3" loading="lazy" decoding="async">
                             @if($images[3]->caption)<div class="gallery-caption">{{ $images[3]->caption }}</div>@endif
                         </div>
                         @endif
@@ -120,6 +119,7 @@
             <span>Bagikan artikel ini (<span id="share-count">{{ $news->share_count }}</span>x):</span>
             <a href="javascript:void(0)" onclick="shareNews('facebook')" class="social-share facebook"><i class="fab fa-facebook-f"></i></a>
             <a href="javascript:void(0)" onclick="shareNews('twitter')" class="social-share twitter"><i class="fab fa-twitter"></i></a>
+            <a href="javascript:void(0)" onclick="shareNews('linkedin')" class="social-share linkedin"><i class="fab fa-linkedin-in"></i></a>
             <a href="javascript:void(0)" onclick="shareNews('whatsapp')" class="social-share whatsapp"><i class="fab fa-whatsapp"></i></a>
         </div>
     </article>
@@ -133,8 +133,8 @@
             <div class="news-card">
                 <div class="news-image">
                     @php $img = $item->images->where('position', 1)->first(); @endphp
-                    <img src="{{ $img ? asset('storage/' . $img->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->title }}">
-                    <div class="news-date">{{ $item->created_at->format('d M Y') }}</div>
+                    <img src="{{ $img ? asset('storage/' . $img->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
+                    <div class="news-date">{{ $item->created_at->translatedFormat('d M Y') }}</div>
                 </div>
                 <div class="news-content">
                     @if($item->tags->count() > 0)
@@ -163,6 +163,7 @@ function shareNews(platform) {
         case 'whatsapp': shareUrl = `https://wa.me/?text=${title}%20${url}`; break;
         case 'facebook': shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`; break;
         case 'twitter': shareUrl = `https://twitter.com/intent/tweet?url=${url}&text=${title}`; break;
+        case 'linkedin': shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`; break;
     }
 
     window.open(shareUrl, '_blank');
@@ -183,5 +184,5 @@ function shareNews(platform) {
     });
 }
 </script>
-<script src="{{ asset('js/user/page_news.js') }}"></script>
+@vite('resources/js/musperin-user-news-detail.js')
 @endpush

@@ -15,8 +15,14 @@ class UpdateCollectionRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'category_id' => 'nullable|exists:collection_categories,id',
+            'category' => 'required|string|max:255',
             'description' => 'required|string',
+            'dimension' => 'nullable|string|max:255',
+            'weight' => 'nullable|numeric|min:0',
+            'material' => 'nullable|string|max:255',
+            'condition' => 'nullable|string|max:255',
+            'history' => 'nullable|string',
+            'conservation' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:1024',
         ];
     }

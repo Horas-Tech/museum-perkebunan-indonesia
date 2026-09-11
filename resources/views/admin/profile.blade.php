@@ -49,10 +49,12 @@
                     </div>
                 </div>
 
-                {{-- Form Tambah Peristiwa Sejarah --}}
+                {{-- Form Tambah / Edit Peristiwa Sejarah --}}
                 <div class="form-container event-form hidden">
-                    <form id="history-event-form" action="{{ route('admin.profile.history.store') }}" method="POST">
+                    <form id="history-event-form" action="{{ route('admin.profile.history.store') }}" method="POST"
+                        data-default-action="{{ route('admin.profile.history.store') }}">
                         @csrf
+                        <input type="hidden" name="_method" id="history-event-method" value="POST">
                         <div class="form-group">
                             <label for="history-year">Tahun Peristiwa</label>
                             <input type="number" id="history-year" name="year" placeholder="Contoh: 2010" min="1800"
@@ -69,16 +71,17 @@
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> Simpan Peristiwa</button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="history-save-btn-text">Simpan Peristiwa</span></button>
                         </div>
                     </form>
                 </div>
 
-                {{-- Form Tambah Gambar Sejarah --}}
+                {{-- Form Tambah / Edit Gambar Sejarah --}}
                 <div class="form-container image-form hidden">
                     <form id="history-image-form" action="{{ route('admin.profile.history-image.store') }}" method="POST"
-                        enctype="multipart/form-data">
+                        enctype="multipart/form-data" data-default-action="{{ route('admin.profile.history-image.store') }}">
                         @csrf
+                        <input type="hidden" name="_method" id="history-image-method" value="POST">
                         <div class="form-group">
                             <label for="history-image">Gambar/Foto Sejarah</label>
                             <input type="file" id="history-image" name="image" accept="image/*" required>
@@ -94,7 +97,7 @@
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> Simpan Gambar</button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="history-image-save-text">Simpan Gambar</span></button>
                         </div>
                     </form>
                 </div>
@@ -118,7 +121,14 @@
                                         <td>{{ $h->title }}</td>
                                         <td>{{ Str::limit($h->description, 100) }}</td>
                                         <td class="actions">
-                                            <button class="edit-button"><i class="fas fa-edit"></i></button>
+                                            <button type="button" class="edit-button edit-history-btn" title="Edit Peristiwa"
+                                                data-id="{{ $h->id }}"
+                                                data-year="{{ $h->year }}"
+                                                data-title="{{ $h->title }}"
+                                                data-description="{{ $h->description }}"
+                                                data-update-url="{{ route('admin.profile.history.update', $h) }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
                                             <form action="{{ route('admin.profile.history.destroy', $h) }}" method="POST"
                                                 style="display:inline;" onsubmit="return confirm('Hapus peristiwa ini?')">
                                                 @csrf @method('DELETE')
@@ -146,7 +156,13 @@
                                         <img src="{{ asset('storage/' . $img->image) }}"
                                             alt="{{ $img->caption ?? 'Foto sejarah' }}">
                                         <div class="gallery-img-actions">
-                                            <button class="edit-button" title="Edit gambar"><i class="fas fa-edit"></i></button>
+                                            <button type="button" class="edit-button edit-history-image-btn" title="Edit gambar"
+                                                data-id="{{ $img->id }}"
+                                                data-caption="{{ $img->caption }}"
+                                                data-image-url="{{ asset('storage/' . $img->image) }}"
+                                                data-update-url="{{ route('admin.profile.history-image.update', $img) }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
                                             <form action="{{ route('admin.profile.history-image.destroy', $img) }}"
                                                 method="POST" style="display:inline;"
                                                 onsubmit="return confirm('Hapus gambar ini?')">
@@ -220,11 +236,23 @@
                 <div class="list-container">
                     <div class="vision-container">
                         <div class="vision-card">
-                            <h3>Visi Museum</h3>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                                <h3 style="margin:0;">Visi Museum</h3>
+                                <button type="button" class="edit-button edit-vision-btn" title="Edit Visi & Misi"
+                                    style="width:34px; height:34px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer;">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
                             <p>{{ $visionMission->vision ?? 'Belum ada visi yang ditetapkan.' }}</p>
                         </div>
                         <div class="mission-card">
-                            <h3>Misi Museum</h3>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                                <h3 style="margin:0;">Misi Museum</h3>
+                                <button type="button" class="edit-button edit-vision-btn" title="Edit Visi & Misi"
+                                    style="width:34px; height:34px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer;">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
                             @if($visionMission && $visionMission->missions && count($visionMission->missions) > 0)
                                 <ul>
                                     @foreach($visionMission->missions as $m)
@@ -254,8 +282,9 @@
                 {{-- FORM ANGGOTA --}}
                 <div class="form-container hidden" id="member-form-container">
                     <form id="member-form" action="{{ route('admin.profile.org.store') }}" method="POST"
-                        enctype="multipart/form-data">
+                        enctype="multipart/form-data" data-default-action="{{ route('admin.profile.org.store') }}">
                         @csrf
+                        <input type="hidden" name="_method" id="member-method" value="POST">
                         <input type="hidden" name="is_staff" value="0">
                         <div class="form-group">
                             <label for="staff-name">Nama Lengkap</label>
@@ -286,15 +315,17 @@
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> Simpan Anggota</button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="member-save-btn-text">Simpan Anggota</span></button>
                         </div>
                     </form>
                 </div>
 
                 {{-- FORM STAFF --}}
                 <div class="form-container hidden" id="staff-form-container">
-                    <form id="staff-form" action="{{ route('admin.profile.org.store') }}" method="POST">
+                    <form id="staff-form" action="{{ route('admin.profile.org.store') }}" method="POST"
+                        data-default-action="{{ route('admin.profile.org.store') }}">
                         @csrf
+                        <input type="hidden" name="_method" id="staff-method" value="POST">
                         <input type="hidden" name="is_staff" value="1">
                         <div class="form-group">
                             <label for="staff-division">Divisi & Jumlah Staf</label>
@@ -310,14 +341,27 @@
                                 @foreach($orgMembers->where('is_staff', true) as $staff)
                                     <div class="division-item">
                                         <span>{{ $staff->staff_division }} - {{ $staff->staff_count }} staff</span>
-                                        <button type="button" class="remove-division"><i class="fas fa-times"></i></button>
+                                        <div style="display:inline-flex; gap:6px; align-items:center;">
+                                            <button type="button" class="edit-button edit-staff-btn" title="Edit Staf Divisi"
+                                                data-id="{{ $staff->id }}"
+                                                data-division="{{ $staff->staff_division }}"
+                                                data-count="{{ $staff->staff_count }}"
+                                                data-update-url="{{ route('admin.profile.org.update', $staff) }}"
+                                                style="width:28px; height:28px; border-radius:6px; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <form action="{{ route('admin.profile.org.destroy', $staff) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus divisi ini?')">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="remove-division" style="width:28px; height:28px; border-radius:6px;"><i class="fas fa-times"></i></button>
+                                            </form>
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> Simpan Staff</button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="staff-save-btn-text">Simpan Staff</span></button>
                         </div>
                     </form>
                 </div>
@@ -354,7 +398,16 @@
                                         <td>ke {{ $m->position_number }}</td>
                                         <td>{{ $m->details ?? '-' }}</td>
                                         <td class="actions">
-                                            <button class="edit-button"><i class="fas fa-edit"></i></button>
+                                            <button type="button" class="edit-button edit-member-btn" title="Edit Anggota"
+                                                data-id="{{ $m->id }}"
+                                                data-name="{{ $m->name }}"
+                                                data-position-title="{{ $m->position_title }}"
+                                                data-position-number="{{ $m->position_number }}"
+                                                data-details="{{ $m->details }}"
+                                                data-photo-url="{{ $m->photo ? asset('storage/' . $m->photo) : '' }}"
+                                                data-update-url="{{ route('admin.profile.org.update', $m) }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
                                             <form action="{{ route('admin.profile.org.destroy', $m) }}" method="POST"
                                                 style="display:inline;" onsubmit="return confirm('Hapus anggota ini?')">
                                                 @csrf @method('DELETE')
@@ -377,7 +430,17 @@
                         @if($orgMembers->where('is_staff', true)->count() > 0)
                             <ul>
                                 @foreach($orgMembers->where('is_staff', true) as $staff)
-                                    <li>{{ $staff->staff_division }} - {{ $staff->staff_count }} staff</li>
+                                    <li style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                        <span>{{ $staff->staff_division }} - {{ $staff->staff_count }} staff</span>
+                                        <button type="button" class="edit-button edit-staff-btn" title="Edit Staf Divisi"
+                                            data-id="{{ $staff->id }}"
+                                            data-division="{{ $staff->staff_division }}"
+                                            data-count="{{ $staff->staff_count }}"
+                                            data-update-url="{{ route('admin.profile.org.update', $staff) }}"
+                                            style="width:26px; height:26px; border-radius:6px; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </li>
                                 @endforeach
                             </ul>
                         @else
@@ -398,8 +461,10 @@
                 </div>
 
                 <div class="form-container hidden">
-                    <form id="location-form" action="{{ route('admin.profile.location.store') }}" method="POST">
+                    <form id="location-form" action="{{ route('admin.profile.location.store') }}" method="POST"
+                        data-default-action="{{ route('admin.profile.location.store') }}">
                         @csrf
+                        <input type="hidden" name="_method" id="location-method" value="POST">
                         <div class="form-group">
                             <label for="location-name">Nama Lokasi</label>
                             <input type="text" id="location-name" name="name" placeholder="Contoh: Musperin 1" required>
@@ -425,7 +490,7 @@
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> Simpan Lokasi</button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="location-save-btn-text">Simpan Lokasi</span></button>
                         </div>
                     </form>
                 </div>
@@ -450,7 +515,16 @@
                                         <td>{{ $loc->operating_hours }}</td>
                                         <td>{{ $loc->phone }}</td>
                                         <td class="actions">
-                                            <button class="edit-button"><i class="fas fa-edit"></i></button>
+                                            <button type="button" class="edit-button edit-location-btn" title="Edit Lokasi"
+                                                data-id="{{ $loc->id }}"
+                                                data-name="{{ $loc->name }}"
+                                                data-address="{{ $loc->address }}"
+                                                data-operating-hours="{{ $loc->operating_hours }}"
+                                                data-phone="{{ $loc->phone }}"
+                                                data-map-embed="{{ $loc->map_embed }}"
+                                                data-update-url="{{ route('admin.profile.location.update', $loc) }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
                                             <form action="{{ route('admin.profile.location.destroy', $loc) }}" method="POST"
                                                 style="display:inline;" onsubmit="return confirm('Hapus lokasi ini?')">
                                                 @csrf @method('DELETE')
@@ -506,8 +580,9 @@
 
                 <div class="form-container hidden">
                     <form id="achievement-form" action="{{ route('admin.profile.achievement.store') }}" method="POST"
-                        enctype="multipart/form-data">
+                        enctype="multipart/form-data" data-default-action="{{ route('admin.profile.achievement.store') }}">
                         @csrf
+                        <input type="hidden" name="_method" id="achievement-method" value="POST">
                         <div class="form-group">
                             <label for="achievement-year">Tahun Penghargaan</label>
                             <input type="number" id="achievement-year" name="year" placeholder="Contoh: 2020" min="1800"
@@ -547,7 +622,7 @@
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> Simpan Prestasi</button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="achievement-save-btn-text">Simpan Prestasi</span></button>
                         </div>
                     </form>
                 </div>
@@ -578,7 +653,16 @@
                                         </td>
                                         <td>{{ Str::limit($a->description, 80) }}</td>
                                         <td class="actions">
-                                            <button class="edit-button"><i class="fas fa-edit"></i></button>
+                                            <button type="button" class="edit-button edit-achievement-btn" title="Edit Prestasi"
+                                                data-id="{{ $a->id }}"
+                                                data-year="{{ $a->year }}"
+                                                data-title="{{ $a->title }}"
+                                                data-category="{{ $a->category }}"
+                                                data-description="{{ $a->description }}"
+                                                data-image-url="{{ $a->image ? asset('storage/' . $a->image) : '' }}"
+                                                data-update-url="{{ route('admin.profile.achievement.update', $a) }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
                                             <form action="{{ route('admin.profile.achievement.destroy', $a) }}" method="POST"
                                                 style="display:inline;" onsubmit="return confirm('Hapus prestasi ini?')">
                                                 @csrf @method('DELETE')
@@ -610,8 +694,9 @@
 
                 <div class="form-container hidden">
                     <form id="partner-form" action="{{ route('admin.profile.partner.store') }}" method="POST"
-                        enctype="multipart/form-data">
+                        enctype="multipart/form-data" data-default-action="{{ route('admin.profile.partner.store') }}">
                         @csrf
+                        <input type="hidden" name="_method" id="partner-method" value="POST">
                         <div class="form-group">
                             <label for="partner-logo">Logo Mitra</label>
                             <input type="file" id="partner-logo" name="logo" accept="image/*" required>
@@ -626,7 +711,7 @@
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> Simpan Mitra</button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="partner-save-btn-text">Simpan Mitra</span></button>
                         </div>
                     </form>
                 </div>
@@ -651,7 +736,13 @@
                                         </td>
                                         <td>{{ $p->name }}</td>
                                         <td class="actions">
-                                            <button class="edit-button"><i class="fas fa-edit"></i></button>
+                                            <button type="button" class="edit-button edit-partner-btn" title="Edit Mitra"
+                                                data-id="{{ $p->id }}"
+                                                data-name="{{ $p->name }}"
+                                                data-logo-url="{{ $p->logo ? asset('storage/' . $p->logo) : '' }}"
+                                                data-update-url="{{ route('admin.profile.partner.update', $p) }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
                                             <form action="{{ route('admin.profile.partner.destroy', $p) }}" method="POST"
                                                 style="display:inline;" onsubmit="return confirm('Hapus mitra ini?')">
                                                 @csrf @method('DELETE')

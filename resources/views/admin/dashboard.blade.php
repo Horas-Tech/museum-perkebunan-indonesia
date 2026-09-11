@@ -4,26 +4,9 @@
     <link rel="stylesheet" href="{{ asset('css/admin/admin_home.css') }}">
 @endpush
 
-@section('full_content')
-    <div class="content" id="content">
-        <div class="main-content">
-
-            {{-- Flash Messages (inline karena pakai full_content) --}}
-            @if(session('success'))
-                <div class="alert alert-success"
-                    style="background:#d4edda;color:#155724;padding:12px 20px;border-radius:8px;margin-bottom:16px;border-left:4px solid #28a745;">
-                    <i class="fas fa-check-circle"></i> {{ session('success') }}
-                </div>
-            @endif
-            @if(session('error'))
-                <div class="alert alert-error"
-                    style="background:#f8d7da;color:#721c24;padding:12px 20px;border-radius:8px;margin-bottom:16px;border-left:4px solid #dc3545;">
-                    <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
-                </div>
-            @endif
-
-            {{-- Header --}}
-            <div class="header">
+@section('content')
+    {{-- Header --}}
+    <div class="header">
                 <h1>Selamat Datang Admin</h1>
             </div>
 
@@ -89,11 +72,6 @@
                 <canvas id="visitorChart"></canvas>
             </div>
 
-            <div class="copyright-footer">
-                © {{ date('Y') }} Musperin Admin Panel. All rights reserved.
-            </div>
-        </div>
-    </div>
 @endsection
 
 @push('scripts')

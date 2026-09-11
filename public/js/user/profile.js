@@ -50,25 +50,32 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Highlight current section in nav on scroll
-    window.addEventListener('scroll', function() {
+    // Highlight the current section at most once per animation frame. The
+    // previous handler measured every section for every native scroll event.
+    const profileSections = document.querySelectorAll('.profile-section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    let activeSectionId = null;
+    let navigationFrame = null;
+    const updateActiveNavigation = () => {
         const scrollPosition = window.scrollY + 200;
-        
-        document.querySelectorAll('.profile-section').forEach(section => {
+
+        profileSections.forEach(section => {
             const sectionTop = section.offsetTop;
             const sectionHeight = section.offsetHeight;
             const sectionId = section.getAttribute('id');
-            
-            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                document.querySelectorAll('.nav-link').forEach(link => {
-                    link.classList.remove('active');
-                    if (link.getAttribute('href') === `#${sectionId}`) {
-                        link.classList.add('active');
-                    }
-                });
+
+            if (sectionId && sectionId !== activeSectionId && scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                activeSectionId = sectionId;
+                navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${sectionId}`));
             }
         });
-    });
+        navigationFrame = null;
+    };
+    window.addEventListener('scroll', () => {
+        if (navigationFrame === null) {
+            navigationFrame = requestAnimationFrame(updateActiveNavigation);
+        }
+    }, { passive: true });
 
     // ========== STRUKTUR ORGANISASI - FIXED SCROLLING SYSTEM ==========
     function setupStrukturOrganisasiScroll() {
@@ -270,7 +277,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        console.log(`Struktur Organisasi ${isMobile ? 'mobile' : 'desktop'} scroll initialized`);
     }
 
     // ========== PRESTASI SECTION - ENHANCED HORIZONTAL SCROLL ==========
@@ -446,27 +452,30 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         // Auto-scroll demonstration for prestasi
-        let prestasiAutoScrollInterval;
+        let prestasiAutoScrollFrame = null;
+        let prestasiAutoScrollLastFrame = 0;
         
         function startPrestasiAutoScroll() {
-            prestasiAutoScrollInterval = setInterval(() => {
-                if (hasScrolled) {
-                    clearInterval(prestasiAutoScrollInterval);
+            const advance = (timestamp) => {
+                if (hasScrolled || document.hidden) {
+                    prestasiAutoScrollFrame = null;
                     return;
                 }
-                
-                const maxScroll = prestasiItems.scrollWidth - prestasiItems.clientWidth;
-                if (prestasiItems.scrollLeft >= maxScroll) {
-                    prestasiItems.scrollLeft = 0;
-                } else {
-                    prestasiItems.scrollLeft += 1;
+
+                if (timestamp - prestasiAutoScrollLastFrame >= 30) {
+                    const maxScroll = prestasiItems.scrollWidth - prestasiItems.clientWidth;
+                    prestasiItems.scrollLeft = prestasiItems.scrollLeft >= maxScroll ? 0 : prestasiItems.scrollLeft + 1;
+                    prestasiAutoScrollLastFrame = timestamp;
                 }
-            }, 30);
+                prestasiAutoScrollFrame = requestAnimationFrame(advance);
+            };
+            prestasiAutoScrollFrame = requestAnimationFrame(advance);
         }
         
         function stopPrestasiAutoScroll() {
-            if (prestasiAutoScrollInterval) {
-                clearInterval(prestasiAutoScrollInterval);
+            if (prestasiAutoScrollFrame !== null) {
+                cancelAnimationFrame(prestasiAutoScrollFrame);
+                prestasiAutoScrollFrame = null;
             }
         }
         
@@ -478,7 +487,6 @@ document.addEventListener('DOMContentLoaded', function() {
             prestasiItems.addEventListener(eventType, stopPrestasiAutoScroll, { passive: true });
         });
 
-        console.log('Prestasi horizontal scroll initialized');
     }
 
     // ========== MITRA CAROUSEL - UNIVERSAL HORIZONTAL SCROLL ==========
@@ -654,27 +662,30 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         // Auto-scroll demonstration
-        let autoScrollInterval;
+        let autoScrollFrame = null;
+        let autoScrollLastFrame = 0;
         
         function startAutoScroll() {
-            autoScrollInterval = setInterval(() => {
-                if (hasScrolled) {
-                    clearInterval(autoScrollInterval);
+            const advance = (timestamp) => {
+                if (hasScrolled || document.hidden) {
+                    autoScrollFrame = null;
                     return;
                 }
-                
-                const maxScroll = mitraCarousel.scrollWidth - mitraCarousel.clientWidth;
-                if (mitraCarousel.scrollLeft >= maxScroll) {
-                    mitraCarousel.scrollLeft = 0;
-                } else {
-                    mitraCarousel.scrollLeft += 1;
+
+                if (timestamp - autoScrollLastFrame >= 30) {
+                    const maxScroll = mitraCarousel.scrollWidth - mitraCarousel.clientWidth;
+                    mitraCarousel.scrollLeft = mitraCarousel.scrollLeft >= maxScroll ? 0 : mitraCarousel.scrollLeft + 1;
+                    autoScrollLastFrame = timestamp;
                 }
-            }, 30);
+                autoScrollFrame = requestAnimationFrame(advance);
+            };
+            autoScrollFrame = requestAnimationFrame(advance);
         }
         
         function stopAutoScroll() {
-            if (autoScrollInterval) {
-                clearInterval(autoScrollInterval);
+            if (autoScrollFrame !== null) {
+                cancelAnimationFrame(autoScrollFrame);
+                autoScrollFrame = null;
             }
         }
         
@@ -686,7 +697,6 @@ document.addEventListener('DOMContentLoaded', function() {
             mitraCarousel.addEventListener(eventType, stopAutoScroll, { passive: true });
         });
 
-        console.log('Mitra carousel horizontal scroll initialized');
     }
     
     // ========== PRESTASI SLIDER (FALLBACK) ==========
@@ -727,16 +737,8 @@ document.addEventListener('DOMContentLoaded', function() {
     setupPrestasiHorizontalScroll();
     setupUniversalHorizontalScroll();
     
-    // Re-initialize on window resize
-    let resizeTimeout;
-    window.addEventListener('resize', function() {
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(() => {
-            setupStrukturOrganisasiScroll();
-            setupPrestasiHorizontalScroll();
-            setupUniversalHorizontalScroll();
-        }, 250);
-    });
+    // These handlers are intentionally bound once. Re-initializing on every
+    // resize used to duplicate listeners and timers, causing progressive jank.
 
     // ========== ENHANCED FEATURES ==========
     
@@ -1004,15 +1006,20 @@ document.addEventListener('DOMContentLoaded', function() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
         
+        let scrollButtonFrame = null;
+        let scrollButtonVisible = false;
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 500) {
-                scrollBtn.style.opacity = '1';
-                scrollBtn.style.visibility = 'visible';
-            } else {
-                scrollBtn.style.opacity = '0';
-                scrollBtn.style.visibility = 'hidden';
-            }
-        });
+            if (scrollButtonFrame !== null) return;
+            scrollButtonFrame = requestAnimationFrame(() => {
+                const visible = window.scrollY > 500;
+                if (visible !== scrollButtonVisible) {
+                    scrollButtonVisible = visible;
+                    scrollBtn.style.opacity = visible ? '1' : '0';
+                    scrollBtn.style.visibility = visible ? 'visible' : 'hidden';
+                }
+                scrollButtonFrame = null;
+            });
+        }, { passive: true });
         
         document.body.appendChild(scrollBtn);
     }
@@ -1040,5 +1047,4 @@ document.addEventListener('DOMContentLoaded', function() {
     `;
     document.head.appendChild(fadeStyle);
 
-    console.log('Museum Profile JavaScript with fixed scroll behavior initialized successfully!');
 });

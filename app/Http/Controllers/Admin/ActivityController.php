@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreActivityRequest;
 use App\Http\Requests\Admin\UpdateActivityRequest;
 use App\Models\Activity;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -33,9 +34,9 @@ class ActivityController extends Controller
 
     public function store(StoreActivityRequest $request)
     {
-        $validated = $request->validated();
+        $validated = $this->prepareActivityData($request->validated());
 
-        $validated['image'] = $request->file('image')->store('activities', 'public');
+        $validated['image'] = ImageOptimizer::store($request->file('image'), 'activities', 1920, 1080);
 
         Activity::create($validated);
 
@@ -50,11 +51,11 @@ class ActivityController extends Controller
 
     public function update(UpdateActivityRequest $request, Activity $activity)
     {
-        $validated = $request->validated();
+        $validated = $this->prepareActivityData($request->validated());
 
         if ($request->hasFile('image')) {
             Storage::disk('public')->delete($activity->image);
-            $validated['image'] = $request->file('image')->store('activities', 'public');
+            $validated['image'] = ImageOptimizer::store($request->file('image'), 'activities', 1920, 1080);
         } else {
             unset($validated['image']);
         }
@@ -72,5 +73,19 @@ class ActivityController extends Controller
 
         return redirect()->route('admin.activities.index')
             ->with('success', 'Kegiatan berhasil dihapus.');
+    }
+
+    private function prepareActivityData(array $validated): array
+    {
+        $features = json_decode($validated['features_json'] ?? '[]', true);
+        $validated['features'] = is_array($features)
+            ? array_values(array_filter($features, fn ($feature) => is_string($feature) && trim($feature) !== ''))
+            : [];
+        unset($validated['features_json']);
+
+        $price = preg_replace('/[^0-9]/', '', (string) ($validated['price'] ?? ''));
+        $validated['price'] = $price === '' ? null : (int) $price;
+
+        return $validated;
     }
 }

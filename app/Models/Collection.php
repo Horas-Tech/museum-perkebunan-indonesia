@@ -13,8 +13,18 @@ class Collection extends Model
         'name',
         'category_id',
         'description',
+        'dimension',
+        'weight',
+        'material',
+        'condition',
+        'history',
+        'conservation',
         'image',
         'view_count',
+    ];
+
+    protected $casts = [
+        'weight' => 'decimal:1',
     ];
 
     public function category()

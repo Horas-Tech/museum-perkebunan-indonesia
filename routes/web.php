@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\User;
-use App\Http\Middleware\AdminAuth;
 use App\Http\Middleware\RoleAccess;
 use App\Http\Middleware\TrackVisitor;
 use Illuminate\Support\Facades\Route;
@@ -43,7 +42,7 @@ Route::prefix('admin')->group(function () {
 | Admin Panel Routes (Protected)
 |--------------------------------------------------------------------------
 */
-Route::prefix('admin')->middleware([AdminAuth::class])->group(function () {
+Route::prefix('admin')->middleware('auth')->group(function () {
 
     // Dashboard
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('admin.dashboard');
@@ -81,6 +80,7 @@ Route::prefix('admin')->middleware([AdminAuth::class])->group(function () {
     Route::put('/profil/history/{history}', [Admin\Profile\HistoryController::class, 'update'])->name('admin.profile.history.update');
     Route::delete('/profil/history/{history}', [Admin\Profile\HistoryController::class, 'destroy'])->name('admin.profile.history.destroy');
     Route::post('/profil/history-image', [Admin\Profile\HistoryController::class, 'storeImage'])->name('admin.profile.history-image.store');
+    Route::put('/profil/history-image/{historyImage}', [Admin\Profile\HistoryController::class, 'updateImage'])->name('admin.profile.history-image.update');
     Route::delete('/profil/history-image/{historyImage}', [Admin\Profile\HistoryController::class, 'destroyImage'])->name('admin.profile.history-image.destroy');
 
     Route::put('/profil/vision', [Admin\Profile\VisionController::class, 'update'])->name('admin.profile.vision.update');

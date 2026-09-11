@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreCollectionRequest;
 use App\Http\Requests\Admin\UpdateCollectionRequest;
 use App\Models\Collection;
 use App\Models\CollectionCategory;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,9 +33,9 @@ class CollectionController extends Controller
 
     public function store(StoreCollectionRequest $request)
     {
-        $validated = $request->validated();
+        $validated = $this->prepareCollectionData($request->validated());
 
-        $validated['image'] = $request->file('image')->store('collections', 'public');
+        $validated['image'] = ImageOptimizer::store($request->file('image'), 'collections', 1600, 1600);
 
         Collection::create($validated);
 
@@ -50,11 +51,11 @@ class CollectionController extends Controller
 
     public function update(UpdateCollectionRequest $request, Collection $collection)
     {
-        $validated = $request->validated();
+        $validated = $this->prepareCollectionData($request->validated());
 
         if ($request->hasFile('image')) {
             Storage::disk('public')->delete($collection->image);
-            $validated['image'] = $request->file('image')->store('collections', 'public');
+            $validated['image'] = ImageOptimizer::store($request->file('image'), 'collections', 1600, 1600);
         } else {
             unset($validated['image']);
         }
@@ -72,5 +73,21 @@ class CollectionController extends Controller
 
         return redirect()->route('admin.collections.index')
             ->with('success', 'Koleksi berhasil dihapus.');
+    }
+
+    /**
+     * The reference form stores a category name, allowing staff to select an
+     * existing category or introduce a new one through the same UI.
+     */
+    private function prepareCollectionData(array $validated): array
+    {
+        $categoryName = trim($validated['category']);
+        unset($validated['category']);
+
+        $validated['category_id'] = CollectionCategory::firstOrCreate([
+            'name' => $categoryName,
+        ])->id;
+
+        return $validated;
     }
 }

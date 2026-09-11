@@ -67,7 +67,7 @@
                             <tr>
                                 <td>{{ $activities->firstItem() + $index }}.</td>
                                 <td>{{ $activity->name }}</td>
-                                <td>{{ $activity->type === 'temporary' ? 'Acara Khusus' : 'Pameran Tetap' }}</td>
+                                <td>{{ $activity->type === 'special' ? 'Acara Khusus' : 'Pameran Tetap' }}</td>
                                 <td>
                                     @php
                                         $start = fmtDate($activity->start_date);

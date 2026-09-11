@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Profile;
 
 use App\Http\Controllers\Controller;
 use App\Models\OrgMember;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -23,7 +24,7 @@ class OrgMemberController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $request->file('photo')->store('org-members', 'public');
+            $validated['photo'] = ImageOptimizer::store($request->file('photo'), 'org-members', 600, 600);
         }
 
         $validated['is_staff'] = $request->boolean('is_staff');
@@ -47,7 +48,7 @@ class OrgMemberController extends Controller
 
         if ($request->hasFile('photo')) {
             if ($orgMember->photo) Storage::disk('public')->delete($orgMember->photo);
-            $validated['photo'] = $request->file('photo')->store('org-members', 'public');
+            $validated['photo'] = ImageOptimizer::store($request->file('photo'), 'org-members', 600, 600);
         } else {
             unset($validated['photo']);
         }

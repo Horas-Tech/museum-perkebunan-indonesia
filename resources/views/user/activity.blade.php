@@ -1,21 +1,12 @@
 @extends('layouts.user')
 @section('title', 'Kegiatan - Museum Perkebunan Indonesia')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/user/caraousel.css') }}">
-<link rel="stylesheet" href="{{ asset('css/user/home.css') }}">
-<link rel="stylesheet" href="{{ asset('css/user/activity.css') }}">
+@vite('resources/css/musperin-user-activity.css')
 @endpush
 
 @section('content')
 <!-- Carousel -->
-<div class="carousel">
-    @forelse($carousels as $index => $carousel)
-    <div><img src="{{ asset('storage/' . $carousel->image) }}" alt="Carousel {{ $index + 1 }}"></div>
-    @empty
-    <div><img src="{{ asset('images/carousels/Banner.jpg') }}" alt="Banner Default 1"></div>
-    <div><img src="{{ asset('images/carousels/Banner Museum.jpeg') }}" alt="Banner Default 2"></div>
-    @endforelse
-</div>
+@include('partials.user.carousel')
 
 <!-- Activities Section -->
 <section class="activities-section">
@@ -41,34 +32,54 @@
         
         <div class="activities-grid">
             @forelse($activities as $activity)
+            @php
+                $isSpecial = $activity->type === 'special';
+                $dateLabel = $isSpecial && $activity->start_date
+                    ? ($activity->end_date && !$activity->start_date->isSameDay($activity->end_date)
+                        ? $activity->start_date->translatedFormat('d') . '-' . $activity->end_date->translatedFormat('d F Y')
+                        : $activity->start_date->translatedFormat('d F Y'))
+                    : 'Setiap Hari';
+                $features = $activity->features ?: ['Tur interaktif', 'Info terpusat', 'Pengalaman menarik'];
+            @endphp
             <div class="activity-card {{ $activity->type === 'permanent' ? 'permanent' : 'temporary' }}">
                 <div class="card-image">
-                    <img src="{{ asset('storage/' . $activity->image) }}" alt="{{ $activity->name }}">
-                    @if($activity->type === 'special' && $activity->start_date)
+                    @php($activityWebp = \App\Services\ImageOptimizer::webpPath($activity->image))
+                    <picture>
+                        @if(\Illuminate\Support\Facades\Storage::disk('public')->exists($activityWebp))
+                        <source srcset="{{ asset('storage/' . $activityWebp) }}" type="image/webp">
+                        @endif
+                        <img src="{{ asset('storage/' . $activity->image) }}" alt="{{ $activity->name }}" loading="lazy" decoding="async">
+                    </picture>
+                    @if($isSpecial && $activity->start_date)
                     <div class="date-badge">
                         <span>{{ $activity->start_date->format('d') }}</span>
                         <span>{{ $activity->start_date->format('M') }}</span>
                     </div>
                     @endif
-                    <div class="event-type-badge {{ $activity->type === 'permanent' ? 'permanent-badge' : '' }}">
-                        {{ $activity->type === 'permanent' ? 'Pameran Tetap' : 'Acara Khusus' }}
+                    <div class="event-type-badge {{ !$isSpecial ? 'permanent-badge' : '' }}">
+                        {{ $isSpecial ? 'Acara Khusus' : 'Pameran Tetap' }}
                     </div>
                 </div>
                 <div class="card-content">
                     <h3>{{ $activity->name }}</h3>
                     <div class="activity-meta">
-                        @if($activity->type === 'special' && $activity->start_date)
+                        @if($isSpecial && $activity->start_date)
                         <span class="meta-item">
-                            <i class="fas fa-calendar-day"></i> {{ $activity->start_date->format('d') }}-{{ $activity->end_date->format('d M Y') }}
+                            <i class="fas fa-calendar-day"></i> {{ $dateLabel }}
                         </span>
                         @else
                         <span class="meta-item">
-                            <i class="fas fa-calendar-alt"></i> Setiap Hari
+                            <i class="fas fa-calendar-alt"></i> {{ $dateLabel }}
                         </span>
                         @endif
                         <span class="meta-item">
-                            <i class="fas fa-clock"></i> 08.00 - 16.00 WIB
+                            <i class="fas fa-clock"></i> {{ $activity->time ?? '08.00 - 16.00 WIB' }}
                         </span>
+                        @if($activity->price !== null)
+                        <span class="meta-item">
+                            <i class="fas fa-tag"></i> {{ $activity->price > 0 ? 'Rp ' . number_format($activity->price, 0, ',', '.') : 'Gratis' }}
+                        </span>
+                        @endif
                     </div>
                     <div class="excerpt">
                         <p class="excerpt-text">{{ strip_tags($activity->description) }}</p>
@@ -78,15 +89,15 @@
                             </span>
                         </div>
                         <ul class="activity-details">
-                            <li><i class="fas fa-check-circle"></i> Tur interaktif</li>
-                            <li><i class="fas fa-check-circle"></i> Info terpusat</li>
-                            <li><i class="fas fa-check-circle"></i> Pengalaman menarik</li>
+                            @foreach($features as $feature)
+                            <li><i class="fas fa-check-circle"></i> {{ $feature }}</li>
+                            @endforeach
                         </ul>
                     </div>
                     <div class="activity-contact">
                         <strong>Info lebih lanjut hubungi:</strong>
-                        <a href="tel:+6282287233036" class="contact-number">
-                            <i class="fas fa-phone-alt"></i> +62 822-8723-3036
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $activity->contact ?? '+6282287233036') }}" class="contact-number">
+                            <i class="fas fa-phone-alt"></i> {{ $activity->contact ?? '+62 822-8723-3036' }}
                         </a>
                     </div>
                 </div>
@@ -134,5 +145,5 @@ window.onclick = function(event) {
     }
 }
 </script>
-<script src="{{ asset('js/user/activity.js') }}"></script>
+@vite('resources/js/musperin-user-activity.js')
 @endpush

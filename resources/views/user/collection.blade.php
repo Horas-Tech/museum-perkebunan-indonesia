@@ -1,19 +1,11 @@
 @extends('layouts.user')
 @section('title', 'Koleksi - Museum Perkebunan Indonesia')
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/user/caraousel.css') }}">
-<link rel="stylesheet" href="{{ asset('css/user/collection.css') }}">
+@vite('resources/css/musperin-user-collection.css')
 @endpush
 
 @section('content')
-<div class="carousel">
-    @forelse($carousels as $index => $carousel)
-    <div><img src="{{ asset('storage/' . $carousel->image) }}" alt="Carousel {{ $index + 1 }}"></div>
-    @empty
-    <div><img src="{{ asset('images/carousels/Banner.jpg') }}" alt="Banner Default 1"></div>
-    <div><img src="{{ asset('images/carousels/Banner Museum.jpeg') }}" alt="Banner Default 2"></div>
-    @endforelse
-</div>
+@include('partials.user.carousel')
 
 <section class="collection-section">
     <!-- Search Bar -->
@@ -35,12 +27,12 @@
                 <div class="card-badge">Baru</div>
                 @endif
                 <div class="image-container">
-                    <img src="{{ asset('storage/' . $collection->image) }}" alt="{{ $collection->name }}" class="collection-image">
+                    <img src="{{ asset('storage/' . $collection->image) }}" alt="{{ $collection->name }}" class="collection-image" loading="lazy" decoding="async">
                 </div>
                 <div class="collection-details">
                     <h3 class="collection-name">{{ $collection->name }}</h3>
                     <div class="collection-meta">
-                        <span class="collection-date"><i class="far fa-calendar-alt"></i> {{ $collection->created_at->format('d F Y') }}</span>
+                        <span class="collection-date"><i class="far fa-calendar-alt"></i> {{ $collection->created_at->translatedFormat('d F Y') }}</span>
                         @if($collection->category)
                         <span class="collection-category"><i class="fas fa-tag"></i> {{ $collection->category->name }}</span>
                         @endif
@@ -62,5 +54,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/user/collection.js') }}"></script>
+@vite('resources/js/musperin-user-collection.js')
 @endpush

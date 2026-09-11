@@ -1,6 +1,9 @@
 <header>
     <div class="logo-container">
-        <img src="{{ asset('images/logos/logo.png') }}" alt="Logo" class="logo">
+        <picture>
+            <source srcset="{{ asset('images/logos/logo.webp') }}" type="image/webp">
+            <img src="{{ asset('images/logos/logo.png') }}" alt="Logo" class="logo" width="60" height="60" fetchpriority="high">
+        </picture>
         <div class="museum-name">Museum Perkebunan Indonesia</div>
     </div>
 

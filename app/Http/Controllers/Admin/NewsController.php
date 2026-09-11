@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateNewsRequest;
 use App\Models\News;
 use App\Models\NewsImage;
 use App\Models\Tag;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -57,7 +58,7 @@ class NewsController extends Controller
             // Handle images
             for ($i = 1; $i <= 3; $i++) {
                 if ($request->hasFile("image_{$i}")) {
-                    $path = $request->file("image_{$i}")->store('news', 'public');
+                    $path = ImageOptimizer::store($request->file("image_{$i}"), 'news', 1920, 1440);
                     NewsImage::create([
                         'news_id' => $news->id,
                         'image' => $path,
@@ -126,7 +127,7 @@ class NewsController extends Controller
                         Storage::disk('public')->delete($existing->image);
                         $existing->delete();
                     }
-                    $path = $request->file("image_{$i}")->store('news', 'public');
+                    $path = ImageOptimizer::store($request->file("image_{$i}"), 'news', 1920, 1440);
                     NewsImage::create([
                         'news_id' => $news->id,
                         'image' => $path,

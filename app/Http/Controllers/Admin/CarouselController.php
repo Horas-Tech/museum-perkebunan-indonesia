@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Carousel;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class CarouselController extends Controller
@@ -25,15 +25,13 @@ class CarouselController extends Controller
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
-        $path = $request->file('image')->store('carousels', 'public');
+        $path = ImageOptimizer::store($request->file('image'), 'carousels', 1920, 720);
 
         Carousel::create([
             'image' => $path,
             'sort_order' => $request->sort_order ?? 0,
             'is_active' => $activeCount < 3,
         ]);
-
-        Cache::forget('active_carousels');
 
         return redirect()->route('admin.carousels.index')
             ->with('success', 'Carousel berhasil ditambahkan.');
@@ -48,13 +46,11 @@ class CarouselController extends Controller
 
         if ($request->hasFile('image')) {
             Storage::disk('public')->delete($carousel->image);
-            $carousel->image = $request->file('image')->store('carousels', 'public');
+            $carousel->image = ImageOptimizer::store($request->file('image'), 'carousels', 1920, 720);
         }
 
         $carousel->sort_order = $request->sort_order ?? $carousel->sort_order;
         $carousel->save();
-
-        Cache::forget('active_carousels');
 
         return redirect()->route('admin.carousels.index')
             ->with('success', 'Carousel berhasil diperbarui.');
@@ -71,8 +67,6 @@ class CarouselController extends Controller
 
         $carousel->update(['is_active' => !$carousel->is_active]);
 
-        Cache::forget('active_carousels');
-
         return back()->with('success', 'Status carousel berhasil diubah.');
     }
 
@@ -80,8 +74,6 @@ class CarouselController extends Controller
     {
         Storage::disk('public')->delete($carousel->image);
         $carousel->delete();
-
-        Cache::forget('active_carousels');
 
         return redirect()->route('admin.carousels.index')
             ->with('success', 'Carousel berhasil dihapus.');

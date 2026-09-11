@@ -14,6 +14,10 @@ class Activity extends Model
         'type',
         'start_date',
         'end_date',
+        'time',
+        'price',
+        'features',
+        'contact',
         'description',
         'image',
         'status',
@@ -22,5 +26,7 @@ class Activity extends Model
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
+        'price' => 'decimal:2',
+        'features' => 'array',
     ];
 }

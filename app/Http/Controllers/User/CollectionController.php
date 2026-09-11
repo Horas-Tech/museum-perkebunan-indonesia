@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Collection;
 use App\Models\CollectionCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CollectionController extends Controller
 {
@@ -28,7 +29,10 @@ class CollectionController extends Controller
         }
 
         $collections = $query->paginate(12);
-        $categories = CollectionCategory::all();
+        $categoryData = Cache::remember('public:collection-categories', now()->addHour(), fn () =>
+            CollectionCategory::query()->select('id', 'name')->get()->map(fn (CollectionCategory $category) => $category->toArray())->all()
+        );
+        $categories = collect($categoryData)->map(fn (array $category) => (object) $category);
 
         // $carousels shared via View Composer in AppServiceProvider
         return view('user.collection', compact('collections', 'categories', 'sort'));

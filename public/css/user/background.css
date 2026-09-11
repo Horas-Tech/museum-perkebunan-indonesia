@@ -1,6 +1,10 @@
 body {
     background-color: rgba(233, 233, 233, 0.795);
-    background-image: url('../../images/layouts/background.jpg');
+    background-image: url('../../images/layouts/background.jpg'); /* fallback */
+    background-image: image-set(
+        url('../../images/layouts/background.webp') type('image/webp'),
+        url('../../images/layouts/background.jpg') type('image/jpeg')
+    );
     background-size: cover; /* Gambar background menutupi seluruh area body */
     background-position: center; /* Gambar background diposisikan di tengah */
     background-attachment: fixed; /* Gambar background tetap di tempat saat scrolling */
