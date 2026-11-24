@@ -15,6 +15,10 @@ class TrackVisitor
     {
         $response = $next($request);
 
+        if ($response->getStatusCode() >= 400) {
+            return $response;
+        }
+
         $sessionId = $request->cookie('musperin_visitor_id');
         $isNew = false;
 
@@ -39,7 +43,7 @@ class TrackVisitor
         }
 
         if ($isNew) {
-            $expiry = Carbon::now()->endOfMonth()->diffInMinutes(Carbon::now());
+            $expiry = max(1, (int) Carbon::now()->diffInMinutes(Carbon::now()->endOfMonth()));
             $response->cookie('musperin_visitor_id', $sessionId, $expiry);
         }
 

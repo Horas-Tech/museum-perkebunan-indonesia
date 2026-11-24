@@ -99,6 +99,10 @@ function isMobile() {
     return window.innerWidth <= MOBILE_BREAKPOINT;
 }
 
+// Expose toggle functions globally for inline onclick handlers when bundled as an ES module
+window.toggleSidebar = toggleSidebar;
+window.toggleMobileSidebar = toggleMobileSidebar;
+
 // ===== EVENT LISTENERS =====
 
 // Handle resize

@@ -219,6 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
             imagePreview.style.display = 'none';
             imageUpload.style.display  = 'block';
             imageInput.value = '';
+            imageInput.required = true;
         });
     }
 

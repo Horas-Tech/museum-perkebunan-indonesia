@@ -23,7 +23,7 @@ class ActivityController extends Controller
             $query->where('type', $request->type);
         }
 
-        $activities = $query->paginate(10);
+        $activities = $query->paginate(10)->withQueryString();
         return view('admin.activities', compact('activities'));
     }
 
@@ -54,7 +54,7 @@ class ActivityController extends Controller
         $validated = $this->prepareActivityData($request->validated());
 
         if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($activity->image);
+            ImageOptimizer::delete($activity->image);
             $validated['image'] = ImageOptimizer::store($request->file('image'), 'activities', 1920, 1080);
         } else {
             unset($validated['image']);
@@ -68,7 +68,7 @@ class ActivityController extends Controller
 
     public function destroy(Activity $activity)
     {
-        Storage::disk('public')->delete($activity->image);
+        // Keep image files on disk on soft-delete so restored records retain media
         $activity->delete();
 
         return redirect()->route('admin.activities.index')

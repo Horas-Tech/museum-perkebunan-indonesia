@@ -21,20 +21,32 @@
     </div>
   </div>
   <div class="museum-times">
-    <div class="time-card glass-card">
-      <div class="tc-header">
-        <i class="fas fa-university tc-icon"></i>
-        <span class="gedung-name">Musperin 1</span>
+    @if(isset($publicLocations) && $publicLocations->count() > 0)
+      @foreach($publicLocations as $idx => $loc)
+      <div class="time-card glass-card">
+        <div class="tc-header">
+          <i class="fas {{ $idx === 0 ? 'fa-university tc-icon' : 'fa-building' }}"></i>
+          <span class="gedung-name">{{ $loc->name }}</span>
+        </div>
+        <div class="jam-buka"><i class="far fa-clock"></i> {{ $loc->operating_hours }}</div>
       </div>
-      <div class="jam-buka"><i class="far fa-clock"></i> 08.00 - 16.00 WIB</div>
-    </div>
-    <div class="time-card glass-card">
-      <div class="tc-header">
-        <i class="fa-solid fa-building"></i>
-        <span class="gedung-name">Musperin 2</span>
+      @endforeach
+    @else
+      <div class="time-card glass-card">
+        <div class="tc-header">
+          <i class="fas fa-university tc-icon"></i>
+          <span class="gedung-name">Musperin 1</span>
+        </div>
+        <div class="jam-buka"><i class="far fa-clock"></i> Selasa-Minggu, 08:00-16:00 WIB</div>
       </div>
-      <div class="jam-buka"><i class="far fa-clock"></i> 09.00 - 15.00 WIB</div>
-    </div>
+      <div class="time-card glass-card">
+        <div class="tc-header">
+          <i class="fa-solid fa-building"></i>
+          <span class="gedung-name">Musperin 2</span>
+        </div>
+        <div class="jam-buka"><i class="far fa-clock"></i> Rabu-Minggu, 09:00-17:00 WIB</div>
+      </div>
+    @endif
   </div>
 </div>
 
@@ -84,7 +96,7 @@
         Museum Perkebunan Indonesia didirikan melalui Yayasan Museum Perkebunan Indonesia. Pembangunan museum direncanakan pada <span class="highlight">10 Desember 2010</span>, bertepatan dengan hari perkebunan Indonesia di Medan. Museum Perkebunan Indonesia diresmikan pada <span class="highlight">10 Desember 2016</span> oleh Gubernur Sumatera Utara, <span class="highlight">Tengku Erry Nuradi</span>.
         <br><br>
         <strong>Gedung</strong><br>
-        Musperin menempati dua gedung, yaitu <span class="highlight">Musperin 1</span> dan <span class="highlight">Musperin 2</span>. Musperin 1 berada di Kompleks Pusat Penelitian Kelapa Sawit (PPKS), Jalan Brigjen Katamso. Musperin 2 menempati lantai 1 dan lantai 4 Gedung Badan Kerja Sama Perusahaan Perkebunan Sumatera (BKSPPS).
+        Musperin menempati dua gedung, yaitu <span class="highlight">Musperin 1</span> dan <span class="highlight">Musperin 2</span>. Musperin 1 berada di Kompleks Pusat Penelitian Kelapa Sawit (PPKS), Jalan Brigjen Katamso. Musperin 2 berada di Gedung Badan Kerja Sama Perusahaan Perkebunan Sumatera (BKSPPS), Jalan Pemuda.
         <br><br>
         <strong>Tujuan</strong><br>
         Museum Perkebunan Indonesia bertujuan sebagai sarana rekreasi dan pariwisata bagi masyarakat. Museum Perkebunan Indonesia juga bertujuan untuk menambah ilmu pengetahuan mengenai kebun yang ada di Indonesia. Museum Perkebunan Indonesia memiliki slogan <span class="highlight">"Menghubungkan Masa Lalu dan Masa Depan"</span>.

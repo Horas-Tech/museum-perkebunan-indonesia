@@ -36,7 +36,7 @@ class AchievementController extends Controller
             'category' => 'nullable|string|max:255',
         ]);
         if ($request->hasFile('image')) {
-            if ($achievement->image) Storage::disk('public')->delete($achievement->image);
+            if ($achievement->image) ImageOptimizer::delete($achievement->image);
             $validated['image'] = ImageOptimizer::store($request->file('image'), 'achievements', 1200, 1200);
         } else {
             unset($validated['image']);
@@ -47,7 +47,7 @@ class AchievementController extends Controller
 
     public function destroy(ProfileAchievement $achievement)
     {
-        if ($achievement->image) Storage::disk('public')->delete($achievement->image);
+        if ($achievement->image) ImageOptimizer::delete($achievement->image);
         $achievement->delete();
         return back()->with('success', 'Pencapaian berhasil dihapus.');
     }

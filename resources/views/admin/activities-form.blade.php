@@ -13,8 +13,13 @@
                 ? $activity->features
                 : json_decode($activity->features, true) ?? [];
         }
-        // Nilai old() untuk fitur
-        $oldFeatures = old('features', $existingFeatures);
+        // Nilai old() untuk fitur (form mengirim features_json)
+        $oldFeatures = old('features_json')
+            ? (json_decode(old('features_json'), true) ?: [])
+            : old('features', $existingFeatures);
+        if (!is_array($oldFeatures)) {
+            $oldFeatures = $existingFeatures;
+        }
     @endphp
 
     <div class="main-content">
@@ -126,10 +131,10 @@
 
                         {{-- Tanggal Mulai --}}
                         <div class="form-group">
-                            <label for="activityStartDate">Tanggal Mulai <span class="required">*</span></label>
+                            <label for="activityStartDate">Tanggal Mulai <span class="required" id="startDateRequiredMark" style="{{ old('type', $activity->type ?? '') === 'permanent' ? 'display:none;' : '' }}">*</span></label>
                             <input type="date" id="activityStartDate" name="start_date"
                                 value="{{ old('start_date', isset($activity) && $activity->start_date ? \Carbon\Carbon::parse($activity->start_date)->format('Y-m-d') : '') }}"
-                                required>
+                                {{ old('type', $activity->type ?? '') === 'special' ? 'required' : '' }}>
                         </div>
 
                         {{-- Tanggal Berakhir --}}
@@ -247,6 +252,23 @@
             const featuresJson = document.getElementById('featuresJson');
             const priceInput = document.getElementById('activityPrice');
             const activityForm = document.getElementById('activityForm');
+            const activityType = document.getElementById('activityType');
+            const activityStartDate = document.getElementById('activityStartDate');
+            const startDateRequiredMark = document.getElementById('startDateRequiredMark');
+
+            function syncDateRequirement() {
+                if (!activityType || !activityStartDate) return;
+                const isSpecial = activityType.value === 'special';
+                activityStartDate.required = isSpecial;
+                if (startDateRequiredMark) {
+                    startDateRequiredMark.style.display = isSpecial ? '' : 'none';
+                }
+            }
+
+            if (activityType) {
+                activityType.addEventListener('change', syncDateRequirement);
+                syncDateRequirement();
+            }
 
             // ===== IMAGE PREVIEW =====
 
@@ -259,6 +281,7 @@
                 </div>
             `;
                 imagePreview.classList.remove('has-image');
+                activityImage.required = true;
                 reattachRemoveBtn();
             }
 
@@ -292,8 +315,8 @@
                 const file = this.files[0];
                 if (!file) { resetImagePreview(); return; }
 
-                if (file.size > 5 * 1024 * 1024) {
-                    showNotification('Ukuran gambar tidak boleh lebih dari 5MB!', 'error');
+                if (file.size > 2 * 1024 * 1024) {
+                    showNotification('Ukuran gambar tidak boleh lebih dari 2MB!', 'error');
                     resetImagePreview();
                     this.value = '';
                     return;

@@ -32,24 +32,38 @@
         
         <div class="footer-column footer-locations">
             <h4 class="footer-title">Lokasi Kami</h4>
-            <div class="location-item">
-                <div class="location-icon">
-                    <i class="fas fa-map-marker-alt"></i>
+            @if(isset($publicLocations) && $publicLocations->count() > 0)
+                @foreach($publicLocations as $loc)
+                <div class="location-item">
+                    <div class="location-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <strong>{{ $loc->name }}</strong>
+                        <p>{{ $loc->address }}</p>
+                    </div>
                 </div>
-                <div>
-                    <strong>Musperin 1</strong>
-                    <p>Jl. Brigjen Katamso, Kp. Baru, Medan Maimun</p>
+                @endforeach
+            @else
+                <div class="location-item">
+                    <div class="location-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <strong>Musperin 1</strong>
+                        <p>Jl. Brigjen Katamso, Kp. Baru, Medan Maimun</p>
+                    </div>
                 </div>
-            </div>
-            <div class="location-item">
-                <div class="location-icon">
-                    <i class="fas fa-map-marker-alt"></i>
+                <div class="location-item">
+                    <div class="location-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <strong>Musperin 2</strong>
+                        <p>Gedung BKSPPS, Jl. Pemuda, Alur, Medan Maimun</p>
+                    </div>
                 </div>
-                <div>
-                    <strong>Musperin 2</strong>
-                    <p>Gedung BKSPPS, Jl. Pemuda, Alur, Medan Maimun</p>
-                </div>
-            </div>
+            @endif
         </div>
     </div>
     

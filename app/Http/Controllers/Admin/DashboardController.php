@@ -26,7 +26,7 @@ class DashboardController extends Controller
             'totalActivities' => Activity::where('status', 'active')->count(),
             'totalCollections' => Collection::count(),
             'totalNews' => News::count(),
-            'totalEmployees' => OrgMember::count(),
+            'totalEmployees' => OrgMember::where('is_staff', false)->count() + (int) OrgMember::where('is_staff', true)->sum('staff_count'),
             'totalShares' => News::sum('share_count'),
             'totalCarousels' => Carousel::where('is_active', true)->count(),
         ];

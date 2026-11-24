@@ -156,7 +156,7 @@
 <script>
 function shareNews(platform) {
     const url = encodeURIComponent(window.location.href);
-    const title = encodeURIComponent('{{ $news->title }}');
+    const title = encodeURIComponent(@js($news->title));
     let shareUrl = '';
 
     switch(platform) {

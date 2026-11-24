@@ -49,12 +49,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     card.classList.add('hidden');
                 }
             });
-            
-            // Reset tab buttons when searching
-            if (searchTerm) {
-                tabButtons.forEach(btn => btn.classList.remove('active'));
-                document.querySelector('[data-tab="all"]').classList.add('active');
-            }
         });
     }
 
@@ -64,10 +58,10 @@ document.addEventListener('DOMContentLoaded', function() {
     
     contactNumbers.forEach(contactBtn => {
         contactBtn.addEventListener('click', function(e) {
+            const phoneNumber = (this.getAttribute('data-phone') || this.textContent || '').trim();
+            if (!phoneNumber) return;
+
             e.preventDefault();
-            
-            // Get phone number from data attribute
-            const phoneNumber = this.getAttribute('data-phone');
             
             // Copy to clipboard
             if (navigator.clipboard && window.isSecureContext) {
@@ -116,10 +110,12 @@ document.addEventListener('DOMContentLoaded', function() {
     function showNotification() {
         if (notification) {
             notification.classList.add('show');
+            notification.style.opacity = '1';
             
             // Hide notification after 3 seconds
             setTimeout(() => {
                 notification.classList.remove('show');
+                notification.style.opacity = '0';
             }, 3000);
         }
     }

@@ -60,11 +60,11 @@
                     </div>
 
                     <div class="filter-group">
-                        <label for="user-filter"><i class="fas fa-user"></i> User</label>
+                        <label for="user-filter"><i class="fas fa-user-shield"></i> Role</label>
                         <select id="user-filter" name="role" class="filter-select" onchange="this.form.submit()">
-                            <option value="">Semua User</option>
-                            @foreach($users->pluck('role')->unique() as $r)
-                                <option value="{{ ucfirst($r) }}" {{ request('role') === ucfirst($r) ? 'selected' : '' }}>{{ ucfirst($r) }}</option>
+                            <option value="">Semua Role</option>
+                            @foreach(['owner', 'admin', 'staff'] as $r)
+                                <option value="{{ ucfirst($r) }}" {{ strtolower((string) request('role')) === $r ? 'selected' : '' }}>{{ ucfirst($r) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -213,14 +213,6 @@
             @endif
 
         </div>
-
-        {{-- Notification (untuk pesan sukses dari controller) --}}
-        @if(session('success'))
-            <div id="notification" class="notification success show" style="opacity:1;">
-                <i class="fas fa-check-circle"></i>
-                <span id="notification-text">{{ session('success') }}</span>
-            </div>
-        @endif
 
     </div>
 @endsection

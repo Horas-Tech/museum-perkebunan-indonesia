@@ -45,7 +45,7 @@
                 <div class="card-image">
                     @php($activityWebp = \App\Services\ImageOptimizer::webpPath($activity->image))
                     <picture>
-                        @if(\Illuminate\Support\Facades\Storage::disk('public')->exists($activityWebp))
+                        @if(\App\Services\ImageOptimizer::hasWebpVariant($activity->image))
                         <source srcset="{{ asset('storage/' . $activityWebp) }}" type="image/webp">
                         @endif
                         <img src="{{ asset('storage/' . $activity->image) }}" alt="{{ $activity->name }}" loading="lazy" decoding="async">
@@ -84,7 +84,7 @@
                     <div class="excerpt">
                         <p class="excerpt-text">{{ strip_tags($activity->description) }}</p>
                         <div class="read-more-trigger">
-                            <span class="read-more-text" onclick="showModal('{{ addslashes($activity->name) }}', '{{ addslashes(preg_replace('/\s+/', ' ', strip_tags($activity->description))) }}')">
+                            <span class="read-more-text">
                                 <i class="fas fa-eye"></i> Baca selengkapnya
                             </span>
                         </div>
@@ -96,8 +96,9 @@
                     </div>
                     <div class="activity-contact">
                         <strong>Info lebih lanjut hubungi:</strong>
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $activity->contact ?? '+6282287233036') }}" class="contact-number">
-                            <i class="fas fa-phone-alt"></i> {{ $activity->contact ?? '+62 822-8723-3036' }}
+                        @php($contactPhone = $activity->contact ?? '+62 822-8723-3036')
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $contactPhone) }}" class="contact-number" data-phone="{{ $contactPhone }}">
+                            <i class="fas fa-phone-alt"></i> {{ $contactPhone }}
                         </a>
                     </div>
                 </div>
@@ -125,25 +126,12 @@
         </div>
     </div>
 </div>
+
+<div id="copyNotification" class="copy-notification" style="position:fixed; bottom:24px; right:24px; background:#2d8659; color:#fff; padding:10px 18px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2); z-index:9999; opacity:0; pointer-events:none; transition:opacity 0.25s ease;">
+    <i class="fas fa-check-circle"></i> Nomor kontak disalin ke clipboard
+</div>
 @endsection
 
 @push('scripts')
-<script>
-function showModal(title, text) {
-    document.getElementById('modalTitle').innerText = title;
-    document.getElementById('modalText').innerText = text;
-    document.getElementById('readMoreModal').style.display = "block";
-}
-
-document.querySelector('.close').onclick = function() {
-    document.getElementById('readMoreModal').style.display = "none";
-}
-
-window.onclick = function(event) {
-    if (event.target == document.getElementById('readMoreModal')) {
-        document.getElementById('readMoreModal').style.display = "none";
-    }
-}
-</script>
 @vite('resources/js/musperin-user-activity.js')
 @endpush

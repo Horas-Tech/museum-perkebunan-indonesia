@@ -63,11 +63,23 @@
                                     </span>
                                 </td>
                                 <td class="action-buttons">
-                                    <a href="{{ route('admin.accounts.edit', $account) }}" class="btn btn-edit"
-                                        style="text-decoration:none;">
-                                        <i class="fas fa-edit"></i> Edit
-                                    </a>
-                                    @if($account->id !== auth()->id())
+                                    @php
+                                        $canManageAccount = auth()->user()->role === 'owner'
+                                            || $account->id === auth()->id()
+                                            || $account->role === 'staff';
+                                    @endphp
+                                    @if($canManageAccount)
+                                        <a href="{{ route('admin.accounts.edit', $account) }}" class="btn btn-edit"
+                                            style="text-decoration:none;">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                    @else
+                                        <button class="btn btn-edit" disabled style="opacity:.4;cursor:not-allowed;"
+                                            title="Tidak dapat mengedit sesama Admin">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                    @endif
+                                    @if($account->id !== auth()->id() && $canManageAccount)
                                         <form action="{{ route('admin.accounts.destroy', $account) }}" method="POST"
                                             style="display:inline;"
                                             onsubmit="return confirm('Yakin hapus akun {{ $account->username }}?')">
@@ -78,7 +90,7 @@
                                         </form>
                                     @else
                                         <button class="btn btn-delete" disabled style="opacity:.4;cursor:not-allowed;"
-                                            title="Tidak bisa hapus akun sendiri">
+                                            title="{{ $account->id === auth()->id() ? 'Tidak bisa hapus akun sendiri' : 'Tidak dapat menghapus sesama Admin' }}">
                                             <i class="fas fa-trash"></i> Hapus
                                         </button>
                                     @endif

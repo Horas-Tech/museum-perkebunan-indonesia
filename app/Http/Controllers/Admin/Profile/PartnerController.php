@@ -28,7 +28,7 @@ class PartnerController extends Controller
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:1024',
         ]);
         if ($request->hasFile('logo')) {
-            Storage::disk('public')->delete($partner->logo);
+            ImageOptimizer::delete($partner->logo);
             $partner->logo = ImageOptimizer::store($request->file('logo'), 'partners', 400, 400);
         }
         $partner->name = $request->name;
@@ -38,7 +38,7 @@ class PartnerController extends Controller
 
     public function destroy(ProfilePartner $partner)
     {
-        Storage::disk('public')->delete($partner->logo);
+        ImageOptimizer::delete($partner->logo);
         $partner->delete();
         return back()->with('success', 'Partner berhasil dihapus.');
     }

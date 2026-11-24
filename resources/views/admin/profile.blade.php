@@ -11,6 +11,19 @@
         <p>Kelola berbagai informasi profil museum melalui panel admin</p>
     </div>
 
+    @if($errors->any())
+        <div style="background:#fff3f3; border-left:4px solid #f44336; border-radius:8px; padding:14px 20px; margin-bottom:16px;">
+            <div style="color:#f44336; font-weight:600; margin-bottom:6px;">
+                <i class="fas fa-exclamation-circle"></i> Terjadi kesalahan validasi:
+            </div>
+            <ul style="margin:0; padding-left:20px; color:#721c24;">
+                @foreach($errors->all() as $e)
+                    <li>{{ $e }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="profile-container">
         {{-- Tab navigasi --}}
         <div class="tabs">
@@ -93,7 +106,7 @@
                         <div class="form-group">
                             <label for="history-caption">Keterangan Gambar</label>
                             <input type="text" id="history-caption" name="caption"
-                                placeholder="Judul atau caption gambar..." required>
+                                placeholder="Judul atau caption gambar (opsional)...">
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
@@ -328,14 +341,12 @@
                         <input type="hidden" name="_method" id="staff-method" value="POST">
                         <input type="hidden" name="is_staff" value="1">
                         <div class="form-group">
-                            <label for="staff-division">Divisi & Jumlah Staf</label>
+                            <label for="division-name">Divisi & Jumlah Staf</label>
                             <div class="division-input">
                                 <input type="text" id="division-name" name="staff_division" placeholder="Nama Divisi"
                                     required>
                                 <input type="number" id="division-staff" name="staff_count" placeholder="Jumlah Staf"
-                                    min="0" step="1" required>
-                                <button type="button" id="add-division"><i
-                                        class="fas fa-plus"></i><span>&nbsp;Tambah</span></button>
+                                    min="1" step="1" required>
                             </div>
                             <div class="division-list">
                                 @foreach($orgMembers->where('is_staff', true) as $staff)
@@ -352,7 +363,7 @@
                                             </button>
                                             <form action="{{ route('admin.profile.org.destroy', $staff) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus divisi ini?')">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="remove-division" style="width:28px; height:28px; border-radius:6px;"><i class="fas fa-times"></i></button>
+                                                <button type="submit" class="delete-button" title="Hapus Divisi" style="width:28px; height:28px; border-radius:6px;"><i class="fas fa-times"></i></button>
                                             </form>
                                         </div>
                                     </div>
@@ -481,11 +492,23 @@
                         </div>
                         <div class="form-group">
                             <label for="location-phone">Nomor Telepon</label>
-                            <input type="tel" id="location-phone" name="phone" placeholder="Contoh: (061) 1234567">
+                            <input type="tel" id="location-phone" name="phone" placeholder="Contoh: (061) 1234567" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Fasilitas Lokasi</label>
+                            <div class="facility-list" id="location-facilities-list">
+                                <div class="facility-item">
+                                    <input type="text" name="facilities[]" placeholder="Contoh: Ruang Pamer Utama">
+                                    <button type="button" class="remove-facility"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                            <button type="button" class="add-facility-button">
+                                <i class="fas fa-plus"></i> Tambah Fasilitas
+                            </button>
                         </div>
                         <div class="form-group">
                             <label for="location-map">Link Peta/Embed Google Maps</label>
-                            <textarea id="location-map" name="map_embed" placeholder="Link Google Maps atau kode embed"
+                            <textarea id="location-map" name="map_embed" placeholder="Link embed Google Maps (https://www.google.com/maps/embed?...) atau kode iframe"
                                 rows="2"></textarea>
                         </div>
                         <div class="form-actions">
@@ -521,6 +544,7 @@
                                                 data-address="{{ $loc->address }}"
                                                 data-operating-hours="{{ $loc->operating_hours }}"
                                                 data-phone="{{ $loc->phone }}"
+                                                data-facilities="{{ json_encode($loc->facilities ?? []) }}"
                                                 data-map-embed="{{ $loc->map_embed }}"
                                                 data-update-url="{{ route('admin.profile.location.update', $loc) }}">
                                                 <i class="fas fa-edit"></i>
@@ -551,8 +575,9 @@
                                     <p><strong>Jam Operasional:</strong> {{ $loc->operating_hours }}</p>
                                     <p><strong>Telepon:</strong> {{ $loc->phone }}</p>
                                     <div class="map-preview">
-                                        @if($loc->map_embed)
-                                            {!! $loc->map_embed !!}
+                                        @php($locMapUrl = \App\Models\ProfileLocation::extractMapEmbedUrl($loc->map_embed ?? null))
+                                        @if($locMapUrl)
+                                            <iframe src="{{ $locMapUrl }}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                                         @else
                                             <div class="map-placeholder">
                                                 <i class="fas fa-map-marked-alt"></i>
@@ -659,7 +684,7 @@
                                                 data-title="{{ $a->title }}"
                                                 data-category="{{ $a->category }}"
                                                 data-description="{{ $a->description }}"
-                                                data-image-url="{{ $a->image ? asset('storage/' . $a->image) : '' }}"
+                                                data-image-url="{{ Str::startsWith((string) $a->image, ['http://', 'https://']) ? $a->image : ($a->image ? asset('storage/' . $a->image) : '') }}"
                                                 data-update-url="{{ route('admin.profile.achievement.update', $a) }}">
                                                 <i class="fas fa-edit"></i>
                                             </button>

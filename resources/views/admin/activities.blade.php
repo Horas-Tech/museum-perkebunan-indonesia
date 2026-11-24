@@ -157,20 +157,6 @@
             </div>
         </div>
 
-        {{-- Flash notification --}}
-        @if(session('success'))
-            <div id="flashNotif" class="notification" style="
-                position:fixed; top:20px; right:20px;
-                background:#4CAF50; color:#fff; padding:15px 20px;
-                border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,.15);
-                z-index:1000; display:flex; align-items:center; gap:10px;
-                font-weight:500; max-width:400px;
-                transform:translateX(0); transition:all .3s ease;">
-                <i class="fas fa-check-circle"></i>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
     </div>
 @endsection
 

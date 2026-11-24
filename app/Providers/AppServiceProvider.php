@@ -36,12 +36,22 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Register audit observers
-        Collection::observe(AuditObserver::class);
-        News::observe(AuditObserver::class);
-        Activity::observe(AuditObserver::class);
-        User::observe(AuditObserver::class);
-        Carousel::observe(AuditObserver::class);
-        OrgMember::observe(AuditObserver::class);
+        foreach ([
+            Collection::class,
+            News::class,
+            Activity::class,
+            User::class,
+            Carousel::class,
+            OrgMember::class,
+            ProfileHistory::class,
+            ProfileHistoryImage::class,
+            ProfileVisionMission::class,
+            ProfileLocation::class,
+            ProfileAchievement::class,
+            ProfilePartner::class,
+        ] as $observedModel) {
+            $observedModel::observe(AuditObserver::class);
+        }
 
         // The child view renders before the layout. Composing only user pages
         // avoids executing this query twice for every public request.
@@ -56,7 +66,16 @@ class AppServiceProvider extends ServiceProvider
                     ->map(fn (Carousel $carousel) => $carousel->toArray())
                     ->all()
             );
+            $locationData = Cache::remember('public:locations', now()->addHour(), fn () =>
+                ProfileLocation::query()
+                    ->select('id', 'name', 'address', 'operating_hours', 'phone')
+                    ->get()
+                    ->map(fn (ProfileLocation $loc) => $loc->toArray())
+                    ->all()
+            );
+
             $view->with('carousels', collect($carouselData)->map(fn (array $carousel) => (object) $carousel));
+            $view->with('publicLocations', collect($locationData)->map(fn (array $loc) => (object) $loc));
         });
 
         // Public cache entries are invalidated immediately when an administrator
@@ -81,8 +100,14 @@ class AppServiceProvider extends ServiceProvider
             ProfileAchievement::class,
             ProfilePartner::class,
         ] as $model) {
-            $model::saved(fn () => Cache::forget('public:profile'));
-            $model::deleted(fn () => Cache::forget('public:profile'));
+            $model::saved(function () {
+                Cache::forget('public:profile');
+                Cache::forget('public:locations');
+            });
+            $model::deleted(function () {
+                Cache::forget('public:profile');
+                Cache::forget('public:locations');
+            });
         }
     }
 }

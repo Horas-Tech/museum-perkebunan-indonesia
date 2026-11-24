@@ -16,10 +16,12 @@ class VisionController extends Controller
             'missions.*' => 'required|string',
         ]);
 
-        ProfileVisionMission::updateOrCreate(
-            ['id' => 1],
-            $validated
-        );
+        $visionMission = ProfileVisionMission::first();
+        if ($visionMission) {
+            $visionMission->update($validated);
+        } else {
+            ProfileVisionMission::create($validated);
+        }
         return back()->with('success', 'Visi & Misi berhasil diperbarui.');
     }
 }

@@ -44,7 +44,7 @@
             </div>
             @if($historyImages->count() > 0)
             <div class="history-gallery">
-                @foreach($historyImages->take(2) as $img)
+                @foreach($historyImages as $img)
                 <div class="gallery-item">
                     <img src="{{ asset('storage/' . $img->image) }}" alt="{{ $img->caption ?? 'Foto Sejarah' }}" loading="lazy" decoding="async">
                     @if($img->caption)<p>{{ $img->caption }}</p>@endif
@@ -116,7 +116,11 @@
                     </div>
                     <h3>{{ $member->name }}</h3>
                     <p>{{ $member->position_title }}</p>
-                    @if($posNum == 1)
+                    @if(!empty($member->details))
+                    <div class="org-detail">
+                        <p><i class="fas fa-info-circle"></i> {{ $member->details }}</p>
+                    </div>
+                    @elseif($posNum == 1)
                     <div class="org-detail">
                         <p><i class="fas fa-info-circle"></i> Memimpin Musperin</p>
                     </div>
@@ -173,8 +177,9 @@
                     <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($location->address) }}" class="direction-btn" target="_blank" rel="noopener"><i class="fas fa-directions"></i> Dapatkan Petunjuk Arah</a>
                 </div>
                 <div class="lokasi-map">
-                    @if($location->map_embed)
-                    {!! $location->map_embed !!}
+                    @php($mapEmbedUrl = \App\Models\ProfileLocation::extractMapEmbedUrl($location->map_embed ?? null))
+                    @if($mapEmbedUrl)
+                    <iframe src="{{ $mapEmbedUrl }}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     @else
                     <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d248.8834125907005!2d98.68917518874265!3d3.556448522145945!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30313049053a852d%3A0xabbdd59e512b1d5a!2sMuseum%20Perkebunan%20Indonesia%20(MUSPERIN-1)!5e0!3m2!1sid!2sid!4v1753561355621!5m2!1sid!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     @endif
@@ -231,7 +236,7 @@
             <div class="mitra-item">
                 @php($partnerWebp = \App\Services\ImageOptimizer::webpPath($partner->logo))
                 <picture>
-                    @if(\Illuminate\Support\Facades\Storage::disk('public')->exists($partnerWebp))
+                    @if(\App\Services\ImageOptimizer::hasWebpVariant($partner->logo))
                     <source srcset="{{ asset('storage/' . $partnerWebp) }}" type="image/webp">
                     @endif
                     <img src="{{ asset('storage/' . $partner->logo) }}" alt="{{ $partner->name }}" loading="lazy" decoding="async">

@@ -26,7 +26,7 @@ class AccountController extends Controller
             });
         }
 
-        $accounts = $query->orderBy('created_at', 'desc')->paginate(10);
+        $accounts = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
         return view('admin.accounts', compact('accounts'));
     }
 
@@ -71,6 +71,14 @@ class AccountController extends Controller
             'role' => ['required', Rule::in($this->getAvailableRoles())],
         ]);
 
+        if ($account->id === auth()->id() && $validated['role'] !== $account->role) {
+            return back()->with('error', 'Tidak dapat mengubah role akun sendiri.')->withInput();
+        }
+
+        if ($account->role === 'owner' && $validated['role'] !== 'owner' && User::where('role', 'owner')->count() <= 1) {
+            return back()->with('error', 'Harus ada minimal satu akun Owner aktif.')->withInput();
+        }
+
         // Password will be auto-hashed by User model's 'hashed' cast
         if (empty($validated['password'])) {
             unset($validated['password']);
@@ -90,6 +98,10 @@ class AccountController extends Controller
             return back()->with('error', 'Tidak dapat menghapus akun sendiri.');
         }
 
+        if ($account->role === 'owner' && User::where('role', 'owner')->count() <= 1) {
+            return back()->with('error', 'Tidak dapat menghapus satu-satunya akun Owner.');
+        }
+
         $account->delete();
 
         return redirect()->route('admin.accounts.index')
@@ -106,8 +118,15 @@ class AccountController extends Controller
 
     private function authorizeAccess(User $account): void
     {
-        if (auth()->user()->role === 'admin' && $account->role === 'owner') {
-            abort(403, 'Anda tidak memiliki akses.');
+        $currentUser = auth()->user();
+
+        if ($currentUser->role === 'admin') {
+            if ($account->role === 'owner') {
+                abort(403, 'Anda tidak memiliki akses.');
+            }
+            if ($account->role === 'admin' && $account->id !== $currentUser->id) {
+                abort(403, 'Admin tidak dapat mengubah atau menghapus akun admin lain.');
+            }
         }
     }
 }

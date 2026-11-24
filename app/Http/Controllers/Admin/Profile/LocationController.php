@@ -10,30 +10,14 @@ class LocationController extends Controller
 {
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'address' => 'required|string',
-            'operating_hours' => 'required|string|max:255',
-            'phone' => 'required|string|max:255',
-            'facilities' => 'nullable|array',
-            'facilities.*' => 'string',
-            'map_embed' => 'nullable|string',
-        ]);
+        $validated = $this->validateLocation($request);
         ProfileLocation::create($validated);
         return back()->with('success', 'Lokasi berhasil ditambahkan.');
     }
 
     public function update(Request $request, ProfileLocation $location)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'address' => 'required|string',
-            'operating_hours' => 'required|string|max:255',
-            'phone' => 'required|string|max:255',
-            'facilities' => 'nullable|array',
-            'facilities.*' => 'string',
-            'map_embed' => 'nullable|string',
-        ]);
+        $validated = $this->validateLocation($request);
         $location->update($validated);
         return back()->with('success', 'Lokasi berhasil diperbarui.');
     }
@@ -42,5 +26,37 @@ class LocationController extends Controller
     {
         $location->delete();
         return back()->with('success', 'Lokasi berhasil dihapus.');
+    }
+
+    private function validateLocation(Request $request): array
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'address' => 'required|string',
+            'operating_hours' => 'required|string|max:255',
+            'phone' => 'required|string|max:255',
+            'facilities' => 'nullable|array',
+            'facilities.*' => 'nullable|string|max:255',
+            'map_embed' => [
+                'nullable',
+                'string',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ProfileLocation::extractMapEmbedUrl((string) $value) === null) {
+                        $fail('Link/embed peta harus berupa URL atau kode iframe Google Maps Embed yang valid.');
+                    }
+                },
+            ],
+        ]);
+
+        if (isset($validated['facilities']) && is_array($validated['facilities'])) {
+            $validated['facilities'] = array_values(array_filter(
+                array_map(fn ($item) => trim((string) $item), $validated['facilities']),
+                fn (string $item) => $item !== ''
+            ));
+        }
+
+        $validated['map_embed'] = ProfileLocation::extractMapEmbedUrl($validated['map_embed'] ?? null);
+
+        return $validated;
     }
 }

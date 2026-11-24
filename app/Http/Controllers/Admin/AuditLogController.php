@@ -13,12 +13,18 @@ class AuditLogController extends Controller
      * Map target_type (full class name) → display label for the UI.
      */
     private const OBJECT_MAP = [
-        'App\Models\Collection' => 'Koleksi',
-        'App\Models\News'       => 'Berita',
-        'App\Models\Activity'   => 'Kegiatan',
-        'App\Models\Profile'    => 'Profile',
-        'App\Models\Carousel'   => 'Carousel',
-        'App\Models\User'       => 'Akun',
+        'App\Models\Collection'           => 'Koleksi',
+        'App\Models\News'                 => 'Berita',
+        'App\Models\Activity'             => 'Kegiatan',
+        'App\Models\Carousel'             => 'Carousel',
+        'App\Models\User'                 => 'Akun',
+        'App\Models\OrgMember'            => 'Profile',
+        'App\Models\ProfileHistory'       => 'Profile',
+        'App\Models\ProfileHistoryImage'  => 'Profile',
+        'App\Models\ProfileVisionMission' => 'Profile',
+        'App\Models\ProfileLocation'      => 'Profile',
+        'App\Models\ProfileAchievement'   => 'Profile',
+        'App\Models\ProfilePartner'       => 'Profile',
     ];
 
     public function index(Request $request)
@@ -42,11 +48,11 @@ class AuditLogController extends Controller
             $query->where('action', $request->action);
         }
 
-        // Filter by object type (Koleksi, Berita, etc.) → maps to target_type
+        // Filter by object type (Koleksi, Berita, Profile, etc.) → maps to target_type(s)
         if ($request->filled('object')) {
-            $targetClass = array_search($request->object, self::OBJECT_MAP);
-            if ($targetClass !== false) {
-                $query->where('target_type', $targetClass);
+            $targetClasses = array_keys(self::OBJECT_MAP, $request->object, true);
+            if (!empty($targetClasses)) {
+                $query->whereIn('target_type', $targetClasses);
             }
         }
 

@@ -3,10 +3,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // Smooth scroll for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            document.querySelector(this.getAttribute('href')).scrollIntoView({
-                behavior: 'smooth'
-            });
+            const href = this.getAttribute('href');
+            if (!href || href === '#') return;
+            const target = document.querySelector(href);
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
         });
     });
     
@@ -14,12 +19,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const images = document.querySelectorAll('.gallery-item img');
     images.forEach(image => {
         image.addEventListener('click', function() {
+            const captionText = this.nextElementSibling ? this.nextElementSibling.textContent : '';
             const modal = document.createElement('div');
             modal.className = 'image-modal';
             modal.innerHTML = `
                 <div class="modal-content">
                     <img src="${this.src}" alt="${this.alt}">
-                    <div class="modal-caption">${this.nextElementSibling.textContent}</div>
+                    ${captionText ? `<div class="modal-caption">${captionText}</div>` : ''}
                     <button class="modal-close">&times;</button>
                 </div>
             `;

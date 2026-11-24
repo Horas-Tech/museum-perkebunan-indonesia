@@ -6,14 +6,6 @@
 
 @section('content')
 
-    {{-- Flash success --}}
-    @if(session('success'))
-        <div id="success-message" class="success-message show" style="position:fixed;top:20px;right:20px;z-index:9999;">
-            <i class="fas fa-check-circle"></i>
-            <span id="success-text">{{ session('success') }}</span>
-        </div>
-    @endif
-
     <div class="main-content">
 
         {{-- Header --}}

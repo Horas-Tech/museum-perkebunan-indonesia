@@ -105,16 +105,6 @@
                         @csrf @method('DELETE')
                     </form>
                 @endforeach
-
-                {{-- Tombol Simpan/Batal (visual, karena perubahan sudah tersimpan otomatis per aksi) --}}
-                <div class="button-group">
-                    <a href="{{ route('admin.carousels.index') }}" class="btn btn-cancel" style="text-decoration:none;">
-                        <i class="fas fa-times"></i> Batal
-                    </a>
-                    <a href="{{ route('admin.carousels.index') }}" class="btn btn-save" style="text-decoration:none;">
-                        <i class="fas fa-save"></i> Selesai
-                    </a>
-                </div>
             </div>
 
         </div>
@@ -142,23 +132,6 @@
             #cancelDeleteBtn:hover { background:#f5f5f5; border-color:#bbb; }
             #confirmDeleteBtn:hover { background:linear-gradient(135deg,#d32f2f,#b71c1c); transform:translateY(-1px); box-shadow:0 5px 15px rgba(244,67,54,0.4); }
         </style>
-
-        {{-- Notification flash --}}
-        @if(session('success'))
-            <div id="flashNotification"
-                style="position:fixed; top:20px; right:20px; background:#4caf50; color:#fff; padding:14px 22px; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.18); z-index:10000; display:flex; align-items:center; gap:10px; font-weight:600;">
-                <i class="fas fa-check-circle"></i>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div id="flashNotification"
-                style="position:fixed; top:20px; right:20px; background:#f44336; color:#fff; padding:14px 22px; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.18); z-index:10000; display:flex; align-items:center; gap:10px; font-weight:600;">
-                <i class="fas fa-exclamation-circle"></i>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
 
         @if($errors->any())
             <div

@@ -3,7 +3,7 @@
     @php($carouselWebp = \App\Services\ImageOptimizer::webpPath($carousel->image))
     <div>
         <picture>
-            @if(\Illuminate\Support\Facades\Storage::disk('public')->exists($carouselWebp))
+            @if(\App\Services\ImageOptimizer::hasWebpVariant($carousel->image))
             <source srcset="{{ asset('storage/' . $carouselWebp) }}" type="image/webp">
             @endif
             <img src="{{ asset('storage/' . $carousel->image) }}" alt="Carousel {{ $index + 1 }}" @if($index === 0) fetchpriority="high" @endif>

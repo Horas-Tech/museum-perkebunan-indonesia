@@ -18,7 +18,7 @@ class UpdateCollectionRequest extends FormRequest
             'category' => 'required|string|max:255',
             'description' => 'required|string',
             'dimension' => 'nullable|string|max:255',
-            'weight' => 'nullable|numeric|min:0',
+            'weight' => 'nullable|numeric|min:0|max:9999999.9',
             'material' => 'nullable|string|max:255',
             'condition' => 'nullable|string|max:255',
             'history' => 'nullable|string',

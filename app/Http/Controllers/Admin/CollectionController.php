@@ -21,7 +21,7 @@ class CollectionController extends Controller
             $query->where('name', 'like', '%' . $request->search . '%');
         }
 
-        $collections = $query->paginate(10);
+        $collections = $query->paginate(10)->withQueryString();
         return view('admin.collections', compact('collections'));
     }
 
@@ -54,7 +54,7 @@ class CollectionController extends Controller
         $validated = $this->prepareCollectionData($request->validated());
 
         if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($collection->image);
+            ImageOptimizer::delete($collection->image);
             $validated['image'] = ImageOptimizer::store($request->file('image'), 'collections', 1600, 1600);
         } else {
             unset($validated['image']);
@@ -68,7 +68,7 @@ class CollectionController extends Controller
 
     public function destroy(Collection $collection)
     {
-        Storage::disk('public')->delete($collection->image);
+        // Keep image files on disk on soft-delete so restored records retain media
         $collection->delete();
 
         return redirect()->route('admin.collections.index')

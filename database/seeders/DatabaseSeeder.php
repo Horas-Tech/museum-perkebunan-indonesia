@@ -28,10 +28,18 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Owner account — the password is auto-hashed by the User model's cast.
-        User::updateOrCreate(['username' => env('ADMIN_DEFAULT_USERNAME', 'admin')], [
+        // Use firstOrCreate so re-running the seeder never resets an existing owner's password.
+        $defaultUsername = env('ADMIN_DEFAULT_USERNAME', 'admin');
+        $defaultPassword = env('ADMIN_DEFAULT_PASSWORD', 'changeme123');
+
+        if (app()->isProduction() && ($defaultPassword === '' || $defaultPassword === 'changeme123')) {
+            throw new \RuntimeException('ADMIN_DEFAULT_PASSWORD wajib diubah dari nilai default sebelum menjalankan seeder di production.');
+        }
+
+        User::firstOrCreate(['username' => $defaultUsername], [
             'full_name' => 'Staff IT',
-            'username' => env('ADMIN_DEFAULT_USERNAME', 'admin'),
-            'password' => env('ADMIN_DEFAULT_PASSWORD', 'changeme123'),
+            'username' => $defaultUsername,
+            'password' => $defaultPassword,
             'role' => 'owner',
         ]);
 
@@ -286,8 +294,8 @@ class DatabaseSeeder extends Seeder
         }
 
         $maps = [
-            'Musperin 1' => '<iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d248.8834125907005!2d98.68917518874265!3d3.556448522145945!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30313049053a852d%3A0xabbdd59e512b1d5a!2sMuseum%20Perkebunan%20Indonesia%20(MUSPERIN-1)!5e0!3m2!1sid!2sid!4v1753561355621!5m2!1sid!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>',
-            'Musperin 2' => '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d248.8758309311707!2d98.68053767411446!3d3.584421351903523!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3031317a94519557%3A0x98858f1ea7439af2!2sMuseum%20Perkebunan%20Indonesia%20-%202!5e0!3m2!1sid!2sid!4v1753561396909!5m2!1sid!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>',
+            'Musperin 1' => 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d248.8834125907005!2d98.68917518874265!3d3.556448522145945!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30313049053a852d%3A0xabbdd59e512b1d5a!2sMuseum%20Perkebunan%20Indonesia%20(MUSPERIN-1)!5e0!3m2!1sid!2sid!4v1753561355621!5m2!1sid!2sid',
+            'Musperin 2' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d248.8758309311707!2d98.68053767411446!3d3.584421351903523!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3031317a94519557%3A0x98858f1ea7439af2!2sMuseum%20Perkebunan%20Indonesia%20-%202!5e0!3m2!1sid!2sid!4v1753561396909!5m2!1sid!2sid',
         ];
 
         foreach ([

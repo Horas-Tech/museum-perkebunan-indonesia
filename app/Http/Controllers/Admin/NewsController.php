@@ -24,7 +24,7 @@ class NewsController extends Controller
             $query->where('title', 'like', '%' . $request->search . '%');
         }
 
-        $news = $query->paginate(10);
+        $news = $query->paginate(10)->withQueryString();
         return view('admin.news', compact('news'));
     }
 
@@ -119,12 +119,23 @@ class NewsController extends Controller
                 'content' => $validated['content'],
             ]);
 
+            // Delete images marked for removal
+            if ($request->filled('delete_image_ids')) {
+                $imagesToDelete = $news->images()
+                    ->whereIn('id', (array) $request->input('delete_image_ids'))
+                    ->get();
+                foreach ($imagesToDelete as $imgToDelete) {
+                    ImageOptimizer::delete($imgToDelete->image);
+                    $imgToDelete->delete();
+                }
+            }
+
             // Handle images
             for ($i = 1; $i <= 3; $i++) {
                 if ($request->hasFile("image_{$i}")) {
                     $existing = $news->images()->where('position', $i)->first();
                     if ($existing) {
-                        Storage::disk('public')->delete($existing->image);
+                        ImageOptimizer::delete($existing->image);
                         $existing->delete();
                     }
                     $path = ImageOptimizer::store($request->file("image_{$i}"), 'news', 1920, 1440);
@@ -174,9 +185,7 @@ class NewsController extends Controller
 
     public function destroy(News $news)
     {
-        foreach ($news->images as $image) {
-            Storage::disk('public')->delete($image->image);
-        }
+        // Keep image files on disk on soft-delete so restored records retain media
         $news->delete();
 
         return redirect()->route('admin.news.index')

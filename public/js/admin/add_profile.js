@@ -417,6 +417,34 @@ document.addEventListener('DOMContentLoaded', function() {
     const addButtons = document.querySelectorAll('.add-button');
     const cancelButtons = document.querySelectorAll('.cancel-button');
 
+    function renderLocationFacilityItems(facilities) {
+        const list = document.getElementById('location-facilities-list');
+        if (!list) return;
+        list.innerHTML = '';
+        const items = Array.isArray(facilities) && facilities.length > 0 ? facilities : [''];
+        items.forEach(fac => {
+            const item = document.createElement('div');
+            item.className = 'facility-item';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.name = 'facilities[]';
+            input.placeholder = 'Contoh: Ruang Pamer Utama';
+            input.value = fac || '';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'remove-facility';
+            btn.innerHTML = '<i class="fas fa-times"></i>';
+            btn.addEventListener('click', function () {
+                if (confirm('Apakah Anda yakin ingin menghapus fasilitas ini?')) {
+                    this.closest('.facility-item').remove();
+                }
+            });
+            item.appendChild(input);
+            item.appendChild(btn);
+            list.appendChild(item);
+        });
+    }
+
     function resetLocationFormMode() {
         const form = document.getElementById('location-form');
         if (!form) return;
@@ -426,6 +454,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (methodInput) methodInput.value = 'POST';
         const saveBtnText = document.getElementById('location-save-btn-text');
         if (saveBtnText) saveBtnText.textContent = 'Simpan Lokasi';
+        renderLocationFacilityItems([]);
     }
 
     function resetAchievementFormMode() {
@@ -539,7 +568,17 @@ document.addEventListener('DOMContentLoaded', function() {
             const hours = editBtn.getAttribute('data-operating-hours');
             const phone = editBtn.getAttribute('data-phone');
             const map = editBtn.getAttribute('data-map-embed');
+            const facilitiesRaw = editBtn.getAttribute('data-facilities');
             const updateUrl = editBtn.getAttribute('data-update-url');
+
+            let facilities = [];
+            if (facilitiesRaw) {
+                try {
+                    facilities = JSON.parse(facilitiesRaw);
+                } catch (err) {
+                    facilities = [];
+                }
+            }
 
             const form = document.getElementById('location-form');
             if (!form) return;
@@ -557,6 +596,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (hoursInput) hoursInput.value = hours || '';
             if (phoneInput) phoneInput.value = phone || '';
             if (mapInput) mapInput.value = map || '';
+            renderLocationFacilityItems(facilities);
 
             if (updateUrl) form.action = updateUrl;
             if (methodInput) methodInput.value = 'PUT';
@@ -736,7 +776,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const newMission = document.createElement('div');
             newMission.className = 'mission-item';
             newMission.innerHTML = `
-                <input type="text" placeholder="Misi baru">
+                <input type="text" name="missions[]" placeholder="Misi baru" required>
                 <button type="button" class="remove-mission"><i class="fas fa-times"></i></button>
             `;
             missionList.appendChild(newMission);
@@ -758,7 +798,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const newFacility = document.createElement('div');
             newFacility.className = 'facility-item';
             newFacility.innerHTML = `
-                <input type="text" placeholder="Fasilitas baru">
+                <input type="text" name="facilities[]" placeholder="Fasilitas baru">
                 <button type="button" class="remove-facility"><i class="fas fa-times"></i></button>
             `;
             facilityList.appendChild(newFacility);
@@ -769,48 +809,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     this.closest('.facility-item').remove();
                 }
             });
-        });
-    });
-    
-    // Menambahkan divisi baru
-    const addDivisionButtons = document.querySelectorAll('#add-division');
-    addDivisionButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const divisionName = document.getElementById('division-name');
-            const divisionStaff = document.getElementById('division-staff');
-            const divisionList = document.querySelector('.division-list');
-            
-            if (divisionName && divisionStaff && divisionName.value.trim() && divisionStaff.value.trim()) {
-                const newDivision = document.createElement('div');
-                newDivision.className = 'division-item';
-                newDivision.innerHTML = `
-                    <span>${divisionName.value} - ${divisionStaff.value} staff</span>
-                    <button type="button" class="remove-division"><i class="fas fa-times"></i></button>
-                `;
-                divisionList.appendChild(newDivision);
-                
-                // Menambahkan event listener untuk tombol hapus
-                newDivision.querySelector('.remove-division').addEventListener('click', function() {
-                    if (confirm('Apakah Anda yakin ingin menghapus divisi ini?')) {
-                        this.closest('.division-item').remove();
-                    }
-                });
-                
-                // Reset input
-                divisionName.value = '';
-                divisionStaff.value = '';
-            } else {
-                alert('Mohon isi nama divisi dan jumlah staff');
-            }
-        });
-    });
-    
-    // Event listener untuk tombol hapus divisi yang sudah ada
-    document.querySelectorAll('.remove-division').forEach(button => {
-        button.addEventListener('click', function() {
-            if (confirm('Apakah Anda yakin ingin menghapus divisi ini?')) {
-                this.closest('.division-item').remove();
-            }
         });
     });
     
@@ -868,19 +866,20 @@ document.addEventListener('DOMContentLoaded', function() {
         input.addEventListener('change', function() {
             if (this.files && this.files[0]) {
                 const file = this.files[0];
-                const maxSize = 2 * 1024 * 1024; // 2MB
+                const isPartnerLogo = this.id === 'partner-logo';
+                const maxSize = isPartnerLogo ? (1 * 1024 * 1024) : (2 * 1024 * 1024);
                 
                 // Validasi ukuran file
                 if (file.size > maxSize) {
-                    alert('Ukuran file terlalu besar. Maksimal 2MB.');
+                    alert(`Ukuran file terlalu besar. Maksimal ${isPartnerLogo ? '1MB' : '2MB'}.`);
                     this.value = '';
                     return;
                 }
                 
-                // Validasi tipe file
-                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                // Validasi tipe file (sinkron dengan server: jpg, jpeg, png, webp)
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
                 if (!allowedTypes.includes(file.type)) {
-                    alert('Format file tidak didukung. Gunakan JPG, PNG, atau GIF.');
+                    alert('Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.');
                     this.value = '';
                     return;
                 }
@@ -1052,10 +1051,6 @@ document.addEventListener('DOMContentLoaded', function() {
         else if (fieldType === 'tel' && value && !isValidPhone(value)) {
             errorMessage = 'Format nomor telepon tidak valid';
         }
-        // Text length validation
-        else if (field.tagName === 'TEXTAREA' && value.length > 1000) {
-            errorMessage = 'Maksimal 1000 karakter';
-        }
         
         if (errorMessage) {
             field.classList.add('error');
@@ -1086,7 +1081,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function isValidPhone(phone) {
-        const phoneRegex = /^[\+]?[(]?[\d\s\-\(\)]{10,}$/;
+        const phoneRegex = /^[\+]?[(]?[\d\s\-\(\)]{7,}$/;
         return phoneRegex.test(phone);
     }
     

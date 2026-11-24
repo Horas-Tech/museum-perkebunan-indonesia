@@ -11,12 +11,22 @@
         if (isset($news)) {
             $existingTags = $news->tags->pluck('name')->toArray();
         }
-        $oldTags = old('tags_array') ? json_decode(old('tags_array'), true) : $existingTags;
+        if (old('tags_array')) {
+            $oldTags = json_decode(old('tags_array'), true) ?: [];
+        } elseif (old('tags')) {
+            $oldTags = array_values(array_filter(array_map('trim', explode(',', old('tags')))));
+        } else {
+            $oldTags = $existingTags;
+        }
 
         // Subsection existing
         $existingSubs = [];
         if (isset($news)) {
             $existingSubs = $news->subsections->sortBy('sort_order')->values()->toArray();
+        }
+        $oldSubs = old('subsections', $existingSubs);
+        if (!is_array($oldSubs)) {
+            $oldSubs = $existingSubs;
         }
 
         // Images existing
@@ -25,14 +35,6 @@
             $existingImages = $news->images->sortBy('position')->values()->toArray();
         }
     @endphp
-
-    {{-- Flash / Error --}}
-    @if(session('success'))
-        <div id="success-message" class="success-message show" style="position:fixed;top:20px;right:20px;z-index:9999;">
-            <i class="fas fa-check-circle"></i>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
 
     <div class="main-content">
 
@@ -84,6 +86,7 @@
 
                     {{-- Hidden inputs diisi JS sebelum submit --}}
                     <input type="hidden" name="tags_array" id="tagsArrayInput" value="{{ json_encode($oldTags) }}">
+                    <input type="hidden" name="tags" id="tagsStringInput" value="{{ implode(',', $oldTags) }}">
                     <input type="hidden" name="subs_titles" id="subsTitlesInput" value="[]">
                     <input type="hidden" name="subs_contents" id="subsContentsInput" value="[]">
 
@@ -152,11 +155,11 @@
                         </div>
                         <div id="image-container">
                             {{-- Render gambar existing (edit mode) --}}
-                            @foreach($existingImages as $idx => $img)
-                                <div class="image-upload-container" data-existing-id="{{ $img['id'] }}">
+                            @forelse($existingImages as $idx => $img)
+                                <div class="image-upload-container" data-existing-id="{{ $img['id'] }}" data-position="{{ $img['position'] ?? ($idx + 1) }}">
                                     <div class="image-upload-header">
                                         <span class="image-label">
-                                            <i class="fas fa-image"></i> Gambar {{ $idx + 1 }}
+                                            <i class="fas fa-image"></i> Gambar {{ $img['position'] ?? ($idx + 1) }}
                                         </span>
                                         <button type="button" class="remove-image-btn" title="Hapus Gambar">
                                             <i class="fas fa-times"></i>
@@ -165,14 +168,29 @@
                                     <div class="image-preview">
                                         <img src="{{ asset('storage/' . $img['image']) }}" alt="preview">
                                     </div>
-                                    {{-- Flag untuk hapus gambar ini saat submit --}}
-                                    <input type="hidden" name="delete_image_ids[]" class="delete-image-flag" value="" disabled>
-                                    <input type="file" style="display:none;" accept="image/*" name="images[]">
+                                    <input type="file" style="display:none;" accept="image/jpeg,image/png,image/webp" name="image_{{ $img['position'] ?? ($idx + 1) }}">
                                     <button type="button" class="btn add-btn upload-btn">
                                         <i class="fas fa-upload"></i> Ganti Gambar
                                     </button>
                                 </div>
-                            @endforeach
+                            @empty
+                                {{-- Default Slot Gambar 1 saat tambah berita baru --}}
+                                <div class="image-upload-container" data-position="1">
+                                    <div class="image-upload-header">
+                                        <span class="image-label"><i class="fas fa-image"></i> Gambar 1 (Utama)</span>
+                                        <button type="button" class="remove-image-btn" title="Hapus Gambar">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    <div class="image-preview image-preview-placeholder">
+                                        <div><i class="fas fa-image"></i><br>Belum ada gambar dipilih</div>
+                                    </div>
+                                    <input type="file" style="display:none;" accept="image/jpeg,image/png,image/webp" name="image_1">
+                                    <button type="button" class="btn add-btn upload-btn">
+                                        <i class="fas fa-upload"></i> Pilih Gambar
+                                    </button>
+                                </div>
+                            @endforelse
                         </div>
                     </div>
 
@@ -185,8 +203,8 @@
                             <span class="max-info">Maksimal 2 Sub Bab</span>
                         </div>
                         <div id="subsection-container">
-                            {{-- Render subsection existing (edit mode) --}}
-                            @foreach($existingSubs as $idx => $sub)
+                            {{-- Render subsection existing / old input --}}
+                            @foreach($oldSubs as $idx => $sub)
                                 <div class="sub-section">
                                     <button type="button" class="remove-subsection-btn" title="Hapus Sub Bab">
                                         <i class="fas fa-times"></i>
@@ -197,11 +215,13 @@
                                     <div class="form-group">
                                         <label class="form-label">Judul Sub Bab</label>
                                         <input type="text" class="form-control sub-title-input"
+                                            name="subsections[{{ $idx }}][title]"
                                             placeholder="Masukkan judul sub bab" value="{{ $sub['title'] ?? '' }}">
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label">Isi Sub Bab</label>
                                         <textarea class="form-control sub-content-input"
+                                            name="subsections[{{ $idx }}][content]"
                                             placeholder="Tulis isi sub bab di sini..."
                                             rows="4">{{ $sub['content'] ?? '' }}</textarea>
                                     </div>
@@ -241,6 +261,7 @@
             const addTagBtn = document.getElementById('add-tag-btn');
             const tagsDisplay = document.getElementById('tags-display');
             const tagsArrayInput = document.getElementById('tagsArrayInput');
+            const tagsStringInput = document.getElementById('tagsStringInput');
 
             const addImageBtn = document.getElementById('add-image-btn');
             const imageContainer = document.getElementById('image-container');
@@ -260,7 +281,11 @@
             }
 
             function syncTagsInput() {
-                tagsArrayInput.value = JSON.stringify(getTagsFromDOM());
+                const tags = getTagsFromDOM();
+                tagsArrayInput.value = JSON.stringify(tags);
+                if (tagsStringInput) {
+                    tagsStringInput.value = tags.join(',');
+                }
             }
 
             function addTag() {
@@ -304,10 +329,35 @@
                 addImageBtn.style.display = getImageCount() >= 3 ? 'none' : '';
             }
 
+            function getNextAvailablePosition() {
+                const used = Array.from(imageContainer.querySelectorAll('.image-upload-container'))
+                    .map(c => parseInt(c.getAttribute('data-position') || '0', 10));
+                for (let pos = 1; pos <= 3; pos++) {
+                    if (!used.includes(pos)) return pos;
+                }
+                return getImageCount() + 1;
+            }
+
             function updateImageLabels() {
+                const usedPositions = new Set();
                 imageContainer.querySelectorAll('.image-upload-container').forEach((c, i) => {
+                    let pos = parseInt(c.getAttribute('data-position') || '0', 10);
+                    if (!pos || pos < 1 || pos > 3 || usedPositions.has(pos)) {
+                        for (let candidate = 1; candidate <= 3; candidate++) {
+                            if (!usedPositions.has(candidate)) {
+                                pos = candidate;
+                                break;
+                            }
+                        }
+                    }
+                    usedPositions.add(pos);
+                    c.setAttribute('data-position', String(pos));
+
                     const label = c.querySelector('.image-label');
                     if (label) label.innerHTML = `<i class="fas fa-image"></i> Gambar ${i + 1}`;
+
+                    const fileInput = c.querySelector('input[type="file"]');
+                    if (fileInput) fileInput.name = `image_${pos}`;
                 });
             }
 
@@ -361,8 +411,10 @@
             addImageBtn.addEventListener('click', function () {
                 if (getImageCount() >= 3) return;
                 const idx = getImageCount() + 1;
+                const pos = getNextAvailablePosition();
                 const wrapper = document.createElement('div');
                 wrapper.className = 'image-upload-container';
+                wrapper.setAttribute('data-position', String(pos));
                 wrapper.innerHTML = `
                     <div class="image-upload-header">
                         <span class="image-label"><i class="fas fa-image"></i> Gambar ${idx}</span>
@@ -373,16 +425,18 @@
                     <div class="image-preview image-preview-placeholder">
                         <div><i class="fas fa-image"></i><br>Belum ada gambar dipilih</div>
                     </div>
-                    <input type="file" style="display:none;" accept="image/*" name="images[]">
+                    <input type="file" style="display:none;" accept="image/jpeg,image/png,image/webp" name="image_${pos}">
                     <button type="button" class="btn add-btn upload-btn">
                         <i class="fas fa-upload"></i> Pilih Gambar
                     </button>
                 `;
                 imageContainer.appendChild(wrapper);
                 attachImageEvents(wrapper);
+                updateImageLabels();
                 updateAddImageBtn();
             });
 
+            updateImageLabels();
             updateAddImageBtn();
 
             // ===== SUB BAB =====
@@ -399,7 +453,12 @@
                 subsectionContainer.querySelectorAll('.sub-section').forEach((s, i) => {
                     const title = s.querySelector('.sub-section-title');
                     if (title) title.innerHTML = `<i class="fas fa-paragraph"></i> Sub Bab ${i + 1}`;
+                    const titleInput = s.querySelector('.sub-title-input');
+                    if (titleInput) titleInput.name = `subsections[${i}][title]`;
+                    const contentInput = s.querySelector('.sub-content-input');
+                    if (contentInput) contentInput.name = `subsections[${i}][content]`;
                 });
+                syncSubsections();
             }
 
             function syncSubsections() {
@@ -433,7 +492,8 @@
 
             addSubsectionBtn.addEventListener('click', function () {
                 if (getSubsectionCount() >= 2) return;
-                const count = getSubsectionCount() + 1;
+                const idx = getSubsectionCount();
+                const count = idx + 1;
                 const wrapper = document.createElement('div');
                 wrapper.className = 'sub-section';
                 wrapper.innerHTML = `
@@ -445,15 +505,16 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Judul Sub Bab</label>
-                        <input type="text" class="form-control sub-title-input" placeholder="Masukkan judul sub bab">
+                        <input type="text" class="form-control sub-title-input" name="subsections[${idx}][title]" placeholder="Masukkan judul sub bab">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Isi Sub Bab</label>
-                        <textarea class="form-control sub-content-input" placeholder="Tulis isi sub bab di sini..." rows="4"></textarea>
+                        <textarea class="form-control sub-content-input" name="subsections[${idx}][content]" placeholder="Tulis isi sub bab di sini..." rows="4"></textarea>
                     </div>
                 `;
                 subsectionContainer.appendChild(wrapper);
                 attachSubsectionEvents(wrapper);
+                updateSubsectionTitles();
                 updateAddSubsectionBtn();
             });
 
@@ -461,6 +522,8 @@
 
             // ===== PRE-SUBMIT: sync semua hidden input =====
             newsForm.addEventListener('submit', function (e) {
+                updateImageLabels();
+                updateSubsectionTitles();
                 syncTagsInput();
                 syncSubsections();
 
@@ -469,6 +532,20 @@
                 if (tags.length === 0) {
                     e.preventDefault();
                     showNotif('Mohon tambahkan minimal satu tag/kategori!', 'error');
+                    return;
+                }
+
+                // Validasi minimal 1 gambar (existing atau upload baru)
+                const containers = Array.from(imageContainer.querySelectorAll('.image-upload-container'));
+                const hasAnyImage = containers.some(c => {
+                    const hasExisting = Boolean(c.getAttribute('data-existing-id'));
+                    const fileInput = c.querySelector('input[type="file"]');
+                    const hasNewFile = Boolean(fileInput && fileInput.files && fileInput.files.length > 0);
+                    return hasExisting || hasNewFile;
+                });
+                if (!hasAnyImage) {
+                    e.preventDefault();
+                    showNotif('Mohon unggah minimal satu gambar berita!', 'error');
                     return;
                 }
             });

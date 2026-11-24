@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Storage;
 
 final class ImageOptimizer
 {
+    /** @var array<string, bool> */
+    private static array $webpExistsCache = [];
+
     /**
      * Store the original upload for universal fallback and create a smaller
      * WebP sibling for browsers that support it.
@@ -17,6 +20,43 @@ final class ImageOptimizer
         self::createWebpVariant($path, $maxWidth, $maxHeight);
 
         return $path;
+    }
+
+    /**
+     * Delete both the original image and its generated WebP sibling.
+     */
+    public static function delete(?string $path): void
+    {
+        if (!$path || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        $disk->delete($path);
+
+        $webp = self::webpPath($path);
+        if ($webp !== $path) {
+            $disk->delete($webp);
+        }
+        unset(self::$webpExistsCache[$webp]);
+    }
+
+    /**
+     * Check whether a WebP variant exists for the given image path, memoized
+     * in memory per request to avoid redundant filesystem stat calls.
+     */
+    public static function hasWebpVariant(?string $path): bool
+    {
+        if (!$path || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return false;
+        }
+
+        $webp = self::webpPath($path);
+        if (!array_key_exists($webp, self::$webpExistsCache)) {
+            self::$webpExistsCache[$webp] = Storage::disk('public')->exists($webp);
+        }
+
+        return self::$webpExistsCache[$webp];
     }
 
     public static function webpPath(string $path): string
@@ -34,6 +74,10 @@ final class ImageOptimizer
     public static function createWebpVariant(string $path, int $maxWidth = 1920, int $maxHeight = 1440): void
     {
         if (str_ends_with(strtolower($path), '.webp')) {
+            return;
+        }
+
+        if (!function_exists('imagecreatefromstring') || !function_exists('imagewebp')) {
             return;
         }
 

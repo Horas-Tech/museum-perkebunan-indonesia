@@ -58,7 +58,7 @@ class HistoryController extends Controller
             'caption' => 'nullable|string|max:255',
         ]);
         if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($historyImage->image);
+            ImageOptimizer::delete($historyImage->image);
             $historyImage->image = ImageOptimizer::store($request->file('image'), 'profile', 1920, 1440);
         }
         $historyImage->caption = $request->caption;
@@ -68,7 +68,7 @@ class HistoryController extends Controller
 
     public function destroyImage(ProfileHistoryImage $historyImage)
     {
-        Storage::disk('public')->delete($historyImage->image);
+        ImageOptimizer::delete($historyImage->image);
         $historyImage->delete();
         return back()->with('success', 'Foto sejarah berhasil dihapus.');
     }
