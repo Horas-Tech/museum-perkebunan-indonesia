@@ -2,10 +2,6 @@
 @section('title', (isset($collection) ? 'Edit' : 'Tambah') . ' Koleksi — Admin Musperin')
 @section('breadcrumb', isset($collection) ? 'Edit Koleksi' : 'Tambah Koleksi')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_collection.css') }}">
-@endpush
-
 @section('content')
     <div class="adm-page-header">
         <div class="adm-page-title-group">
@@ -125,21 +121,22 @@
                         Gambar Koleksi
                         @if(!isset($collection))<span class="adm-required">*</span>@endif
                     </label>
-                    <div class="image-upload-preview-wrapper">
-                        <label class="image-upload" id="imageUpload"
+                    <div class="image-upload-preview-wrapper flex items-start gap-[16px]">
+                        <label class="image-upload w-full max-w-[380px] min-h-[176px] py-[24px] px-[20px] border-[2px] border-dashed border-adm-border-strong rounded-[var(--adm-radius-md)] bg-adm-surface-subtle flex flex-col items-center justify-center text-center gap-[8px] cursor-pointer [transition:all_0.22s_cubic-bezier(0.22,1,0.36,1)] hover:border-adm-primary hover:bg-adm-primary-tint [&.is-dragover]:border-adm-primary [&.is-dragover]:bg-adm-primary-tint [&.has-error]:border-adm-danger-solid [&.has-error]:bg-adm-danger-bg" id="imageUpload"
                                style="display: {{ isset($collection) && $collection->image ? 'none' : 'flex' }};">
-                            <span class="upload-badge"><i class="fas fa-cloud-arrow-up"></i></span>
-                            <span class="upload-main-text">Klik atau seret gambar ke sini</span>
-                            <span class="upload-sub-text">Format JPG atau PNG, ukuran maksimal 1MB</span>
+                            <span class="upload-badge w-[46px] h-[46px] rounded-[12px] bg-adm-primary-soft text-adm-primary inline-flex items-center justify-center text-[1.25rem]"><i class="fas fa-cloud-arrow-up"></i></span>
+                            <span class="upload-main-text text-[0.9rem] font-semibold text-adm-text">Klik atau seret gambar ke sini</span>
+                            <span class="upload-sub-text text-[0.78rem] text-adm-text-muted">Format JPG atau PNG, ukuran maksimal 1MB</span>
                             <input type="file" id="imageInput" name="image" accept="image/*" style="display: none;">
                         </label>
 
-                        <div class="image-preview" id="imagePreview"
+                        <div class="image-preview relative w-full max-w-[320px] h-[210px] rounded-[var(--adm-radius-md)] overflow-hidden border border-adm-border bg-adm-surface-subtle items-center justify-center" id="imagePreview"
                              style="display: {{ isset($collection) && $collection->image ? 'flex' : 'none' }};">
                             <img id="previewImage"
+                                 class="w-full h-full object-cover cursor-pointer"
                                  src="{{ isset($collection) && $collection->image ? asset('storage/' . $collection->image) : '' }}"
                                  alt="Preview Gambar">
-                            <button type="button" class="remove-image-btn" id="removeImageBtn" title="Hapus gambar">
+                            <button type="button" class="remove-image-btn absolute top-[10px] right-[10px] w-[32px] h-[32px] rounded-[50%] [border:none] bg-[rgba(185,28,28,0.9)] text-white inline-flex items-center justify-center cursor-pointer [box-shadow:0_2px_8px_rgba(0,0,0,0.2)] [transition:transform_0.18s_ease,background_0.18s_ease] hover:bg-adm-danger hover:[transform:scale(1.06)]" id="removeImageBtn" title="Hapus gambar">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>

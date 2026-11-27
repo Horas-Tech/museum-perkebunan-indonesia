@@ -1230,6 +1230,11 @@
         @apply text-[0.85rem] text-adm-text-muted m-0;
     }
 
+    /* JS-created dynamic upload error message (collections-form.blade.php) */
+    .upload-error-text {
+        @apply text-adm-danger text-[0.82rem] font-semibold mt-[6px];
+    }
+
     /* Admin Responsive Breakpoints */
     @media (max-width: 992px) {
         .sidebar {

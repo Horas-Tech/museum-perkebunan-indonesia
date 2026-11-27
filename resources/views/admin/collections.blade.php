@@ -2,10 +2,6 @@
 @section('title', 'Manajemen Koleksi — Admin Musperin')
 @section('breadcrumb', 'Koleksi')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_collection.css') }}">
-@endpush
-
 @section('content')
     @php
         $bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -57,7 +53,7 @@
                         <th>Kategori</th>
                         <th>Kondisi</th>
                         <th>Ditambahkan</th>
-                        <th style="width: 120px; text-align: right;">Aksi</th>
+                        <th class="w-[120px] text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
@@ -92,19 +88,19 @@
                             <td>
                                 <span class="adm-badge {{ $condClass }}">{{ $collection->condition ?? '-' }}</span>
                             </td>
-                            <td class="adm-tabular" style="white-space: nowrap; color: var(--adm-text-muted);">
+                            <td class="adm-tabular whitespace-nowrap text-adm-text-muted">
                                 {{ $collection->created_at->day }}
                                 {{ $bulan[$collection->created_at->month - 1] }}
                                 {{ $collection->created_at->year }}
                             </td>
-                            <td style="text-align: right;">
+                            <td class="text-right">
                                 <div class="adm-actions">
                                     <a href="{{ route('admin.collections.edit', $collection) }}"
                                        class="adm-icon-btn adm-icon-btn-edit" title="Edit Koleksi">
                                         <i class="fas fa-pen"></i>
                                     </a>
                                     <form action="{{ route('admin.collections.destroy', $collection) }}" method="POST"
-                                          style="display:inline;" onsubmit="return confirm('Yakin hapus koleksi ini?')">
+                                          class="inline" onsubmit="return confirm('Yakin hapus koleksi ini?')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="adm-icon-btn adm-icon-btn-delete" title="Hapus Koleksi">
                                             <i class="fas fa-trash"></i>
