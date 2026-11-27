@@ -23,8 +23,8 @@ Website resmi **Museum Perkebunan Indonesia (Musperin)** — sebuah CMS (Content
 |----------|-----------|-------|
 | Backend Framework | Laravel | 13.x |
 | Bahasa | PHP | ≥ 8.3 |
-| Database (Production) | MySQL | 5.7+ / 8.x |
-| Database (Dev/Test) | SQLite | - |
+| Database (Dev Lokal & Production) | MySQL / MariaDB | MySQL 5.7+ / 8.x |
+| Database (Testing Default) | SQLite (`:memory:`) & MySQL (`musperin_test`) | - |
 | Frontend Build | Vite | 8.x |
 | Styling | Modular Custom CSS (dibundel via Vite) | - |
 | Frontend Library | jQuery, Slick Carousel, Chart.js | - |
@@ -37,13 +37,49 @@ Website resmi **Museum Perkebunan Indonesia (Musperin)** — sebuah CMS (Content
 ## 2. Cara Menjalankan Project (Getting Started)
 
 ### Prasyarat
-- **PHP** ≥ 8.3 (dengan ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`)
+- **PHP** ≥ 8.3 (dengan ekstensi: `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `gd`)
 - **Composer** ≥ 2.x
 - **Node.js** ≥ 18.x & **npm** ≥ 9.x
-- **MySQL** 5.7+ atau 8.x (untuk production)
+- **MySQL** 5.7+ / 8.x atau **MariaDB** 10.6+ (untuk development lokal & production; mis. via MySQL Community Server, Laragon, XAMPP, DBngin, atau Herd Pro)
 - **Git**
 
-### Langkah Setup
+### Setup Database MySQL Lokal
+
+Sebelum menjalankan migrasi, pastikan layanan MySQL berjalan di port `3306` dan buat dua database kosong:
+- `musperin` — untuk development harian di browser.
+- `musperin_test` — khusus untuk menjalankan automated test di MySQL (`phpunit.mysql.xml`) agar data development utama tidak terhapus oleh `RefreshDatabase`.
+
+```sql
+CREATE DATABASE IF NOT EXISTS musperin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS musperin_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Contoh lewat terminal CLI MySQL (jika `mysql` ada di `PATH` dan user `root` tanpa password):
+
+```bash
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS musperin CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE IF NOT EXISTS musperin_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+Pastikan ekstensi `pdo_mysql` aktif di PHP yang Anda gunakan (mis. Laravel Herd):
+
+```bash
+php -m | grep -i pdo_mysql
+```
+
+Lalu sesuaikan bagian database di file `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=musperin
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+> **Penting:** Jika sebelumnya config pernah di-cache, jalankan `php artisan config:clear` setelah mengubah `.env`.
+
+### Langkah Setup Project
 
 ```bash
 # 1. Clone repository
@@ -59,16 +95,17 @@ cp .env.example .env
 # 4. Generate application key
 php artisan key:generate
 
-# 5. Konfigurasi database di file .env (lihat bagian Environment Variable)
+# 5. Pastikan database MySQL `musperin` sudah dibuat & kredensial `.env` sudah sesuai
 
-# 6. Jalankan migrasi & seeder
+# 6. Jalankan migrasi & seeder ke MySQL
 php artisan migrate --seed
 
 # 7. Buat symbolic link untuk storage
 php artisan storage:link
 
-# 8. Install dependency Node.js
+# 8. Install dependency Node.js & build asset
 npm install
+npm run build
 ```
 
 ### Menjalankan Development Server
@@ -178,10 +215,12 @@ musperin/
 ├── routes/
 │   ├── web.php                       # Semua route (user + admin)
 │   └── console.php                   # Schedule: prune data harian jam 02:00
-├── tests/Feature/                    # 9 file Feature Test (lihat bagian Testing)
-├── .env.example                      # Template environment
-├── composer.json                     # Dependency PHP
+├── tests/Feature/                    # 12 file Feature Test (lihat bagian Testing)
+├── .env.example                      # Template environment (default MySQL)
+├── composer.json                     # Dependency & script PHP (`composer test`, `composer test:mysql`)
 ├── package.json                      # Dependency Node.js
+├── phpunit.xml                       # Konfigurasi test default (SQLite `:memory:`)
+├── phpunit.mysql.xml                 # Konfigurasi test opsional MySQL (`musperin_test`)
 └── vite.config.js                    # Konfigurasi bundling asset Vite
 ```
 
@@ -519,22 +558,48 @@ Terdapat satu scheduled command yang **harus** di-setup di server production:
 - **Throttle API:** Share endpoint dibatasi 10 request/menit
 
 ### Testing
-```bash
-# Jalankan semua test
-php artisan test
 
-# Test yang tersedia (tests/Feature):
-# - AuthTest                 → Login, logout, rate limiting, redirect
-# - RoleAccessTest           → Akses per role (owner/admin/staff)
-# - ContentCrudTest          → CRUD koleksi & kegiatan khusus
-# - ImportantFlowsTest       → CRUD berita lengkap, 7 sub-fitur profil (+ anti-XSS map_embed),
-#                              proteksi akun sesama admin & owner terakhir, AuditObserver, prune data
-# - ReviewCriticalFixesTest  → Regresi urutan gambar berita, slug simbol, pencarian kegiatan, cabut sesi
-# - PublicPageTest           → Halaman publik accessible
-# - ErrorPagesTest           → Custom error pages
-# - ShareApiTest             → API share berita & rate limit
-# - ExampleTest              → Smoke test dasar
+Proyek menyediakan dua mode pengujian otomatis yang terisolasi dari database development utama (`musperin`):
+
+#### 1. Testing Cepat di SQLite `:memory:` (Default — `phpunit.xml`)
+Digunakan untuk verifikasi cepat sehari-hari tanpa menyentuh server MySQL:
+
+```bash
+php artisan test
+# atau
+composer test
 ```
+
+#### 2. Testing di MySQL (`musperin_test` — `phpunit.mysql.xml`)
+Digunakan untuk memverifikasi kesesuaian query, tipe kolom, *strict mode*, dan indeks terhadap mesin MySQL yang sama dengan production.
+
+1. Pastikan database kosong `musperin_test` sudah dibuat satu kali di MySQL:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS musperin_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+2. Pastikan `DB_HOST`, `DB_PORT`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env` sesuai dengan MySQL lokal Anda (`phpunit.mysql.xml` otomatis mengunci `DB_CONNECTION=mysql` dan `DB_DATABASE=musperin_test` dengan `force="true"`, sehingga database `musperin` tidak akan tersentuh).
+3. Jalankan test suite di MySQL:
+   ```bash
+   php artisan test --configuration=phpunit.mysql.xml
+   # atau melalui script Composer:
+   composer test:mysql
+   # atau langsung lewat binary PHPUnit:
+   vendor/bin/phpunit -c phpunit.mysql.xml
+   ```
+
+#### Daftar Feature Test (`tests/Feature`)
+- `ActivityFilterTest` — Filter tipe kegiatan tanpa reload (progressive enhancement), pencarian deskripsi + pagination
+- `AuthTest` — Login, logout, rate limiting, redirect tamu/autentikasi
+- `ContentCrudTest` — CRUD koleksi & kegiatan khusus beserta detail referensi
+- `ErrorPagesTest` — Custom error pages (`404`, `500`)
+- `ExampleTest` — Smoke test halaman utama
+- `FrontendCriticalFixesTest` — Regresi temuan kritis frontend (form staf tidak bersarang, `data-confirm`, anti-open-redirect `419`, paragraf berita)
+- `FrontendImportantBatch1Test` — Regresi state tab/form `/admin/profil`, avatar inisial lokal, dan pembatasan `.site-header`
+- `ImportantFlowsTest` — CRUD berita lengkap, 7 sub-fitur profil (+ validasi `map_embed`), proteksi akun sesama admin & owner terakhir, `AuditObserver`, prune data
+- `PublicPageTest` — Aksesibilitas seluruh halaman publik & `404` resource hilang
+- `ReviewCriticalFixesTest` — Regresi urutan gambar berita, slug simbol, pencarian kegiatan, pencabutan sesi akun
+- `RoleAccessTest` — Pembatasan hak akses per role (`owner`, `admin`, `staff`)
+- `ShareApiTest` — API share berita & validasi 404
 
 ### Troubleshooting
 
