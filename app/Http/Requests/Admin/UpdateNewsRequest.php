@@ -49,6 +49,7 @@ class UpdateNewsRequest extends FormRequest
                     $this->files->set("image_{$pos}", $files[$pos - 1]);
                 }
             }
+            $this->convertedFiles = null;
         }
     }
 

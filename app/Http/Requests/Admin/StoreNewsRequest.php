@@ -52,6 +52,7 @@ class StoreNewsRequest extends FormRequest
                     $this->files->set("image_{$pos}", $files[$pos - 1]);
                 }
             }
+            $this->convertedFiles = null;
         }
 
         // Compact uploaded image slots on create so leaving an earlier slot blank
@@ -66,6 +67,7 @@ class StoreNewsRequest extends FormRequest
         foreach ($uploaded as $idx => $file) {
             $this->files->set('image_' . ($idx + 1), $file);
         }
+        $this->convertedFiles = null;
     }
 
     public function rules(): array
