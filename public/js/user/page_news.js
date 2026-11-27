@@ -19,9 +19,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const images = document.querySelectorAll('.gallery-item img');
     images.forEach(image => {
         image.addEventListener('click', function() {
+            const existingModal = document.querySelector('.image-modal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
             const captionText = this.nextElementSibling ? this.nextElementSibling.textContent : '';
             const modal = document.createElement('div');
             modal.className = 'image-modal';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
 
             const modalContent = document.createElement('div');
             modalContent.className = 'modal-content';
@@ -41,23 +48,33 @@ document.addEventListener('DOMContentLoaded', function() {
             const closeBtn = document.createElement('button');
             closeBtn.type = 'button';
             closeBtn.className = 'modal-close';
+            closeBtn.setAttribute('aria-label', 'Tutup pratinjau gambar');
             closeBtn.textContent = '\u00D7';
             modalContent.appendChild(closeBtn);
 
             modal.appendChild(modalContent);
             document.body.appendChild(modal);
-            
-            // Close modal on close button
-            closeBtn.addEventListener('click', function() {
+            document.body.style.overflow = 'hidden';
+
+            function closeModal() {
                 modal.remove();
-            });
-            
-            // Close modal on outside click
+                document.body.style.overflow = '';
+                document.removeEventListener('keydown', handleKeydown);
+            }
+
+            function handleKeydown(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            }
+
+            closeBtn.addEventListener('click', closeModal);
             modal.addEventListener('click', function(e) {
                 if (e.target === modal) {
-                    modal.remove();
+                    closeModal();
                 }
             });
+            document.addEventListener('keydown', handleKeydown);
         });
     });
 
