@@ -6,7 +6,7 @@
 
 @section('content')
 @php
-    $paragraphs = preg_split('/\n\s*\n/', $news->content);
+    $paragraphs = preg_split('/\R\s*\R/', trim((string) $news->content)) ?: [];
     $images = $news->images->keyBy('position');
     $subsections = $news->subsections->sortBy('sort_order');
     $midpoint = (int) ceil(count($paragraphs) / 2);
@@ -48,7 +48,7 @@
             @if($subsections->count() > 0)
                 {{-- Render all opening paragraphs --}}
                 @foreach($paragraphs as $p)
-                <p>{{ $p }}</p>
+                <p>{!! nl2br(e($p)) !!}</p>
                 @endforeach
 
                 {{-- Gallery images before subsections --}}
@@ -72,14 +72,14 @@
                 {{-- Subsections --}}
                 @foreach($subsections as $sub)
                 <h2>{{ $sub->title }}</h2>
-                @foreach(preg_split('/\n\s*\n/', $sub->content) as $sp)
-                <p>{{ $sp }}</p>
+                @foreach(preg_split('/\R\s*\R/', trim((string) $sub->content)) ?: [] as $sp)
+                <p>{!! nl2br(e($sp)) !!}</p>
                 @endforeach
                 @endforeach
             @else
                 {{-- No subsections: interleave images in content --}}
                 @foreach($paragraphs as $index => $p)
-                    <p>{{ $p }}</p>
+                    <p>{!! nl2br(e($p)) !!}</p>
                     @if($index + 1 === $midpoint && (isset($images[2]) || isset($images[3])))
                     <div class="news-gallery">
                         @if(isset($images[2]))
