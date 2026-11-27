@@ -483,8 +483,14 @@
                                                 @if($m->photo)
                                                     <img src="{{ asset('storage/' . $m->photo) }}" alt="{{ $m->name }}">
                                                 @else
-                                                    <img src="https://via.placeholder.com/50?text={{ strtoupper(substr($m->name ?? 'NA', 0, 2)) }}"
-                                                        alt="{{ $m->name }}">
+                                                    @php
+                                                        $initials = collect(preg_split('/\s+/', trim((string) ($m->name ?? ''))) ?: [])
+                                                            ->filter()
+                                                            ->take(2)
+                                                            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                                                            ->implode('');
+                                                    @endphp
+                                                    <span class="avatar-fallback" aria-label="{{ $m->name }}">{{ $initials !== '' ? $initials : 'NA' }}</span>
                                                 @endif
                                             </div>
                                         </td>

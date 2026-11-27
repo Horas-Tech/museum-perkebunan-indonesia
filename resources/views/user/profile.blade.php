@@ -111,7 +111,7 @@
                         @if($member->photo)
                         <img src="{{ asset('storage/' . $member->photo) }}" alt="{{ $member->name }}" loading="lazy" decoding="async">
                         @else
-                        <i class="fas fa-user" style="font-size: 40px; color: white;"></i>
+                        <i class="fas fa-user" aria-hidden="true"></i>
                         @endif
                     </div>
                     <h3>{{ $member->name }}</h3>
@@ -135,7 +135,11 @@
                 @foreach($staffGroups as $staff)
                 <div class="org-card">
                     <div class="org-avatar">
-                        <i class="fas fa-user-friends" style="font-size: 40px; color: white;"></i>
+                        @if($staff->photo)
+                        <img src="{{ asset('storage/' . $staff->photo) }}" alt="{{ $staff->position_title }}" loading="lazy" decoding="async">
+                        @else
+                        <i class="fas fa-user-friends" aria-hidden="true"></i>
+                        @endif
                     </div>
                     <h3>{{ $staff->position_title }}</h3>
                     @if($staff->staff_division)
