@@ -1,4 +1,4 @@
-header {
+.site-header {
     background: linear-gradient(135deg, #3a8e3a, #2e6e2e);
     color: white;
     padding: 20px 30px;
@@ -11,7 +11,7 @@ header {
     transition: background 0.5s ease, transform 0.5s ease;
 }
 
-header:hover {
+.site-header:hover {
     transform: translateY(-2px);
     background: linear-gradient(135deg, #2e6e2e, #3a8e3a);
 }

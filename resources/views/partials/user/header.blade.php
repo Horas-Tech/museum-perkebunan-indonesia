@@ -1,4 +1,4 @@
-<header>
+<header class="site-header">
     <div class="logo-container">
         <picture>
             <source srcset="{{ asset('images/logos/logo.webp') }}" type="image/webp">
