@@ -138,7 +138,7 @@
                             <p>Klik/drag gambar</p>
                             <p class="small">Format: JPG, PNG (max 1MB)</p>
                             <input type="file" id="imageInput" name="image" accept="image/*"
-                                   {{ isset($collection) ? '' : 'required' }} style="display: none;">
+                                   style="display: none;">
                         </label>
                         <div class="image-preview" id="imagePreview"
                              style="display: {{ isset($collection) && $collection->image ? 'flex' : 'none' }}; position: relative;">
@@ -183,19 +183,40 @@ document.addEventListener('DOMContentLoaded', function() {
     const previewImage = document.getElementById('previewImage');
     const imageUpload  = document.getElementById('imageUpload');
     const removeBtn    = document.getElementById('removeImageBtn');
+    const collectionForm = document.getElementById('collectionForm');
+    let hasExistingImage = {{ isset($collection) && $collection->image ? 'true' : 'false' }};
 
     if (!imageInput) return;
+
+    function showImageError(message) {
+        let errEl = document.getElementById('collectionImageError');
+        if (!errEl && imageUpload && imageUpload.parentNode) {
+            errEl = document.createElement('div');
+            errEl.id = 'collectionImageError';
+            errEl.style.cssText = 'color:#d32f2f;font-size:0.9rem;font-weight:500;margin-top:8px;';
+            imageUpload.parentNode.insertAdjacentElement('afterend', errEl);
+        }
+        if (errEl) errEl.textContent = message;
+        if (imageUpload) imageUpload.style.borderColor = '#f44336';
+    }
+
+    function clearImageError() {
+        const errEl = document.getElementById('collectionImageError');
+        if (errEl) errEl.remove();
+        if (imageUpload) imageUpload.style.borderColor = '';
+    }
 
     imageInput.addEventListener('change', function(e) {
         if (e.target.files && e.target.files[0]) {
             const file = e.target.files[0];
 
             if (file.size > 1024 * 1024) {
-                alert('Ukuran gambar maksimal 1MB.');
+                showImageError('Ukuran gambar maksimal 1MB.');
                 this.value = '';
                 return;
             }
 
+            clearImageError();
             const reader = new FileReader();
             reader.onload = function(evt) {
                 previewImage.src = evt.target.result;
@@ -215,11 +236,24 @@ document.addEventListener('DOMContentLoaded', function() {
     if (removeBtn) {
         removeBtn.addEventListener('click', function(e) {
             e.stopPropagation();
-            previewImage.src = '';
+            previewImage.removeAttribute('src');
             imagePreview.style.display = 'none';
             imageUpload.style.display  = 'block';
             imageInput.value = '';
-            imageInput.required = true;
+            hasExistingImage = false;
+        });
+    }
+
+    if (collectionForm) {
+        collectionForm.addEventListener('submit', function(e) {
+            const hasNewFile = imageInput.files && imageInput.files.length > 0;
+            if (!hasExistingImage && !hasNewFile) {
+                e.preventDefault();
+                showImageError('Gambar koleksi wajib diunggah sebelum menyimpan.');
+                if (imageUpload) {
+                    imageUpload.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
         });
     }
 

@@ -52,7 +52,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const saveBtnText = document.getElementById('history-image-save-text');
         if (saveBtnText) saveBtnText.textContent = 'Simpan Gambar';
         const imageInput = document.getElementById('history-image');
-        if (imageInput) imageInput.setAttribute('required', 'required');
+        if (imageInput) {
+            imageInput.removeAttribute('required');
+            imageInput.dataset.fileRequired = 'true';
+        }
     }
 
     // Event listener untuk tombol daftar sejarah
@@ -187,7 +190,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const preview = document.getElementById('history-image-preview');
 
             if (captionInput) captionInput.value = caption;
-            if (imageInput) imageInput.removeAttribute('required');
+            if (imageInput) {
+                imageInput.removeAttribute('required');
+                imageInput.dataset.fileRequired = 'false';
+            }
 
             if (preview && imageUrl) {
                 preview.innerHTML = `
@@ -478,7 +484,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const saveBtnText = document.getElementById('partner-save-btn-text');
         if (saveBtnText) saveBtnText.textContent = 'Simpan Mitra';
         const logoInput = document.getElementById('partner-logo');
-        if (logoInput) logoInput.setAttribute('required', 'required');
+        if (logoInput) {
+            logoInput.removeAttribute('required');
+            logoInput.dataset.fileRequired = 'true';
+        }
     }
     
     // Fungsi untuk menampilkan form dan menyembunyikan daftar (untuk tab selain sejarah dan struktur)
@@ -701,7 +710,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const preview = document.getElementById('partner-logo-preview');
 
             if (nameInput) nameInput.value = name || '';
-            if (logoInput) logoInput.removeAttribute('required');
+            if (logoInput) {
+                logoInput.removeAttribute('required');
+                logoInput.dataset.fileRequired = 'false';
+            }
 
             if (preview && logoUrl) {
                 preview.innerHTML = `
@@ -882,6 +894,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     alert('Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.');
                     this.value = '';
                     return;
+                }
+                if (preview) {
+                    preview.style.borderColor = '';
                 }
                 
                 const reader = new FileReader();
@@ -1110,9 +1125,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
+    // Initialize required state for hidden file inputs in Create mode
+    ['history-image', 'partner-logo'].forEach(function(inputId) {
+        const fileEl = document.getElementById(inputId);
+        if (fileEl) {
+            fileEl.removeAttribute('required');
+            fileEl.dataset.fileRequired = 'true';
+        }
+    });
+
     const forms = document.querySelectorAll('form');
     forms.forEach(form => {
-        form.addEventListener('submit', function() {
+        form.addEventListener('submit', function(e) {
+            const requiredHiddenFile = this.querySelector('input[type="file"][data-file-required="true"]');
+            if (requiredHiddenFile && (!requiredHiddenFile.files || requiredHiddenFile.files.length === 0)) {
+                e.preventDefault();
+                const preview = document.getElementById(requiredHiddenFile.id + '-preview');
+                if (preview) {
+                    preview.style.borderColor = '#f44336';
+                    preview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showNotification('Silakan unggah gambar terlebih dahulu sebelum menyimpan.', 'error');
+                return;
+            }
             hasUnsavedChanges = false;
         });
     });

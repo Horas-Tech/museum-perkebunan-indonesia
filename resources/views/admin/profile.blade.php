@@ -97,7 +97,7 @@
                         <input type="hidden" name="_method" id="history-image-method" value="POST">
                         <div class="form-group">
                             <label for="history-image">Gambar/Foto Sejarah</label>
-                            <input type="file" id="history-image" name="image" accept="image/*" required>
+                            <input type="file" id="history-image" name="image" accept="image/*" data-file-required="true">
                             <div class="image-preview" id="history-image-preview">
                                 <i class="fas fa-image"></i>
                                 <p>Pratinjau gambar akan muncul di sini</p>
@@ -725,7 +725,7 @@
                         <input type="hidden" name="_method" id="partner-method" value="POST">
                         <div class="form-group">
                             <label for="partner-logo">Logo Mitra</label>
-                            <input type="file" id="partner-logo" name="logo" accept="image/*" required>
+                            <input type="file" id="partner-logo" name="logo" accept="image/*" data-file-required="true">
                             <div class="image-preview" id="partner-logo-preview">
                                 <i class="fas fa-image"></i>
                                 <p>Pratinjau logo akan muncul di sini</p>

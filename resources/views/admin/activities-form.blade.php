@@ -106,7 +106,7 @@
                                 @if(!isset($activity))<span class="required">*</span>@endif
                             </label>
                             <div class="image-upload-container">
-                                <input type="file" id="activityImage" name="image" accept="image/*" {{ isset($activity) ? '' : 'required' }}>
+                                <input type="file" id="activityImage" name="image" accept="image/*">
                                 <div class="image-preview {{ isset($activity) && $activity->image ? 'has-image' : '' }}"
                                     id="imagePreview">
                                     @if(isset($activity) && $activity->image)
@@ -281,7 +281,6 @@
                 </div>
             `;
                 imagePreview.classList.remove('has-image');
-                activityImage.required = true;
                 reattachRemoveBtn();
             }
 
@@ -328,6 +327,7 @@
                     return;
                 }
 
+                imagePreview.style.borderColor = '';
                 const reader = new FileReader();
                 reader.addEventListener('load', function () {
                     imagePreview.innerHTML = `
@@ -408,8 +408,19 @@
                 }
             });
 
-            // Sebelum submit: hapus format ribuan dari harga supaya server terima angka bersih
-            activityForm.addEventListener('submit', function () {
+            // Sebelum submit: validasi gambar wajib & hapus format ribuan dari harga
+            activityForm.addEventListener('submit', function (e) {
+                const hasNewFile = activityImage && activityImage.files && activityImage.files.length > 0;
+                const hasPreviewImage = imagePreview && imagePreview.classList.contains('has-image');
+                if (!hasNewFile && !hasPreviewImage) {
+                    e.preventDefault();
+                    showNotification('Gambar/foto kegiatan wajib diunggah!', 'error');
+                    if (imagePreview) {
+                        imagePreview.style.borderColor = '#f44336';
+                        imagePreview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
                 priceInput.value = priceInput.value.replace(/[^0-9]/g, '');
             });
 
