@@ -994,16 +994,13 @@
 @media (max-width: 768px) {
     body {
         font-size: 14px;
-        overflow-x: hidden;
+        overflow-x: clip;
     }
     
     .profile-container {
-        padding: 0 0.8rem;
-        transform: scale(0.88);
-        transform-origin: top center;
-        width: 114%;
-        margin-left: -7%;
-        padding-bottom: 25px;
+        width: 100%;
+        margin-left: 0;
+        padding: 0 0.9rem 25px;
     }
     
     header + .carousel {
@@ -1012,19 +1009,19 @@
     }
     
     .profile-nav {
-        transform: scale(0.88);
-        transform-origin: top center;
-        width: 114%;
-        margin-left: -7%;
-        margin-top: -10px;
-        margin-bottom: 0.5rem;
+        width: 100%;
+        margin-left: 0;
+        margin-top: 0;
+        margin-bottom: 1rem;
+        border-radius: 10px;
     }
     
     .profile-nav ul {
-        justify-content: space-around;
+        justify-content: flex-start;
         flex-wrap: nowrap;
         overflow-x: auto;
-        padding-bottom: 5px;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
     }
     
     .nav-link {
@@ -1043,8 +1040,8 @@
         background: #ffffffa9 !important;
         border-radius: 15px !important;
         box-shadow: 0 5px 25px rgba(0,0,0,0.05) !important;
-        margin: 3rem 0 !important;
-        padding: 3rem !important;
+        margin: 1.5rem 0 !important;
+        padding: 1.5rem 1.25rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         overflow: hidden !important;
@@ -1056,38 +1053,39 @@
     }
     
     .profile-section .section-header {
-        transform: scale(0.88);
-        transform-origin: left center;
-        width: 114%;
-        margin-left: -7%;
-        margin-top: -10px;
-        margin-bottom: 1.8rem;
+        width: 100%;
+        margin-left: 0;
+        margin-top: 0;
+        margin-bottom: 1.4rem;
     }
     
     .section-header h2 {
-        font-size: 1.55rem;
+        font-size: 1.4rem;
     }
     
     .timeline-icon, .target-icon, .org-icon, 
     .map-icon, .trophy-icon, .partner-icon {
         width: 36px;
         height: 36px;
-        font-size: 1.45rem;
+        font-size: 1.35rem;
     }
     
     .history-timeline {
-        padding-left: 3.2rem;
-        transform: scale(0.92);
-        transform-origin: top left;
-        width: 108%;
+        min-width: 0;
+        width: 100%;
+        padding-left: 1.4rem;
         margin-bottom: 1.8rem;
     }
     
     .timeline-year {
+        position: relative;
+        left: 0;
+        transform: none;
+        display: inline-block;
+        margin-bottom: 0.6rem;
         min-width: 72px;
         padding: 0.35rem 0.85rem;
-        font-size: 0.92rem;
-        left: -1.85rem;
+        font-size: 0.9rem;
     }
     
     .timeline-content {
@@ -1142,8 +1140,8 @@
         background: #ffffffa9 !important;
         border-radius: 15px !important;
         box-shadow: 0 5px 25px rgba(0,0,0,0.05) !important;
-        margin: 3rem 0 !important;
-        padding: 3rem !important;
+        margin: 1.5rem 0 !important;
+        padding: 1.5rem 1rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         max-height: none !important;
@@ -1239,8 +1237,8 @@
         background: #ffffffa9 !important;
         border-radius: 15px !important;
         box-shadow: 0 5px 25px rgba(0,0,0,0.05) !important;
-        margin: 3rem 0 !important;
-        padding: 3rem !important;
+        margin: 1.5rem 0 !important;
+        padding: 1.5rem 1.25rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         overflow: hidden !important;
@@ -1301,8 +1299,8 @@
         background: #ffffffa9 !important;
         border-radius: 15px !important;
         box-shadow: 0 5px 25px rgba(0,0,0,0.05) !important;
-        margin: 3rem 0 !important;
-        padding: 3rem !important;
+        margin: 1.5rem 0 !important;
+        padding: 1.5rem 1.25rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         overflow: hidden !important;
@@ -1352,8 +1350,8 @@
         background: #ffffffa9 !important;
         border-radius: 15px !important;
         box-shadow: 0 5px 25px rgba(0,0,0,0.05) !important;
-        margin: 3rem 0 !important;
-        padding: 2rem 1rem !important;
+        margin: 1.5rem 0 !important;
+        padding: 1.5rem 1rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         overflow: hidden !important;
@@ -1403,8 +1401,8 @@
         background: #ffffffa9 !important;
         border-radius: 15px !important;
         box-shadow: 0 5px 25px rgba(0,0,0,0.05) !important;
-        margin: 3rem 0 !important;
-        padding: 3rem !important;
+        margin: 1.25rem 0 !important;
+        padding: 1.25rem 1rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         overflow: hidden !important;
@@ -1420,8 +1418,8 @@
         background: #ffffffa9 !important;
         border-radius: 15px !important;
         box-shadow: 0 5px 25px rgba(0,0,0,0.05) !important;
-        margin: 3rem 0 !important;
-        padding: 3rem !important;
+        margin: 1.5rem 0 !important;
+        padding: 1.5rem 1rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         max-height: none !important;
@@ -1518,8 +1516,8 @@
         background: #ffffffa9 !important;
         border-radius: 15px !important;
         box-shadow: 0 5px 25px rgba(0,0,0,0.05) !important;
-        margin: 3rem 0 !important;
-        padding: 3rem !important;
+        margin: 1.25rem 0 !important;
+        padding: 1.25rem 1rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         overflow: hidden !important;

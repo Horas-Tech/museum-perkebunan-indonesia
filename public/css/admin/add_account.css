@@ -175,8 +175,9 @@ body:has(.sidebar.collapsed) .main-content {
 
 .table-wrapper {
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     border-radius: 8px;
-    overflow: hidden;
     margin-bottom: 20px;
 }
 
