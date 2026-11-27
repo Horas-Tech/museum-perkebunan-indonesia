@@ -1235,6 +1235,65 @@
         @apply text-adm-danger text-[0.82rem] font-semibold mt-[6px];
     }
 
+    /* JS-created dynamic tags, image upload cards, and subsections (news-form.blade.php) */
+    .tag-item {
+        @apply inline-flex items-center gap-[7px] pt-[5px] pr-[10px] pb-[5px] pl-[12px] rounded-[999px] bg-adm-primary-soft text-adm-primary-dark border border-adm-primary-border text-[0.82rem] font-semibold;
+    }
+
+    .tag-remove {
+        @apply bg-transparent [border:none] text-adm-primary-dark cursor-pointer py-0 px-[2px] text-[0.78rem]/[1];
+    }
+
+    .tag-remove:hover {
+        @apply text-adm-danger;
+    }
+
+    .image-upload-container {
+        @apply border border-adm-border rounded-[var(--adm-radius-md)] p-[14px] bg-adm-surface-subtle flex flex-col gap-[10px];
+    }
+
+    .image-upload-header {
+        @apply flex items-center justify-between gap-[8px];
+    }
+
+    .image-label {
+        @apply text-[0.82rem] font-semibold text-adm-text-secondary inline-flex items-center gap-[6px];
+    }
+
+    .image-label i {
+        @apply text-adm-primary;
+    }
+
+    .image-upload-container .remove-image-btn,
+    .remove-subsection-btn {
+        @apply w-[28px] h-[28px] rounded-[7px] border border-adm-danger-border bg-adm-danger-bg text-adm-danger inline-flex items-center justify-center cursor-pointer [transition:all_0.18s_ease];
+    }
+
+    .image-upload-container .remove-image-btn:hover,
+    .remove-subsection-btn:hover {
+        @apply bg-adm-danger-solid text-white;
+    }
+
+    .image-upload-container .image-preview {
+        @apply w-full h-[150px] rounded-[9px] overflow-hidden bg-adm-surface border border-dashed border-adm-border-strong flex items-center justify-center text-center text-adm-text-light text-[0.8rem];
+    }
+
+    .image-upload-container .image-preview img {
+        @apply w-full h-full object-cover;
+    }
+
+    .sub-section {
+        @apply border border-adm-border rounded-[var(--adm-radius-md)] p-[18px] bg-adm-surface-subtle;
+    }
+
+    .sub-section-head {
+        @apply flex items-center justify-between mb-[14px];
+    }
+
+    .sub-section-title {
+        @apply text-[0.9rem] font-bold text-adm-primary-dark inline-flex items-center gap-[7px];
+    }
+
     /* Admin Responsive Breakpoints */
     @media (max-width: 992px) {
         .sidebar {

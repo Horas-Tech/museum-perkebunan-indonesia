@@ -2,10 +2,6 @@
 @section('title', (isset($news) ? 'Edit' : 'Tambah') . ' Berita — Admin Musperin')
 @section('breadcrumb', isset($news) ? 'Edit Berita' : 'Tambah Berita')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_news.css') }}">
-@endpush
-
 @section('content')
     @php
         $existingTags = [];
@@ -99,14 +95,14 @@
 
                 <div class="adm-field adm-field-full">
                     <label class="adm-label" for="news-tags">Kategori / Tags <span class="adm-required">*</span></label>
-                    <div class="tags-input-container">
+                    <div class="tags-input-container flex gap-[10px]">
                         <input type="text" class="adm-input" id="news-tags"
                                placeholder="Ketik tag lalu tekan Enter atau Tambah (contoh: sejarah, kelapa sawit)">
                         <button type="button" id="add-tag-btn" class="adm-btn adm-btn-soft">
                             <i class="fas fa-plus"></i> Tambah
                         </button>
                     </div>
-                    <div class="tags-display" id="tags-display">
+                    <div class="tags-display flex flex-wrap gap-[8px] mt-[8px]" id="tags-display">
                         @foreach($oldTags as $tag)
                             <div class="tag-item" data-tag="{{ $tag }}">
                                 <span>{{ $tag }}</span>
@@ -132,10 +128,10 @@
             </div>
 
             {{-- Images Section --}}
-            <div class="news-form-block">
-                <div class="news-block-header">
+            <div class="news-form-block mt-[26px] pt-[22px] border-t border-t-adm-border">
+                <div class="news-block-header flex items-start justify-between gap-[12px] flex-wrap mb-[16px]">
                     <div>
-                        <h3 class="adm-form-section-title" style="border:none; padding:0; margin:0;">
+                        <h3 class="adm-form-section-title [border:none] p-0 m-0">
                             <i class="fas fa-images"></i> Gambar Berita
                         </h3>
                         <span class="adm-hint">Unggah minimal 1 gambar, maksimal 3 gambar (JPG, PNG, WEBP maks 2MB).</span>
@@ -145,7 +141,7 @@
                     </button>
                 </div>
 
-                <div id="image-container" class="news-images-grid">
+                <div id="image-container" class="news-images-grid grid grid-cols-[repeat(3,minmax(0,1fr))] max-900:grid-cols-1 gap-[16px]">
                     @forelse($existingImages as $idx => $img)
                         <div class="image-upload-container" data-existing-id="{{ $img['id'] }}" data-position="{{ $img['position'] ?? ($idx + 1) }}">
                             <div class="image-upload-header">
@@ -160,7 +156,7 @@
                                 <img src="{{ asset('storage/' . $img['image']) }}" alt="preview">
                             </div>
                             <input type="file" style="display:none;" accept="image/jpeg,image/png,image/webp" name="image_{{ $img['position'] ?? ($idx + 1) }}">
-                            <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm upload-btn" style="width:100%;">
+                            <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm upload-btn w-full">
                                 <i class="fas fa-upload"></i> Ganti Gambar
                             </button>
                         </div>
@@ -176,7 +172,7 @@
                                 <div><i class="fas fa-image"></i><br>Belum ada gambar dipilih</div>
                             </div>
                             <input type="file" style="display:none;" accept="image/jpeg,image/png,image/webp" name="image_1">
-                            <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm upload-btn" style="width:100%;">
+                            <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm upload-btn w-full">
                                 <i class="fas fa-upload"></i> Pilih Gambar
                             </button>
                         </div>
@@ -185,10 +181,10 @@
             </div>
 
             {{-- Subsections Block --}}
-            <div class="news-form-block">
-                <div class="news-block-header">
+            <div class="news-form-block mt-[26px] pt-[22px] border-t border-t-adm-border">
+                <div class="news-block-header flex items-start justify-between gap-[12px] flex-wrap mb-[16px]">
                     <div>
-                        <h3 class="adm-form-section-title" style="border:none; padding:0; margin:0;">
+                        <h3 class="adm-form-section-title [border:none] p-0 m-0">
                             <i class="fas fa-list-ul"></i> Sub Bab (Opsional)
                         </h3>
                         <span class="adm-hint">Tambahkan maksimal 2 sub bab tambahan untuk memperjelas struktur berita.</span>
@@ -198,7 +194,7 @@
                     </button>
                 </div>
 
-                <div id="subsection-container" class="subsection-list">
+                <div id="subsection-container" class="subsection-list flex flex-col gap-[14px]">
                     @foreach($oldSubs as $idx => $sub)
                         <div class="sub-section">
                             <div class="sub-section-head">
@@ -215,7 +211,7 @@
                                        name="subsections[{{ $idx }}][title]"
                                        placeholder="Masukkan judul sub bab" value="{{ $sub['title'] ?? '' }}">
                             </div>
-                            <div class="adm-field" style="margin-bottom:0;">
+                            <div class="adm-field mb-0">
                                 <label class="adm-label">Isi Sub Bab</label>
                                 <textarea class="adm-textarea sub-content-input"
                                           name="subsections[{{ $idx }}][content]"
