@@ -348,33 +348,34 @@
                                 <input type="number" id="division-staff" name="staff_count" placeholder="Jumlah Staf"
                                     min="1" step="1" required>
                             </div>
-                            <div class="division-list">
-                                @foreach($orgMembers->where('is_staff', true) as $staff)
-                                    <div class="division-item">
-                                        <span>{{ $staff->staff_division }} - {{ $staff->staff_count }} staff</span>
-                                        <div style="display:inline-flex; gap:6px; align-items:center;">
-                                            <button type="button" class="edit-button edit-staff-btn" title="Edit Staf Divisi"
-                                                data-id="{{ $staff->id }}"
-                                                data-division="{{ $staff->staff_division }}"
-                                                data-count="{{ $staff->staff_count }}"
-                                                data-update-url="{{ route('admin.profile.org.update', $staff) }}"
-                                                style="width:28px; height:28px; border-radius:6px; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            <form action="{{ route('admin.profile.org.destroy', $staff) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus divisi ini?')">
-                                                @csrf @method('DELETE')
-                                                <button type="submit" class="delete-button" title="Hapus Divisi" style="width:28px; height:28px; border-radius:6px;"><i class="fas fa-times"></i></button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
                             <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="staff-save-btn-text">Simpan Staff</span></button>
                         </div>
                     </form>
+
+                    <div class="division-list" style="margin-top: 24px;">
+                        @foreach($orgMembers->where('is_staff', true) as $staff)
+                            <div class="division-item">
+                                <span>{{ $staff->staff_division }} - {{ $staff->staff_count }} staff</span>
+                                <div style="display:inline-flex; gap:6px; align-items:center;">
+                                    <button type="button" class="edit-button edit-staff-btn" title="Edit Staf Divisi"
+                                        data-id="{{ $staff->id }}"
+                                        data-division="{{ $staff->staff_division }}"
+                                        data-count="{{ $staff->staff_count }}"
+                                        data-update-url="{{ route('admin.profile.org.update', $staff) }}"
+                                        style="width:28px; height:28px; border-radius:6px; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <form action="{{ route('admin.profile.org.destroy', $staff) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus divisi ini?')">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="delete-button" title="Hapus Divisi" style="width:28px; height:28px; border-radius:6px;"><i class="fas fa-times"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
 
                 {{-- Daftar Struktur --}}
