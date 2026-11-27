@@ -52,14 +52,8 @@ class ActivityController extends Controller
     {
         $validated = $this->prepareActivityData($request->validated());
 
-        if ($request->hasFile('image')) {
-            ImageOptimizer::delete($activity->image);
-            $validated['image'] = ImageOptimizer::store($request->file('image'), 'activities', 1920, 1080);
-        } else {
-            unset($validated['image']);
-        }
-
-        $activity->update($validated);
+        unset($validated['image']);
+        ImageOptimizer::update($activity, $validated, 'image', $request->file('image'), 'activities', 1920, 1080);
 
         return redirect()->route('admin.activities.index')
             ->with('success', 'Kegiatan berhasil diperbarui.');
@@ -82,8 +76,7 @@ class ActivityController extends Controller
             : [];
         unset($validated['features_json']);
 
-        $price = preg_replace('/[^0-9]/', '', (string) ($validated['price'] ?? ''));
-        $validated['price'] = $price === '' ? null : (int) $price;
+        $validated['price'] = $validated['price'] ?? null;
 
         return $validated;
     }

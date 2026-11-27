@@ -589,6 +589,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const address = editBtn.getAttribute('data-address');
             const hours = editBtn.getAttribute('data-operating-hours');
             const phone = editBtn.getAttribute('data-phone');
+            const photo = editBtn.getAttribute('data-building-photo');
             const map = editBtn.getAttribute('data-map-embed');
             const facilitiesRaw = editBtn.getAttribute('data-facilities');
             const updateUrl = editBtn.getAttribute('data-update-url');
@@ -609,6 +610,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const addressInput = document.getElementById('location-address');
             const hoursInput = document.getElementById('location-hours');
             const phoneInput = document.getElementById('location-phone');
+            const photoInput = document.getElementById('location-building-photo');
             const mapInput = document.getElementById('location-map');
             const methodInput = document.getElementById('location-method');
             const saveBtnText = document.getElementById('location-save-btn-text');
@@ -617,6 +619,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (addressInput) addressInput.value = address || '';
             if (hoursInput) hoursInput.value = hours || '';
             if (phoneInput) phoneInput.value = phone || '';
+            if (photoInput) photoInput.value = photo || '';
             if (mapInput) mapInput.value = map || '';
             renderLocationFacilityItems(facilities);
 
@@ -758,6 +761,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById(formId);
         if (form) {
             form.reset();
+            if (formId === 'location-form') {
+                form.elements.building_photo.value = '';
+            }
             if (formId === 'vision-form') {
                 const visionText = document.getElementById('vision-text');
                 if (visionText && form.hasAttribute('data-saved-vision')) {
@@ -1021,49 +1027,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // ===== RESPONSIVE LAYOUT MANAGEMENT =====
-    
-    // Responsif untuk sidebar - PERBAIKAN UTAMA
-    function adjustMainContentMargin() {
-        const sidebar = document.getElementById('sidebar');
-        const mainContent = document.querySelector('.main-content');
-        
-        if (sidebar && mainContent) {
-            if (window.innerWidth <= 768) {
-                // Mobile: selalu margin 0
-                mainContent.style.marginLeft = '0';
-            } else {
-                // Desktop: sesuaikan dengan status sidebar
-                if (sidebar.classList.contains('collapsed')) {
-                    mainContent.style.marginLeft = '70px';
-                } else {
-                    mainContent.style.marginLeft = '250px';
-                }
-            }
-        }
-    }
-    
-    // Panggil fungsi saat resize dan load
-    window.addEventListener('resize', adjustMainContentMargin);
-    adjustMainContentMargin();
-    
-    // Observer untuk perubahan class pada sidebar
-    const sidebar = document.getElementById('sidebar');
-    if (sidebar) {
-        const observer = new MutationObserver(function(mutations) {
-            mutations.forEach(function(mutation) {
-                if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-                    adjustMainContentMargin();
-                }
-            });
-        });
-        
-        observer.observe(sidebar, {
-            attributes: true,
-            attributeFilter: ['class']
-        });
-    }
-    
     // ===== UI ENHANCEMENTS =====
     
     // Animasi smooth untuk scroll
@@ -1096,13 +1059,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         images.forEach(img => imageObserver.observe(img));
     }
-    
-    // Performance optimization - debounce resize events
-    let resizeTimer;
-    window.addEventListener('resize', function() {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(adjustMainContentMargin, 250);
-    });
     
     // ===== FORM VALIDATION =====
     

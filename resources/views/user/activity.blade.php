@@ -16,33 +16,7 @@
         return route('activities.index', $params);
     };
 
-    $today = now()->startOfDay();
-    $classifyActivity = function ($activity) use ($today): array {
-        $isSpecial = $activity->type === 'special';
-        if (!$isSpecial || !$activity->start_date) {
-            return ['key' => 'ongoing', 'label' => 'Berlangsung', 'badge' => 'm-badge--primary', 'order' => 0];
-        }
-        $start = $activity->start_date->copy()->startOfDay();
-        $end = ($activity->end_date ?? $activity->start_date)->copy()->endOfDay();
-
-        if ($today->between($start, $end)) {
-            return ['key' => 'ongoing', 'label' => 'Berlangsung', 'badge' => 'm-badge--primary', 'order' => 0];
-        }
-        if ($start->gt($today)) {
-            return ['key' => 'upcoming', 'label' => 'Akan Datang', 'badge' => 'm-badge--accent', 'order' => 1];
-        }
-        return ['key' => 'past', 'label' => 'Selesai', 'badge' => 'm-badge--muted', 'order' => 2];
-    };
-
-    $decorated = $activities->getCollection()->map(function ($activity) use ($classifyActivity) {
-        return (object) [
-            'model' => $activity,
-            'status' => $classifyActivity($activity),
-        ];
-    })->sortBy(fn ($entry) => $entry->status['order'])->values();
-
-    $activeAndUpcoming = $decorated->filter(fn ($entry) => $entry->status['key'] !== 'past')->values();
-    $pastActivities = $decorated->filter(fn ($entry) => $entry->status['key'] === 'past')->values();
+    $today = now()->toDateString();
 
     $formatWaNumber = function (?string $raw): string {
         $digits = preg_replace('/[^0-9]/', '', (string) ($raw ?: '+62 822-8723-3036'));
@@ -91,7 +65,7 @@
             </div>
 
             <div class="activities-results" id="activitiesResults">
-                @if($decorated->isEmpty())
+                @if($activities->isEmpty())
                     <div class="m-empty-state">
                         <div class="m-empty-state__icon" aria-hidden="true">
                             <i class="far fa-calendar-times"></i>
@@ -109,175 +83,81 @@
                         @endif
                     </div>
                 @else
-                    {{-- Kegiatan Berlangsung & Akan Datang --}}
-                    @if($activeAndUpcoming->isNotEmpty())
-                        <div class="activities-grid">
-                            @foreach($activeAndUpcoming as $entry)
-                                @php
-                                    $activity = $entry->model;
-                                    $status = $entry->status;
-                                    $isSpecial = $activity->type === 'special';
-                                    $dateLabel = $isSpecial && $activity->start_date
-                                        ? ($activity->end_date && !$activity->start_date->isSameDay($activity->end_date)
-                                            ? $activity->start_date->translatedFormat('d') . '–' . $activity->end_date->translatedFormat('d M Y')
-                                            : $activity->start_date->translatedFormat('d M Y'))
-                                        : 'Setiap Hari';
-                                    $timeLabel = $activity->time ?: '08.00 - 16.00 WIB';
-                                    $priceLabel = $activity->price !== null
-                                        ? ($activity->price > 0 ? 'Rp ' . number_format($activity->price, 0, ',', '.') : 'Gratis')
-                                        : null;
-                                    $features = $activity->features ?: ['Tur interaktif', 'Info terpusat', 'Pengalaman menarik'];
-                                    $waDigits = $formatWaNumber($activity->contact ?? null);
-                                    $waMessage = 'Halo Musperin, saya ingin mendaftar/menanyakan informasi mengenai kegiatan "' . $activity->name . '".';
-                                    $waUrl = 'https://wa.me/' . $waDigits . '?text=' . rawurlencode($waMessage);
-                                    $activityWebp = \App\Services\ImageOptimizer::webpPath($activity->image);
-                                @endphp
-                                <article class="m-card activity-card">
-                                    <div class="m-card__media">
-                                        <picture>
-                                            @if(\App\Services\ImageOptimizer::hasWebpVariant($activity->image))
-                                                <source srcset="{{ asset('storage/' . $activityWebp) }}" type="image/webp">
-                                            @endif
-                                            <img src="{{ $activity->image ? asset('storage/' . $activity->image) : asset('images/layouts/no-image.png') }}" alt="{{ $activity->name }}" loading="lazy" decoding="async">
-                                        </picture>
-                                        <div class="m-card__badges-top">
-                                            <span class="m-badge {{ $isSpecial ? 'm-badge--accent-soft' : 'm-badge--primary-soft' }}">
-                                                {{ $isSpecial ? 'Acara Khusus' : 'Pameran Tetap' }}
-                                            </span>
-                                            <span class="m-badge {{ $status['badge'] }}">{{ $status['label'] }}</span>
-                                        </div>
+                    <div class="activities-grid">
+                        @foreach($activities as $activity)
+                            @php
+                                $isSpecial = $activity->type === 'special';
+                                $upcoming = $isSpecial && $activity->start_date?->toDateString() > $today;
+                                $status = $upcoming
+                                    ? ['label' => 'Akan Datang', 'badge' => 'm-badge--accent']
+                                    : ['label' => 'Berlangsung', 'badge' => 'm-badge--primary'];
+                                $dateLabel = $activity->dateLabel();
+                                $timeLabel = $activity->time ?: '08.00 - 16.00 WIB';
+                                $priceLabel = $activity->price !== null
+                                    ? ($activity->price > 0 ? 'Rp ' . $activity->formattedPrice() : 'Gratis')
+                                    : null;
+                                $features = $activity->features ?: ['Tur interaktif', 'Info terpusat', 'Pengalaman menarik'];
+                                $waDigits = $formatWaNumber($activity->contact ?? null);
+                                $waMessage = 'Halo Musperin, saya ingin mendaftar/menanyakan informasi mengenai kegiatan "' . $activity->name . '".';
+                                $waUrl = 'https://wa.me/' . $waDigits . '?text=' . rawurlencode($waMessage);
+                                $activityWebp = \App\Services\ImageOptimizer::webpPath($activity->image);
+                            @endphp
+                            <article class="m-card activity-card">
+                                <div class="m-card__media">
+                                    <picture>
+                                        @if(\App\Services\ImageOptimizer::hasWebpVariant($activity->image))
+                                            <source srcset="{{ asset('storage/' . $activityWebp) }}" type="image/webp">
+                                        @endif
+                                        <img src="{{ $activity->image ? asset('storage/' . $activity->image) : asset('images/layouts/no-image.png') }}" alt="{{ $activity->name }}" loading="lazy" decoding="async">
+                                    </picture>
+                                    <div class="m-card__badges-top">
+                                        <span class="m-badge {{ $isSpecial ? 'm-badge--accent-soft' : 'm-badge--primary-soft' }}">
+                                            {{ $isSpecial ? 'Acara Khusus' : 'Pameran Tetap' }}
+                                        </span>
+                                        <span class="m-badge {{ $status['badge'] }}">{{ $status['label'] }}</span>
                                     </div>
+                                </div>
 
-                                    <div class="m-card__body">
-                                        <h2 class="m-card__title">{{ $activity->name }}</h2>
+                                <div class="m-card__body">
+                                    <h2 class="m-card__title">{{ $activity->name }}</h2>
 
-                                        <ul class="activity-meta-list" aria-label="Informasi jadwal kegiatan">
-                                            <li><i class="far fa-calendar-alt" aria-hidden="true"></i><span>{{ $dateLabel }}</span></li>
-                                            <li><i class="far fa-clock" aria-hidden="true"></i><span>{{ $timeLabel }}</span></li>
-                                            <li><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>Musperin 1 &amp; 2</span></li>
-                                            @if($priceLabel !== null)
-                                                <li><i class="fas fa-ticket-alt" aria-hidden="true"></i><span>{{ $priceLabel }}</span></li>
-                                            @endif
-                                        </ul>
+                                    <ul class="activity-meta-list" aria-label="Informasi jadwal kegiatan">
+                                        <li><i class="far fa-calendar-alt" aria-hidden="true"></i><span>{{ $dateLabel }}</span></li>
+                                        <li><i class="far fa-clock" aria-hidden="true"></i><span>{{ $timeLabel }}</span></li>
+                                        <li><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>Musperin 1 &amp; 2</span></li>
+                                        @if($priceLabel !== null)
+                                            <li><i class="fas fa-ticket-alt" aria-hidden="true"></i><span>{{ $priceLabel }}</span></li>
+                                        @endif
+                                    </ul>
 
-                                        <p class="m-card__desc activity-excerpt-text">{{ strip_tags($activity->description) }}</p>
+                                    <p class="m-card__desc activity-excerpt-text">{{ strip_tags($activity->description) }}</p>
 
-                                        <div class="m-card__footer activity-card__actions">
-                                            <button
-                                                type="button"
-                                                class="m-btn m-btn--outline m-btn--sm activity-detail-btn"
-                                                data-title="{{ $activity->name }}"
-                                                data-type="{{ $isSpecial ? 'Acara Khusus' : 'Pameran Tetap' }}"
-                                                data-status="{{ $status['label'] }}"
-                                                data-date="{{ $dateLabel }}"
-                                                data-time="{{ $timeLabel }}"
-                                                data-location="Musperin 1 & 2"
-                                                data-price="{{ $priceLabel ?? '' }}"
-                                                data-description="{{ strip_tags($activity->description) }}"
-                                                data-features="{{ json_encode($features) }}"
-                                                data-wa-url="{{ $waUrl }}"
-                                            >
-                                                <span>Detail</span>
-                                            </button>
-                                            <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="m-btn m-btn--primary m-btn--sm">
-                                                <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                                                <span>Daftar via WhatsApp</span>
-                                            </a>
-                                        </div>
+                                    <div class="m-card__footer activity-card__actions">
+                                        <button
+                                            type="button"
+                                            class="m-btn m-btn--outline m-btn--sm activity-detail-btn"
+                                            data-title="{{ $activity->name }}"
+                                            data-type="{{ $isSpecial ? 'Acara Khusus' : 'Pameran Tetap' }}"
+                                            data-status="{{ $status['label'] }}"
+                                            data-date="{{ $dateLabel }}"
+                                            data-time="{{ $timeLabel }}"
+                                            data-location="Musperin 1 & 2"
+                                            data-price="{{ $priceLabel ?? '' }}"
+                                            data-description="{{ strip_tags($activity->description) }}"
+                                            data-features="{{ json_encode($features) }}"
+                                            data-wa-url="{{ $waUrl }}"
+                                        >
+                                            <span>Detail</span>
+                                        </button>
+                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="m-btn m-btn--primary m-btn--sm">
+                                            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                                            <span>Daftar via WhatsApp</span>
+                                        </a>
                                     </div>
-                                </article>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    {{-- Kegiatan Sebelumnya (Status Selesai) --}}
-                    @if($pastActivities->isNotEmpty())
-                        <div class="activities-past-section">
-                            <div class="activities-past-section__head">
-                                <h2>Kegiatan Sebelumnya</h2>
-                                <span class="m-section-head__rule" aria-hidden="true"></span>
-                                <p>Arsip acara khusus yang telah selesai dilaksanakan di Museum Perkebunan Indonesia.</p>
-                            </div>
-
-                            <div class="activities-grid">
-                                @foreach($pastActivities as $entry)
-                                    @php
-                                        $activity = $entry->model;
-                                        $status = $entry->status;
-                                        $isSpecial = $activity->type === 'special';
-                                        $dateLabel = $isSpecial && $activity->start_date
-                                            ? ($activity->end_date && !$activity->start_date->isSameDay($activity->end_date)
-                                                ? $activity->start_date->translatedFormat('d') . '–' . $activity->end_date->translatedFormat('d M Y')
-                                                : $activity->start_date->translatedFormat('d M Y'))
-                                            : 'Setiap Hari';
-                                        $timeLabel = $activity->time ?: '08.00 - 16.00 WIB';
-                                        $priceLabel = $activity->price !== null
-                                            ? ($activity->price > 0 ? 'Rp ' . number_format($activity->price, 0, ',', '.') : 'Gratis')
-                                            : null;
-                                        $features = $activity->features ?: ['Tur interaktif', 'Info terpusat', 'Pengalaman menarik'];
-                                        $waDigits = $formatWaNumber($activity->contact ?? null);
-                                        $waMessage = 'Halo Musperin, saya ingin menanyakan jadwal berikutnya untuk kegiatan "' . $activity->name . '".';
-                                        $waUrl = 'https://wa.me/' . $waDigits . '?text=' . rawurlencode($waMessage);
-                                        $activityWebp = \App\Services\ImageOptimizer::webpPath($activity->image);
-                                    @endphp
-                                    <article class="m-card activity-card activity-card--past">
-                                        <div class="m-card__media">
-                                            <picture>
-                                                @if(\App\Services\ImageOptimizer::hasWebpVariant($activity->image))
-                                                    <source srcset="{{ asset('storage/' . $activityWebp) }}" type="image/webp">
-                                                @endif
-                                                <img src="{{ $activity->image ? asset('storage/' . $activity->image) : asset('images/layouts/no-image.png') }}" alt="{{ $activity->name }}" loading="lazy" decoding="async">
-                                            </picture>
-                                            <div class="m-card__badges-top">
-                                                <span class="m-badge {{ $isSpecial ? 'm-badge--accent-soft' : 'm-badge--primary-soft' }}">
-                                                    {{ $isSpecial ? 'Acara Khusus' : 'Pameran Tetap' }}
-                                                </span>
-                                                <span class="m-badge {{ $status['badge'] }}">{{ $status['label'] }}</span>
-                                            </div>
-                                        </div>
-
-                                        <div class="m-card__body">
-                                            <h3 class="m-card__title">{{ $activity->name }}</h3>
-
-                                            <ul class="activity-meta-list" aria-label="Informasi jadwal kegiatan">
-                                                <li><i class="far fa-calendar-alt" aria-hidden="true"></i><span>{{ $dateLabel }}</span></li>
-                                                <li><i class="far fa-clock" aria-hidden="true"></i><span>{{ $timeLabel }}</span></li>
-                                                <li><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>Musperin 1 &amp; 2</span></li>
-                                                @if($priceLabel !== null)
-                                                    <li><i class="fas fa-ticket-alt" aria-hidden="true"></i><span>{{ $priceLabel }}</span></li>
-                                                @endif
-                                            </ul>
-
-                                            <p class="m-card__desc activity-excerpt-text">{{ strip_tags($activity->description) }}</p>
-
-                                            <div class="m-card__footer activity-card__actions">
-                                                <button
-                                                    type="button"
-                                                    class="m-btn m-btn--outline m-btn--sm activity-detail-btn"
-                                                    data-title="{{ $activity->name }}"
-                                                    data-type="{{ $isSpecial ? 'Acara Khusus' : 'Pameran Tetap' }}"
-                                                    data-status="{{ $status['label'] }}"
-                                                    data-date="{{ $dateLabel }}"
-                                                    data-time="{{ $timeLabel }}"
-                                                    data-location="Musperin 1 & 2"
-                                                    data-price="{{ $priceLabel ?? '' }}"
-                                                    data-description="{{ strip_tags($activity->description) }}"
-                                                    data-features="{{ json_encode($features) }}"
-                                                    data-wa-url="{{ $waUrl }}"
-                                                >
-                                                    <span>Detail</span>
-                                                </button>
-                                                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="m-btn m-btn--outline m-btn--sm">
-                                                    <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                                                    <span>Daftar via WhatsApp</span>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </article>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
                 @endif
 
                 {{ $activities->appends(request()->query())->links('partials.user.pagination') }}

@@ -10,8 +10,8 @@ use App\Models\NewsImage;
 use App\Models\Tag;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class NewsController extends Controller
 {
@@ -37,7 +37,7 @@ class NewsController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($request, $validated) {
+        ImageOptimizer::transaction(function (ImageOptimizer $images) use ($request, $validated) {
             // Generate unique slug with collision check and non-empty fallback
             $baseSlug = Str::slug($validated['title']);
             if ($baseSlug === '') {
@@ -60,7 +60,7 @@ class NewsController extends Controller
             // Handle images
             for ($i = 1; $i <= 3; $i++) {
                 if ($request->hasFile("image_{$i}")) {
-                    $path = ImageOptimizer::store($request->file("image_{$i}"), 'news', 1920, 1440);
+                    $path = $images->upload($request->file("image_{$i}"), 'news', 1920, 1440);
                     NewsImage::create([
                         'news_id' => $news->id,
                         'image' => $path,
@@ -116,7 +116,14 @@ class NewsController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($request, $validated, $news) {
+        ImageOptimizer::transaction(function (ImageOptimizer $images) use ($request, $validated, $news) {
+            $news = News::query()->lockForUpdate()->findOrFail($news->id);
+            $deleteIds = $validated['delete_image_ids'] ?? [];
+            $hasUpload = ($validated['image_1'] ?? $validated['image_2'] ?? $validated['image_3'] ?? null) !== null;
+            if (!$hasUpload && !$news->images()->whereNotIn('id', $deleteIds)->exists()) {
+                throw ValidationException::withMessages(['image_1' => 'Berita harus memiliki minimal satu gambar.']);
+            }
+
             $news->update([
                 'title' => $validated['title'],
                 'author' => $validated['author'],
@@ -125,12 +132,12 @@ class NewsController extends Controller
             ]);
 
             // Delete images marked for removal
-            if ($request->filled('delete_image_ids')) {
+            if ($deleteIds !== []) {
                 $imagesToDelete = $news->images()
-                    ->whereIn('id', (array) $request->input('delete_image_ids'))
+                    ->whereIn('id', $deleteIds)
                     ->get();
                 foreach ($imagesToDelete as $imgToDelete) {
-                    ImageOptimizer::delete($imgToDelete->image);
+                    $images->retire($imgToDelete, 'image');
                     $imgToDelete->delete();
                 }
             }
@@ -141,12 +148,12 @@ class NewsController extends Controller
             // Handle images
             for ($i = 1; $i <= 3; $i++) {
                 if ($request->hasFile("image_{$i}")) {
+                    $path = $images->upload($request->file("image_{$i}"), 'news', 1920, 1440);
                     $existing = $news->images()->where('position', $i)->first();
                     if ($existing) {
-                        ImageOptimizer::delete($existing->image);
+                        $images->retire($existing, 'image');
                         $existing->delete();
                     }
-                    $path = ImageOptimizer::store($request->file("image_{$i}"), 'news', 1920, 1440);
                     NewsImage::create([
                         'news_id' => $news->id,
                         'image' => $path,

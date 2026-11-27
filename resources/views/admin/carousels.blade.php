@@ -12,7 +12,7 @@
             <span class="adm-page-icon"><i class="fas fa-images"></i></span>
             <div>
                 <h1 class="adm-page-title">Manajemen Carousel</h1>
-                <p class="adm-page-subtitle">Kelola gambar banner carousel beranda (maksimal 3 slide dengan rasio 5:1).</p>
+                <p class="adm-page-subtitle">Kelola banner carousel Beranda. Maksimal 3 banner aktif.</p>
             </div>
         </div>
     </div>
@@ -37,7 +37,7 @@
             <div class="carousel-spec-icon"><i class="fas fa-circle-info"></i></div>
             <div class="carousel-spec-body">
                 <div class="carousel-spec-main">
-                    <span><strong>MAKSIMAL 3 GAMBAR</strong></span>
+                    <span><strong>{{ $activeCount }} / 3 BANNER AKTIF</strong></span>
                     <span class="spec-dot" aria-hidden="true"></span>
                     <span><strong>RASIO 5:1</strong> <em class="spec-hint">(disarankan 2000×400 px)</em></span>
                     <span class="spec-dot" aria-hidden="true"></span>
@@ -70,7 +70,11 @@
                             <span class="slot-badge">Slide {{ $slotIndex }}</span>
                         </div>
                         <div class="slot-footer">
-                            <div class="file-name">Slot {{ $slotIndex }}</div>
+                            <div class="file-name">
+                                <span class="adm-badge {{ $carousel->is_active ? 'adm-badge-green' : 'adm-badge-neutral' }}">
+                                    {{ $carousel->is_active ? 'Aktif' : 'Nonaktif' }}
+                                </span>
+                            </div>
                             <div class="slot-btn-group">
                                 <button type="button" class="adm-btn adm-btn-soft adm-btn-sm slot-btn slot-btn-change"
                                     title="Ganti Gambar" data-id="{{ $carousel->id }}">
@@ -80,21 +84,26 @@
                                     title="Hapus Gambar" data-id="{{ $carousel->id }}">
                                     <i class="fas fa-trash"></i> Hapus
                                 </button>
+                                <form action="{{ route('admin.carousels.toggle', $carousel) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="adm-btn adm-btn-soft adm-btn-sm">
+                                        {{ $carousel->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
                     @php $slotIndex++; @endphp
                 @endforeach
 
-                @if($carousels->count() < 3)
-                    <button type="button" class="carousel-slot empty" data-slot="{{ $slotIndex }}" data-action="add">
-                        <div class="placeholder">
-                            <span class="upload-badge"><i class="fas fa-cloud-arrow-up"></i></span>
-                            <span class="empty-title">Upload Gambar {{ $slotIndex }}</span>
-                            <span class="empty-sub">Klik untuk memilih banner rasio 5:1</span>
-                        </div>
-                    </button>
-                @endif
+                <button type="button" class="carousel-slot empty" data-slot="{{ min(255, (int) $carousels->max('sort_order') + 1) }}" data-action="add">
+                    <div class="placeholder">
+                        <span class="upload-badge"><i class="fas fa-cloud-arrow-up"></i></span>
+                        <span class="empty-title">Unggah Banner</span>
+                        <span class="empty-sub">{{ $activeCount < 3 ? 'Klik untuk memilih banner rasio 5:1' : 'Banner baru akan disimpan sebagai nonaktif' }}</span>
+                    </div>
+                </button>
             </div>
 
             {{-- Shared Editor with 5:1 Live Preview --}}

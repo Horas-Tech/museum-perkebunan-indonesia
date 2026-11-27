@@ -2,13 +2,77 @@
 
 namespace App\Services;
 
+use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 final class ImageOptimizer
 {
     /** @var array<string, bool> */
     private static array $webpExistsCache = [];
+
+    private array $uploads = [];
+
+    private array $retired = [];
+
+    public static function transaction(Closure $write): void
+    {
+        $images = new self;
+
+        try {
+            DB::transaction(fn () => $write($images));
+        } catch (Throwable $exception) {
+            foreach ($images->uploads as $path) {
+                self::delete($path);
+            }
+
+            throw $exception;
+        }
+
+        if ($images->retired !== []) {
+            DB::afterCommit(function () use ($images) {
+                foreach ($images->retired as [$model, $column, $path]) {
+                    if (!$model->getConnection()->table($model->getTable())->where($column, $path)->exists()) {
+                        self::delete($path);
+                    }
+                }
+            });
+        }
+    }
+
+    public static function update(Model $model, array $attributes, string $column, ?UploadedFile $file, string $directory, int $width, int $height): void
+    {
+        self::transaction(function (self $images) use ($model, $attributes, $column, $file, $directory, $width, $height) {
+            $record = $model->newQuery()->lockForUpdate()->findOrFail($model->getKey());
+            if ($file !== null) {
+                $attributes[$column] = $images->upload($file, $directory, $width, $height);
+                $images->retire($record, $column);
+            }
+
+            if (!$record->update($attributes)) {
+                throw new RuntimeException('Perubahan gambar gagal disimpan.');
+            }
+        });
+    }
+
+    public function upload(UploadedFile $file, string $directory, int $width, int $height): string
+    {
+        $path = self::store($file, $directory, $width, $height);
+        $this->uploads[] = $path;
+
+        return $path;
+    }
+
+    public function retire(Model $model, string $column): void
+    {
+        if ($path = $model->getAttribute($column)) {
+            $this->retired[] = [$model, $column, $path];
+        }
+    }
 
     /**
      * Store the original upload for universal fallback and create a smaller
@@ -17,7 +81,16 @@ final class ImageOptimizer
     public static function store(UploadedFile $file, string $directory, int $maxWidth = 1920, int $maxHeight = 1440): string
     {
         $path = $file->store($directory, 'public');
-        self::createWebpVariant($path, $maxWidth, $maxHeight);
+        if ($path === false) {
+            throw new RuntimeException('Gambar gagal ditulis ke penyimpanan.');
+        }
+
+        try {
+            self::createWebpVariant($path, $maxWidth, $maxHeight);
+        } catch (Throwable $exception) {
+            self::delete($path);
+            throw $exception;
+        }
 
         return $path;
     }

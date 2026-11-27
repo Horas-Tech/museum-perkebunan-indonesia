@@ -399,14 +399,12 @@ class ImportantFlowsTest extends TestCase
 
         $oldVisitor = Visitor::create([
             'session_id' => 'old-visitor-session',
-            'ip_address' => '127.0.0.1',
             'visited_date' => now()->subDays(95)->toDateString(),
             'visited_hour' => 9,
         ]);
 
         $recentVisitor = Visitor::create([
             'session_id' => 'recent-visitor-session',
-            'ip_address' => '127.0.0.1',
             'visited_date' => now()->subDays(10)->toDateString(),
             'visited_hour' => 11,
         ]);

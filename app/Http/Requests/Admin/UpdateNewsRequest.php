@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\NewsTags;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateNewsRequest extends FormRequest
@@ -16,7 +17,7 @@ class UpdateNewsRequest extends FormRequest
         if (!$this->filled('tags') && $this->filled('tags_array')) {
             $decoded = json_decode((string) $this->input('tags_array'), true);
             if (is_array($decoded)) {
-                $this->merge(['tags' => implode(',', array_filter(array_map('trim', $decoded)))]);
+                $this->merge(['tags' => implode(',', array_map('trim', array_filter($decoded, 'is_string')))]);
             }
         }
 
@@ -65,7 +66,7 @@ class UpdateNewsRequest extends FormRequest
             'image_3' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'delete_image_ids' => 'nullable|array',
             'delete_image_ids.*' => 'integer',
-            'tags' => 'nullable|string',
+            'tags' => ['bail', 'required', 'string', new NewsTags],
             'subsections' => 'nullable|array|max:2',
             'subsections.*.title' => 'required_with:subsections|string|max:255',
             'subsections.*.content' => 'required_with:subsections|string',
@@ -78,6 +79,8 @@ class UpdateNewsRequest extends FormRequest
             'title.required' => 'Judul berita wajib diisi.',
             'author.required' => 'Nama penulis wajib diisi.',
             'content.required' => 'Konten berita wajib diisi.',
+            'tags.required' => 'Tambahkan minimal satu tag berita.',
+            'tags.string' => 'Tag berita harus diisi sebagai teks.',
         ];
     }
 }

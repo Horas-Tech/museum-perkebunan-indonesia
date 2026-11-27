@@ -1,6 +1,7 @@
 // Musperin Admin Sidebar & Global UI Controls
 const SIDEBAR_STATE_KEY = 'musperin_sidebar_collapsed';
 const MOBILE_BREAKPOINT = 992;
+let previousBodyOverflow = '';
 
 function saveSidebarState(isCollapsed) {
     try {
@@ -61,7 +62,7 @@ function getOrCreateOverlay() {
     if (!overlay) {
         overlay = document.createElement('div');
         overlay.className = 'sidebar-overlay';
-        overlay.addEventListener('click', closeMobileSidebar);
+        overlay.addEventListener('click', () => closeMobileSidebar());
         document.body.appendChild(overlay);
     }
     return overlay;
@@ -69,33 +70,42 @@ function getOrCreateOverlay() {
 
 function openMobileSidebar() {
     const sidebar = document.getElementById('sidebar');
+    if (!sidebar || !isMobile()) return;
+
     const overlay = getOrCreateOverlay();
     const mobileBtn = document.getElementById('hamburger-btn');
 
-    if (!sidebar) return;
-
+    sidebar.inert = false;
     sidebar.classList.add('mobile-open');
     overlay.classList.add('active');
+    previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'true');
+    (sidebar.querySelector('.sidebar-menu a.active') ?? sidebar.querySelector('.sidebar-menu a'))?.focus();
 }
 
-function closeMobileSidebar() {
+function closeMobileSidebar(restoreFocus = true) {
     const sidebar = document.getElementById('sidebar');
+    if (!sidebar) return;
+
     const overlay = document.querySelector('.sidebar-overlay');
     const mobileBtn = document.getElementById('hamburger-btn');
+    const wasOpen = sidebar.classList.contains('mobile-open');
+    const hadFocus = sidebar.contains(document.activeElement);
 
-    if (sidebar) sidebar.classList.remove('mobile-open');
+    sidebar.classList.remove('mobile-open');
+    sidebar.inert = isMobile();
     if (overlay) overlay.classList.remove('active');
-    document.body.style.overflow = '';
+    if (wasOpen) document.body.style.overflow = previousBodyOverflow;
 
     if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && isMobile() && (wasOpen || hadFocus)) mobileBtn?.focus();
 }
 
 function toggleMobileSidebar() {
     const sidebar = document.getElementById('sidebar');
-    if (!sidebar) return;
+    if (!sidebar || !isMobile()) return;
 
     if (sidebar.classList.contains('mobile-open')) {
         closeMobileSidebar();
@@ -108,24 +118,38 @@ function toggleMobileSidebar() {
 window.toggleSidebar = toggleSidebar;
 window.toggleMobileSidebar = toggleMobileSidebar;
 
-window.addEventListener('resize', () => {
+function syncMobileSidebar() {
     const sidebar = document.getElementById('sidebar');
     if (!sidebar) return;
 
     if (isMobile()) {
-        closeMobileSidebar();
+        if (!sidebar.classList.contains('mobile-open')) closeMobileSidebar();
     } else {
-        sidebar.classList.remove('mobile-open');
-        const overlay = document.querySelector('.sidebar-overlay');
-        if (overlay) overlay.classList.remove('active');
-        document.body.style.overflow = '';
+        closeMobileSidebar(false);
         applySidebarState(getSavedSidebarState());
     }
-});
+}
+
+window.addEventListener('resize', syncMobileSidebar);
 
 document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isMobile()) {
+    const sidebar = document.getElementById('sidebar');
+    if (!isMobile() || !sidebar?.classList.contains('mobile-open')) return;
+
+    if (event.key === 'Escape') {
+        event.preventDefault();
         closeMobileSidebar();
+    }
+
+    if (event.key === 'Tab') {
+        const focusable = sidebar.querySelectorAll('a[href], button:not([disabled])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const focused = document.activeElement;
+        if (!sidebar.contains(focused) || focused === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first)?.focus();
+        }
     }
 });
 
@@ -135,11 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sidebar) {
         getOrCreateOverlay();
 
-        if (isMobile()) {
-            sidebar.classList.remove('mobile-open');
-        } else {
-            applySidebarState(getSavedSidebarState());
-        }
+        syncMobileSidebar();
 
         sidebar.querySelectorAll('.sidebar-menu a').forEach((link) => {
             link.addEventListener('click', () => {

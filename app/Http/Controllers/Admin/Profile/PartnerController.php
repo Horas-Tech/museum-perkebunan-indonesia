@@ -26,12 +26,7 @@ class PartnerController extends Controller
             'name' => 'required|string|max:255',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:1024',
         ]);
-        if ($request->hasFile('logo')) {
-            ImageOptimizer::delete($partner->logo);
-            $partner->logo = ImageOptimizer::store($request->file('logo'), 'partners', 400, 400);
-        }
-        $partner->name = $request->name;
-        $partner->save();
+        ImageOptimizer::update($partner, ['name' => $request->name], 'logo', $request->file('logo'), 'partners', 400, 400);
         return back()->with('success', 'Partner berhasil diperbarui.')->with('active_tab', 'partner');
     }
 

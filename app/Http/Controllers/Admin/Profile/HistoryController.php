@@ -56,12 +56,7 @@ class HistoryController extends Controller
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'caption' => 'nullable|string|max:255',
         ]);
-        if ($request->hasFile('image')) {
-            ImageOptimizer::delete($historyImage->image);
-            $historyImage->image = ImageOptimizer::store($request->file('image'), 'profile', 1920, 1440);
-        }
-        $historyImage->caption = $request->caption;
-        $historyImage->save();
+        ImageOptimizer::update($historyImage, ['caption' => $request->caption], 'image', $request->file('image'), 'profile', 1920, 1440);
         return back()->with('success', 'Foto sejarah berhasil diperbarui.')->with('active_tab', 'history');
     }
 

@@ -65,78 +65,93 @@ class AccountController extends Controller
 
     public function update(Request $request, User $account)
     {
-        $this->authorizeAccess($account);
+        return $this->changeAccount($account, function (User $account, User $actor, int $ownerCount) use ($request) {
+            $validated = $request->validate([
+                'full_name' => 'required|string|max:255',
+                'username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($account->id)],
+                'password' => 'nullable|string|min:6|confirmed',
+                'role' => ['required', Rule::in($this->getAvailableRoles($actor))],
+            ]);
 
-        $validated = $request->validate([
-            'full_name' => 'required|string|max:255',
-            'username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($account->id)],
-            'password' => 'nullable|string|min:6|confirmed',
-            'role' => ['required', Rule::in($this->getAvailableRoles())],
-        ]);
-
-        if ($account->id === auth()->id() && $validated['role'] !== $account->role) {
-            return back()->with('error', 'Tidak dapat mengubah role akun sendiri.')->withInput();
-        }
-
-        if ($account->role === 'owner' && $validated['role'] !== 'owner' && User::where('role', 'owner')->count() <= 1) {
-            return back()->with('error', 'Harus ada minimal satu akun Owner aktif.')->withInput();
-        }
-
-        // Password will be auto-hashed by User model's 'hashed' cast
-        $passwordChanged = !empty($validated['password']);
-        if (!$passwordChanged) {
-            unset($validated['password']);
-        }
-
-        $account->update($validated);
-
-        // Revoke active database sessions and remember token when another user's password is changed
-        if ($passwordChanged && $account->id !== auth()->id()) {
-            $sessionConnection = config('session.connection');
-            $sessionTable = config('session.table', 'sessions');
-            if (Schema::connection($sessionConnection)->hasTable($sessionTable)) {
-                DB::connection($sessionConnection)
-                    ->table($sessionTable)
-                    ->where('user_id', $account->id)
-                    ->delete();
+            if ($account->id === $actor->id && $validated['role'] !== $account->role) {
+                return back()->with('error', 'Tidak dapat mengubah role akun sendiri.')
+                    ->withInput($request->only(['full_name', 'username', 'role']));
             }
-            $account->setRememberToken(Str::random(60));
-            $account->saveQuietly();
-        }
 
-        return redirect()->route('admin.accounts.index')
-            ->with('success', 'Akun berhasil diperbarui.');
+            if ($account->role === 'owner' && $validated['role'] !== 'owner' && $ownerCount <= 1) {
+                return back()->with('error', 'Harus ada minimal satu akun Owner aktif.')
+                    ->withInput($request->only(['full_name', 'username', 'role']));
+            }
+
+            // Password will be auto-hashed by User model's 'hashed' cast
+            $passwordChanged = !empty($validated['password']);
+            if (!$passwordChanged) {
+                unset($validated['password']);
+            }
+
+            $account->update($validated);
+
+            // Revoke active database sessions and remember token when another user's password is changed
+            if ($passwordChanged && $account->id !== $actor->id) {
+                $sessionConnection = config('session.connection');
+                $sessionTable = config('session.table', 'sessions');
+                if (Schema::connection($sessionConnection)->hasTable($sessionTable)) {
+                    DB::connection($sessionConnection)
+                        ->table($sessionTable)
+                        ->where('user_id', $account->id)
+                        ->delete();
+                }
+                $account->setRememberToken(Str::random(60));
+                $account->saveQuietly();
+            }
+
+            return redirect()->route('admin.accounts.index')
+                ->with('success', 'Akun berhasil diperbarui.');
+        });
     }
 
     public function destroy(User $account)
     {
-        $this->authorizeAccess($account);
+        return $this->changeAccount($account, function (User $account, User $actor, int $ownerCount) {
+            if ($account->id === $actor->id) {
+                return back()->with('error', 'Tidak dapat menghapus akun sendiri.');
+            }
 
-        if ($account->id === auth()->id()) {
-            return back()->with('error', 'Tidak dapat menghapus akun sendiri.');
-        }
+            if ($account->role === 'owner' && $ownerCount <= 1) {
+                return back()->with('error', 'Tidak dapat menghapus satu-satunya akun Owner.');
+            }
 
-        if ($account->role === 'owner' && User::where('role', 'owner')->count() <= 1) {
-            return back()->with('error', 'Tidak dapat menghapus satu-satunya akun Owner.');
-        }
+            $account->delete();
 
-        $account->delete();
-
-        return redirect()->route('admin.accounts.index')
-            ->with('success', 'Akun berhasil dihapus.');
+            return redirect()->route('admin.accounts.index')
+                ->with('success', 'Akun berhasil dihapus.');
+        });
     }
 
-    private function getAvailableRoles(): array
+    private function changeAccount(User $account, \Closure $change)
     {
-        if (auth()->user()->role === 'owner') {
+        return DB::transaction(function () use ($account, $change) {
+            $owners = User::where('role', 'owner')->orderBy('id')->lockForUpdate()->get(['id']);
+            $actor = User::query()->lockForUpdate()->findOrFail(auth()->id());
+            abort_unless(in_array($actor->role, ['owner', 'admin'], true), 403);
+            $target = User::query()->lockForUpdate()->findOrFail($account->getKey());
+            $this->authorizeAccess($target, $actor);
+
+            return $change($target, $actor, $owners->count());
+        }, 3);
+    }
+
+    private function getAvailableRoles(?User $actor = null): array
+    {
+        if (($actor ?? auth()->user())->role === 'owner') {
             return ['owner', 'admin', 'staff'];
         }
         return ['admin', 'staff'];
     }
 
-    private function authorizeAccess(User $account): void
+    private function authorizeAccess(User $account, ?User $actor = null): void
     {
-        $currentUser = auth()->user();
+        $currentUser = $actor ?? auth()->user();
 
         if ($currentUser->role === 'admin') {
             if ($account->role === 'owner') {

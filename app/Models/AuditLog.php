@@ -8,6 +8,8 @@ class AuditLog extends Model
 {
     protected $fillable = [
         'user_id',
+        'actor_name',
+        'actor_role',
         'action',
         'target_type',
         'target_id',

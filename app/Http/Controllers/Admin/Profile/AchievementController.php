@@ -34,13 +34,8 @@ class AchievementController extends Controller
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'category' => 'nullable|string|max:255',
         ]);
-        if ($request->hasFile('image')) {
-            if ($achievement->image) ImageOptimizer::delete($achievement->image);
-            $validated['image'] = ImageOptimizer::store($request->file('image'), 'achievements', 1200, 1200);
-        } else {
-            unset($validated['image']);
-        }
-        $achievement->update($validated);
+        unset($validated['image']);
+        ImageOptimizer::update($achievement, $validated, 'image', $request->file('image'), 'achievements', 1200, 1200);
         return back()->with('success', 'Pencapaian berhasil diperbarui.')->with('active_tab', 'achievement');
     }
 

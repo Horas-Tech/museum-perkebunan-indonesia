@@ -21,7 +21,7 @@ class DashboardController extends Controller
         $startOfMonth = Carbon::now()->startOfMonth();
 
         $data = [
-            'monthlyVisitors' => Visitor::whereBetween('visited_date', [$startOfMonth, $today])->count(),
+            'monthlyVisitors' => Visitor::whereBetween('visited_date', [$startOfMonth->toDateString(), $today->endOfDay()])->count(),
             'totalAccounts' => User::count(),
             'totalActivities' => Activity::where('status', 'active')->count(),
             'totalCollections' => Collection::count(),
@@ -36,9 +36,9 @@ class DashboardController extends Controller
 
     public function visitorsToday()
     {
-        $today = Carbon::today()->toDateString();
+        $today = Carbon::today();
 
-        $hourlyData = Visitor::where('visited_date', $today)
+        $hourlyData = Visitor::whereBetween('visited_date', [$today->toDateString(), $today->endOfDay()])
             ->selectRaw('visited_hour, COUNT(*) as count')
             ->groupBy('visited_hour')
             ->orderBy('visited_hour')

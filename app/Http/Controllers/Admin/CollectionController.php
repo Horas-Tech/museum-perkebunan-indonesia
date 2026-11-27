@@ -52,14 +52,8 @@ class CollectionController extends Controller
     {
         $validated = $this->prepareCollectionData($request->validated());
 
-        if ($request->hasFile('image')) {
-            ImageOptimizer::delete($collection->image);
-            $validated['image'] = ImageOptimizer::store($request->file('image'), 'collections', 1600, 1600);
-        } else {
-            unset($validated['image']);
-        }
-
-        $collection->update($validated);
+        unset($validated['image']);
+        ImageOptimizer::update($collection, $validated, 'image', $request->file('image'), 'collections', 1600, 1600);
 
         return redirect()->route('admin.collections.index')
             ->with('success', 'Koleksi berhasil diperbarui.');

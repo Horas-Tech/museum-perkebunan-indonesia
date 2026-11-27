@@ -113,8 +113,8 @@
                         @php
                             $action = $log->action ?? 'updated';
                             $object = $log->object ?? '-';
-                            $userName = $log->user->full_name ?? $log->user->name ?? 'System';
-                            $role = $log->user->role ?? '-';
+                            $userName = $log->actor_name ?? $log->user->full_name ?? $log->user->name ?? 'System';
+                            $role = $log->actor_role ?? $log->user->role ?? '-';
                             $initials = collect(preg_split('/\s+/', trim((string) $userName)) ?: [])
                                 ->filter()
                                 ->take(2)

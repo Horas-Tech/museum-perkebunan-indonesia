@@ -125,6 +125,7 @@ class ReviewCriticalFixesTest extends TestCase
 
     public function test_public_activities_search_matches_description_while_preserving_active_status_filter(): void
     {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-08-25'));
         Activity::create([
             'name' => 'Workshop Kopi Nusantara',
             'type' => 'special',
@@ -164,7 +165,6 @@ class ReviewCriticalFixesTest extends TestCase
             [
                 'id' => 'session-staff-1',
                 'user_id' => $staff->id,
-                'ip_address' => '127.0.0.1',
                 'user_agent' => 'PHPUnit',
                 'payload' => base64_encode('test'),
                 'last_activity' => time(),
@@ -172,7 +172,6 @@ class ReviewCriticalFixesTest extends TestCase
             [
                 'id' => 'session-owner-1',
                 'user_id' => $owner->id,
-                'ip_address' => '127.0.0.1',
                 'user_agent' => 'PHPUnit',
                 'payload' => base64_encode('test'),
                 'last_activity' => time(),

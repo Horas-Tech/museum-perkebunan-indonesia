@@ -60,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
                 Carousel::query()
                     ->where('is_active', true)
                     ->orderBy('sort_order')
+                    ->orderBy('id')
                     ->limit(3)
                     ->get()
                     ->map(fn (Carousel $carousel) => $carousel->toArray())
@@ -67,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
             );
             $locationData = Cache::remember('public:locations', now()->addHour(), fn () =>
                 ProfileLocation::query()
-                    ->select('id', 'name', 'address', 'operating_hours', 'phone')
+                    ->select('id', 'name', 'address', 'operating_hours', 'phone', 'building_photo')
                     ->get()
                     ->map(fn (ProfileLocation $loc) => $loc->toArray())
                     ->all()
@@ -79,12 +80,6 @@ class AppServiceProvider extends ServiceProvider
 
         // Public cache entries are invalidated immediately when an administrator
         // changes their source data, so visitors never receive stale content.
-        foreach ([Collection::class, Activity::class, News::class] as $model) {
-            $model::saved(fn () => Cache::forget('public:home:latest'));
-            $model::deleted(fn () => Cache::forget('public:home:latest'));
-            $model::restored(fn () => Cache::forget('public:home:latest'));
-        }
-
         Carousel::saved(fn () => Cache::forget('public:carousels'));
         Carousel::deleted(fn () => Cache::forget('public:carousels'));
         CollectionCategory::saved(fn () => Cache::forget('public:collection-categories'));

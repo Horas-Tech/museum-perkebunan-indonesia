@@ -6,7 +6,7 @@ use App\Models\News;
 use App\Models\NewsImage;
 use App\Models\OrgMember;
 use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoContentSeeder;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -117,7 +117,8 @@ class FrontendCriticalFixesTest extends TestCase
 
     public function test_seeded_sawit_article_splits_paragraphs_and_preserves_single_line_breaks_safely(): void
     {
-        $this->seed(DatabaseSeeder::class);
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $this->seed(DemoContentSeeder::class);
 
         $this->get(route('news.show', 'sejarah-panjang-perkebunan-kelapa-sawit-di-indonesia'))
             ->assertOk()

@@ -600,6 +600,17 @@
                             <input type="tel" id="location-phone" name="phone" value="{{ $openForm === 'location-form' ? old('phone') : '' }}" placeholder="Contoh: (061) 1234567" required>
                         </div>
                         <div class="form-group">
+                            <label for="location-building-photo">Foto gedung di Beranda</label>
+                            <select id="location-building-photo" name="building_photo">
+                                <option value="">Pilih foto gedung</option>
+                                @foreach(\App\Models\ProfileLocation::BUILDING_PHOTOS as $key => $path)
+                                    <option value="{{ $key }}" @selected($openForm === 'location-form' && old('building_photo') === $key)>
+                                        {{ $loop->first ? 'Musperin 1' : 'Musperin 2' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
                             <label>Fasilitas Lokasi</label>
                             <div class="facility-list" id="location-facilities-list">
                                 @if(count($locationFacilitiesInput) > 0)
@@ -658,6 +669,7 @@
                                                 data-address="{{ $loc->address }}"
                                                 data-operating-hours="{{ $loc->operating_hours }}"
                                                 data-phone="{{ $loc->phone }}"
+                                                data-building-photo="{{ $loc->building_photo }}"
                                                 data-facilities="{{ json_encode($loc->facilities ?? []) }}"
                                                 data-map-embed="{{ $loc->map_embed }}"
                                                 data-update-url="{{ route('admin.profile.location.update', $loc) }}">

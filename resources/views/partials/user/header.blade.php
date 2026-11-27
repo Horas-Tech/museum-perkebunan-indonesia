@@ -1,6 +1,3 @@
-@php
-    $visitInfoUrl = request()->routeIs('home') ? '#info-kunjungan' : route('profile') . '#lokasi';
-@endphp
 <header class="site-header">
     <div class="m-container site-header__inner">
         <a href="{{ route('home') }}" class="site-brand" aria-label="Beranda Museum Perkebunan Indonesia">
@@ -46,11 +43,6 @@
                     </a>
                 </li>
             </ul>
-
-            <a href="{{ $visitInfoUrl }}" class="m-btn m-btn--sm site-header__cta">
-                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-                <span>Info Kunjungan</span>
-            </a>
         </nav>
 
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="siteNav">

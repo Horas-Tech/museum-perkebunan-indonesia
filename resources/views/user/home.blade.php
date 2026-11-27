@@ -15,62 +15,7 @@
 
 @section('content')
 @php
-    $visitLocations = (isset($publicLocations) && $publicLocations->count() > 0)
-        ? $publicLocations->values()
-        : collect([
-            (object) [
-                'name' => 'Musperin 1',
-                'address' => 'Jl. Brigjen Katamso No. 53, Kp. Baru, Kec. Medan Maimun, Kota Medan, Sumatera Utara 20151',
-                'operating_hours' => 'Selasa-Minggu, 08:00-16:00 WIB',
-                'phone' => '(061) 4531234',
-            ],
-            (object) [
-                'name' => 'Musperin 2',
-                'address' => 'Gedung BKSPPS Lt. 3, Jl. Pemuda No. 12, Alur, Kec. Medan Maimun, Kota Medan, Sumatera Utara 20221',
-                'operating_hours' => 'Rabu-Minggu, 09:00-17:00 WIB',
-                'phone' => '(061) 4567890',
-            ],
-        ]);
-
-    $buildingPhotos = [
-        asset('images/profile/bangunan.jpg'),
-        asset('images/profile/musperin 2.jpg'),
-    ];
-
-    $today = now()->startOfDay();
-    $homeActivities = \App\Models\Activity::query()
-        ->where('status', 'active')
-        ->latest()
-        ->get()
-        ->sortBy(function ($act) use ($today) {
-            if ($act->type === 'permanent' || !$act->start_date) {
-                return 0; // Berlangsung
-            }
-            $start = $act->start_date->copy()->startOfDay();
-            $end = ($act->end_date ?? $act->start_date)->copy()->endOfDay();
-            if ($today->between($start, $end)) {
-                return 0;
-            }
-            return $start->gt($today) ? 1 : 2;
-        })
-        ->take(3)
-        ->values();
-
-    $homeCollections = \App\Models\Collection::with('category')
-        ->orderByDesc('view_count')
-        ->orderByDesc('created_at')
-        ->limit(4)
-        ->get();
-
-    $homeNews = \App\Models\News::with([
-            'tags',
-            'images' => fn ($q) => $q->where('position', 1),
-        ])
-        ->latest()
-        ->limit(3)
-        ->get();
-
-    $totalCollections = \App\Models\Collection::count();
+    $visitLocations = $publicLocations;
     $totalBuildings = $visitLocations->count();
 @endphp
 
@@ -137,22 +82,27 @@
     <div class="m-container">
         @include('partials.user.section-heading', [
             'title' => 'Info Kunjungan',
-            'description' => 'Museum Perkebunan Indonesia hadir di dua gedung bersejarah di Kota Medan. Periksa alamat dan jam buka sebelum berkunjung.',
-            'linkUrl' => route('profile') . '#lokasi',
+            'description' => 'Periksa alamat dan jam buka Museum Perkebunan Indonesia sebelum berkunjung.',
+            'linkUrl' => $visitLocations->isNotEmpty() ? route('profile') . '#lokasi' : null,
             'linkLabel' => 'Lihat peta lengkap',
         ])
 
         <div class="home-visit__grid">
-            @foreach($visitLocations->take(2) as $idx => $loc)
+            @forelse($visitLocations as $loc)
                 <article class="m-card visit-card">
-                    <div class="m-card__media">
-                        <img
-                            src="{{ $buildingPhotos[$idx] ?? $buildingPhotos[0] }}"
-                            alt="Foto {{ $loc->name }}"
-                            loading="lazy"
-                            decoding="async"
-                        >
-                    </div>
+                    @php
+                        $buildingPhoto = \App\Models\ProfileLocation::resolveBuildingPhoto($loc->building_photo ?? null, $loc->name ?? null);
+                    @endphp
+                    @if($buildingPhoto)
+                        <div class="m-card__media">
+                            <img
+                                src="{{ asset($buildingPhoto) }}"
+                                alt="Foto {{ $loc->name }}"
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        </div>
+                    @endif
                     <div class="m-card__body">
                         <h3 class="visit-card__title">{{ $loc->name }}</h3>
                         <ul class="visit-card__meta">
@@ -178,7 +128,11 @@
                         </div>
                     </div>
                 </article>
-            @endforeach
+            @empty
+                <div class="m-empty-state">
+                    <p class="m-empty-state__desc">Informasi lokasi dan jam buka museum belum tersedia.</p>
+                </div>
+            @endforelse
         </div>
     </div>
 </section>
@@ -197,11 +151,7 @@
             @forelse($homeActivities as $act)
                 @php
                     $isSpecial = $act->type === 'special';
-                    $dateText = $isSpecial && $act->start_date
-                        ? ($act->end_date && !$act->start_date->isSameDay($act->end_date)
-                            ? $act->start_date->translatedFormat('d') . '–' . $act->end_date->translatedFormat('d M Y')
-                            : $act->start_date->translatedFormat('d M Y'))
-                        : 'Setiap Hari';
+                    $dateText = $act->dateLabel();
                 @endphp
                 <article class="m-card">
                     <div class="m-card__media">

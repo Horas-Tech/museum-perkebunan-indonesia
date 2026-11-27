@@ -98,7 +98,9 @@ php artisan key:generate
 # 5. Pastikan database MySQL `musperin` sudah dibuat & kredensial `.env` sudah sesuai
 
 # 6. Jalankan migrasi & seeder ke MySQL
-php artisan migrate --seed
+php artisan migrate
+php artisan db:seed
+# Opsional untuk pengembangan: php artisan db:seed --class=DemoContentSeeder
 
 # 7. Buat symbolic link untuk storage
 php artisan storage:link
@@ -197,7 +199,8 @@ musperin/
 ├── database/
 │   ├── migrations/                   # 25 file migrasi
 │   └── seeders/
-│       └── DatabaseSeeder.php        # Seed akun owner + kategori koleksi
+│       ├── DatabaseSeeder.php        # Seed akun owner awal
+│       └── DemoContentSeeder.php     # Konten contoh, dijalankan manual
 ├── resources/views/
 │   ├── layouts/
 │   │   ├── admin.blade.php           # Layout utama admin (sidebar, flash msg)
@@ -488,7 +491,6 @@ Kategori default (dari seeder): Peralatan Dapur, Peralatan Pertanian, Peralatan 
 |-------|------|------------|
 | id | bigint PK | |
 | session_id | string(100) | UUID dari cookie |
-| ip_address | string(45) | IP pengunjung |
 | visited_date | date | Tanggal kunjungan |
 | visited_hour | tinyint unsigned | Jam kunjungan (0-23) |
 | UNIQUE constraint | | (session_id, visited_date) |

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\NewsTags;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreNewsRequest extends FormRequest
@@ -17,7 +18,7 @@ class StoreNewsRequest extends FormRequest
         if (!$this->filled('tags') && $this->filled('tags_array')) {
             $decoded = json_decode((string) $this->input('tags_array'), true);
             if (is_array($decoded)) {
-                $this->merge(['tags' => implode(',', array_filter(array_map('trim', $decoded)))]);
+                $this->merge(['tags' => implode(',', array_map('trim', array_filter($decoded, 'is_string')))]);
             }
         }
 
@@ -80,7 +81,7 @@ class StoreNewsRequest extends FormRequest
             'image_1' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
             'image_2' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'image_3' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'tags' => 'nullable|string',
+            'tags' => ['bail', 'required', 'string', new NewsTags],
             'subsections' => 'nullable|array|max:2',
             'subsections.*.title' => 'required_with:subsections|string|max:255',
             'subsections.*.content' => 'required_with:subsections|string',
@@ -95,6 +96,8 @@ class StoreNewsRequest extends FormRequest
             'content.required' => 'Konten berita wajib diisi.',
             'image_1.required' => 'Gambar utama wajib diunggah.',
             'image_1.max' => 'Ukuran gambar utama maksimal 2MB.',
+            'tags.required' => 'Tambahkan minimal satu tag berita.',
+            'tags.string' => 'Tag berita harus diisi sebagai teks.',
         ];
     }
 }

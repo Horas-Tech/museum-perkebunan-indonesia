@@ -36,6 +36,7 @@ class ActivityFilterTest extends TestCase
 
     public function test_combined_type_and_description_search_preserves_query_across_tabs_and_pagination(): void
     {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-09-01'));
         // Create 13 matching special activities (triggers page 2 pagination)
         for ($i = 1; $i <= 13; $i++) {
             Activity::create([

@@ -35,10 +35,11 @@ class TrackVisitor
             // The session is already opened by Laravel. Remembering the daily
             // visit there avoids an extra database existence query on each
             // page navigation while retaining one unique visit per day.
-            Visitor::createOrFirst(
-                ['session_id' => $sessionId, 'visited_date' => $today->toDateString()],
-                ['ip_address' => $request->ip(), 'visited_hour' => $currentHour],
-            );
+            Visitor::whereDate('visited_date', $today)
+                ->firstOrCreate(
+                    ['session_id' => $sessionId],
+                    ['visited_date' => $today, 'visited_hour' => $currentHour],
+                );
             $request->session()->put($visitKey, true);
         }
 

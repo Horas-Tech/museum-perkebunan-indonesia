@@ -36,10 +36,10 @@ class AuditLogController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('description', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('full_name', 'like', "%{$search}%")
-                          ->orWhere('username', 'like', "%{$search}%");
-                  });
+                    ->orWhere('actor_name', 'like', "%{$search}%")
+                    ->orWhere(fn ($legacy) => $legacy->whereNull('actor_name')
+                        ->whereHas('user', fn ($user) => $user->where('full_name', 'like', "%{$search}%")))
+                    ->orWhereHas('user', fn ($user) => $user->where('username', 'like', "%{$search}%"));
             });
         }
 
@@ -58,9 +58,10 @@ class AuditLogController extends Controller
 
         // Filter by user role
         if ($request->filled('role')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('role', strtolower($request->role));
-            });
+            $role = strtolower($request->role);
+            $query->where(fn ($q) => $q->where('actor_role', $role)
+                ->orWhere(fn ($legacy) => $legacy->whereNull('actor_role')
+                    ->whereHas('user', fn ($user) => $user->where('role', $role))));
         }
 
         // Filter by date

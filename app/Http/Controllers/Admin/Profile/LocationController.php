@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Profile;
 use App\Http\Controllers\Controller;
 use App\Models\ProfileLocation;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class LocationController extends Controller
 {
@@ -35,9 +36,11 @@ class LocationController extends Controller
             'address' => 'required|string',
             'operating_hours' => 'required|string|max:255',
             'phone' => 'required|string|max:255',
+            'building_photo' => ['nullable', Rule::in(array_keys(ProfileLocation::BUILDING_PHOTOS))],
             'facilities' => 'nullable|array',
             'facilities.*' => 'nullable|string|max:255',
             'map_embed' => [
+                'bail',
                 'nullable',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {

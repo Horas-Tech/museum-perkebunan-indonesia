@@ -1301,6 +1301,7 @@
 @media (max-width: 992px) {
     .sidebar {
         transform: translateX(-100%);
+        visibility: hidden;
         width: var(--adm-sidebar-width);
     }
 
@@ -1310,6 +1311,7 @@
 
     .sidebar.mobile-open {
         transform: translateX(0);
+        visibility: visible;
     }
 
     .sidebar.collapsed .sidebar-brand {

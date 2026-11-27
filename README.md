@@ -21,11 +21,14 @@ Aplikasi web dan Content Management System (CMS) resmi **Museum Perkebunan Indon
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed
+php artisan migrate
+php artisan db:seed
 php artisan storage:link
 npm install
 npm run build
 ```
+
+Jalankan `php artisan db:seed --class=DemoContentSeeder` secara manual untuk mengisi konten contoh di lingkungan pengembangan.
 
 > Akun awal hasil seeder: username `admin`, password `changeme123` (`owner`). Segera ubah password setelah instalasi di server produksi.
 

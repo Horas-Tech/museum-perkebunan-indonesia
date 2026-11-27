@@ -115,8 +115,8 @@
 
                 <div class="adm-field">
                     <label for="activityPrice" class="adm-label">Harga Tiket / Biaya</label>
-                    <input type="text" id="activityPrice" name="price" class="adm-input" placeholder="Contoh: 150.000 atau 0 (Gratis)"
-                           value="{{ old('price', isset($activity) && $activity->price ? number_format($activity->price, 0, ',', '.') : '') }}">
+                    <input type="text" inputmode="decimal" id="activityPrice" name="price" class="adm-input" placeholder="Contoh: 150.000 atau 0 (Gratis)"
+                           value="{{ old('price', isset($activity) ? $activity->formattedPrice() : '') }}">
                 </div>
 
                 <div class="adm-field">
@@ -219,7 +219,6 @@
             const addFeatureBtn = document.getElementById('addFeatureBtn');
             const featureList = document.getElementById('featureList');
             const featuresJson = document.getElementById('featuresJson');
-            const priceInput = document.getElementById('activityPrice');
             const activityForm = document.getElementById('activityForm');
             const activityType = document.getElementById('activityType');
             const activityStartDate = document.getElementById('activityStartDate');
@@ -364,13 +363,6 @@
             });
             updateFeaturesJson();
 
-            priceInput.addEventListener('input', function () {
-                let val = this.value.replace(/[^0-9]/g, '');
-                if (val) {
-                    this.value = parseInt(val, 10).toLocaleString('id-ID');
-                }
-            });
-
             activityForm.addEventListener('submit', function (e) {
                 const hasNewFile = activityImage && activityImage.files && activityImage.files.length > 0;
                 const hasPreviewImage = imagePreview && imagePreview.classList.contains('has-image');
@@ -383,7 +375,6 @@
                     }
                     return;
                 }
-                priceInput.value = priceInput.value.replace(/[^0-9]/g, '');
             });
 
             function showNotification(message, type) {

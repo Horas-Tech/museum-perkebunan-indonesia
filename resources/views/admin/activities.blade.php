@@ -94,7 +94,7 @@
                                 @if(!$activity->price || $activity->price == 0)
                                     <span class="adm-badge adm-badge-green">Gratis</span>
                                 @else
-                                    <span style="font-weight:600; color:var(--adm-text);">Rp {{ number_format($activity->price, 0, ',', '.') }}</span>
+                                    <span style="font-weight:600; color:var(--adm-text);">Rp {{ $activity->formattedPrice() }}</span>
                                 @endif
                             </td>
                             <td style="text-align:right;">

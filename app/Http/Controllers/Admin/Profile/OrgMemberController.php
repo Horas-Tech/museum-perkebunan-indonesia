@@ -48,19 +48,14 @@ class OrgMemberController extends Controller
             'details' => 'nullable|string',
         ]);
 
-        if ($request->hasFile('photo')) {
-            if ($orgMember->photo) ImageOptimizer::delete($orgMember->photo);
-            $validated['photo'] = ImageOptimizer::store($request->file('photo'), 'org-members', 600, 600);
-        } else {
-            unset($validated['photo']);
-        }
+        unset($validated['photo']);
 
         $validated['is_staff'] = $request->boolean('is_staff');
         if ($validated['is_staff'] && empty($validated['position_title'])) {
             $validated['position_title'] = 'Tim ' . $validated['staff_division'];
         }
 
-        $orgMember->update($validated);
+        ImageOptimizer::update($orgMember, $validated, 'photo', $request->file('photo'), 'org-members', 600, 600);
         return back()->with('success', 'Anggota organisasi berhasil diperbarui.')->with('active_tab', 'structure');
     }
 

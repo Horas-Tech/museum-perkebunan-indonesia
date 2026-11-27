@@ -14,7 +14,7 @@ class ActivityController extends Controller
         if (!in_array($type, ['all', 'permanent', 'special'], true)) {
             $type = 'all';
         }
-        $query = Activity::where('status', 'active');
+        $query = Activity::onCalendar(now()->toDateString());
 
         if ($type === 'permanent') {
             $query->where('type', 'permanent');
@@ -30,7 +30,7 @@ class ActivityController extends Controller
             });
         }
 
-        $activities = $query->latest()->paginate(12);
+        $activities = $query->paginate(12);
 
         // $carousels shared via View Composer in AppServiceProvider
         return view('user.activity', compact('activities', 'type'));
