@@ -71,12 +71,12 @@
 
 ## 🟡 Sebaiknya Diperbaiki (Kendala UI/UX, Bentrok CSS & Gambar Pecah)
 
-- [ ] **9. Gagal validasi di `/admin/profil` me-reset tab ke "Sejarah", menutup form, dan menghapus seluruh ketikan** — `resources/views/admin/profile.blade.php:30-790`, `app/Http/Controllers/Admin/Profile/*.php`
-- [ ] **10. Ikon avatar Struktur Organisasi putih di atas putih (`/profil`) & 5 gambar avatar pecah (`via.placeholder.com`) di `/admin/profil`** — `resources/views/user/profile.blade.php:114,138`, `resources/views/admin/profile.blade.php:402`
-- [ ] **11. Selector global `header` bocor ke `<article><header>` di Detail Koleksi & posisi `.card-date` Koleksi Terkait bertumpuk** — `public/css/user/header.css:1-17`, `resources/views/user/collection-detail.blade.php:29-37`, `public/css/user/page_collection.css:365-487`
+- [x] **9. Gagal validasi di `/admin/profil` me-reset tab ke "Sejarah", menutup form, dan menghapus seluruh ketikan** — `resources/views/admin/profile.blade.php:30-790`, `app/Http/Controllers/Admin/Profile/*.php`
+- [x] **10. Ikon avatar Struktur Organisasi putih di atas putih (`/profil`) & 5 gambar avatar pecah (`via.placeholder.com`) di `/admin/profil`** — `resources/views/user/profile.blade.php:114,138`, `resources/views/admin/profile.blade.php:402`
+- [x] **11. Selector global `header` bocor ke `<article><header>` di Detail Koleksi & posisi `.card-date` Koleksi Terkait bertumpuk** — `public/css/user/header.css:1-17`, `resources/views/user/collection-detail.blade.php:29-37`, `public/css/user/page_collection.css:365-487`
 - [ ] **12. Toast salin kontak di `/kegiatan` memanjang setinggi layar penuh & link `tel:` terblokir di HP** — `resources/views/user/activity.blade.php:118,150`, `public/css/user/activity.css:451-475`, `public/js/user/activity.js:310-324`
 - [ ] **13. Pengunjung terjebak pada filter Tag di `/berita` tanpa tombol reset & filter `/koleksi` masih me-reload halaman penuh** — `resources/views/user/news.blade.php:17-19`, `resources/views/user/collection.blade.php:12-55`
-- [ ] **14. Iframe peta meluber keluar kartu di `/admin/profil`, tabel terpotong `overflow: hidden`, & `scale(0.88)` merusak `/profil` mobile** — `resources/views/admin/profile.blade.php:577-580`, `public/css/admin/blade-compat.css:109-111`, `public/css/user/profile.css:1000-1021`
+- [x] **14. Iframe peta meluber keluar kartu di `/admin/profil`, tabel terpotong `overflow: hidden`, & `scale(0.88)` merusak `/profil` mobile** — `resources/views/admin/profile.blade.php:577-580`, `public/css/admin/blade-compat.css:109-111`, `public/css/user/profile.css:1000-1021`
 - [ ] **15. Ketidaksinkronan validasi form Admin (`end_date` Kegiatan, Sub-bab Berita, Login tanpa `$errors`, & tanpa pencegah klik ganda)** — `resources/views/admin/activities-form.blade.php:140-145`, `resources/views/admin/news-form.blade.php:207-229`, `resources/views/admin/login.blade.php:24-28`
 - [ ] **16. Halaman Error (`404`, `419`, `500`, `502`, `503`): kotak deskripsi terbelah akibat `<div>` di dalam `<p>`, logo gepeng, dan *scroll* terkunci** — `resources/views/errors/404.blade.php:27-45`, `public/css/errors/404.css:21-58`, `resources/views/errors/503.blade.php:25-27`
 
