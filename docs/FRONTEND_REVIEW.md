@@ -19,49 +19,49 @@
 
 ## 🔴 Wajib Diperbaiki (Bug Fungsi, Keamanan & Kerusakan UI Mobile)
 
-- [ ] **1. Form `<form>` bersarang di Tab Struktur Organisasi Admin membuat tombol "Simpan Staff" mati & berisiko salah hapus** — `resources/views/admin/profile.blade.php:338-377`
+- [x] **1. Form `<form>` bersarang di Tab Struktur Organisasi Admin membuat tombol "Simpan Staff" mati & berisiko salah hapus** — `resources/views/admin/profile.blade.php:338-377`
   - **Apa ini:** Form tambah/edit divisi staf (`#staff-form`) di `/admin/profil` tab Struktur Organisasi.
   - **Masalah:** Di dalam `<form id="staff-form">` terdapat perulangan `<form method="POST"> @method('DELETE')` untuk hapus divisi. Karena HTML5 melarang `<form>` di dalam `<form>`, parser browser menutup `#staff-form` lebih awal pada `</form>` pertama (membuat tombol **Simpan Staff** berada di luar form dan mati total) serta menyerap `<input name="_method" value="DELETE">` ke dalam `#staff-form` (menekan `Enter` saat mengedit divisi justru mengirim `DELETE` dan menghapus data).
   - **Perbaikan:** Pindahkan daftar `.division-list` (beserta form hapus divisinya) ke luar tag penutup `</form>` milik `#staff-form`.
   - **Kalau dibiarkan:** Admin tidak dapat menyimpan divisi staf melalui tombol Simpan dan berisiko menghapus divisi secara tidak sengaja saat mengedit.
 
-- [ ] **2. Celah *JavaScript Breakout* (`SyntaxError` / XSS) pada atribut `onsubmit` konfirmasi hapus akun** — `resources/views/admin/accounts.blade.php:85`
+- [x] **2. Celah *JavaScript Breakout* (`SyntaxError` / XSS) pada atribut `onsubmit` konfirmasi hapus akun** — `resources/views/admin/accounts.blade.php:85`
   - **Apa ini:** Dialog konfirmasi hapus akun di `/admin/akun` (`onsubmit="return confirm('Yakin hapus akun {{ $account->username }}?')"`).
   - **Masalah:** Di dalam atribut event HTML `onsubmit`, entitas `&#039;` hasil escaping Blade didekode kembali menjadi kutip tunggal `'` oleh parser HTML sebelum diserahkan ke mesin JavaScript. Jika `username` mengandung karakter `'` atau `\`, string JS terputus (`SyntaxError` sehingga konfirmasi gagal atau mengeksekusi ekspresi JS).
   - **Perbaikan:** Pindahkan pesan konfirmasi ke atribut `data-confirm="Yakin hapus akun {{ $account->username }}?"` pada `<form>` dan tangani lewat event listener `submit` di JavaScript.
   - **Kalau dibiarkan:** Akun dengan karakter kutip merusak konfirmasi hapus dan membuka celah injeksi skrip di halaman manajemen akun.
 
-- [ ] **3. Modal *lightbox* galeri foto Berita tidak memiliki CSS sama sekali** — `public/js/user/page_news.js:19-52`, `public/css/user/page_news.css:1-773`
+- [x] **3. Modal *lightbox* galeri foto Berita tidak memiliki CSS sama sekali** — `public/js/user/page_news.js:19-52`, `public/css/user/page_news.css:1-773`
   - **Apa ini:** Fitur perbesar foto saat pengunjung mengklik Gambar 2 / Gambar 3 di halaman detail `/berita/{slug}`.
   - **Masalah:** `page_news.js` menambahkan elemen `.image-modal`, `.modal-content`, `.modal-caption`, dan `.modal-close` ke `document.body`, tetapi `page_news.css` tidak memiliki aturan CSS untuk keempat class tersebut. Saat diklik, tidak ada popup overlay yang tampil dan gambar justru menumpuk mentah di bawah `<footer>`.
   - **Perbaikan:** Tambahkan styling overlay modal tetap (*fixed*) untuk `.image-modal`, `.modal-content`, `.modal-caption`, dan `.modal-close` di `page_news.css`, serta dukungan tombol `Escape` dan penguncian *scroll* latar di `page_news.js`.
   - **Kalau dibiarkan:** Klik foto galeri tampak rusak dan mengacaukan bagian bawah halaman berita.
 
-- [ ] **4. Layar HP macet tidak bisa di-*scroll* vertikal pada "Struktur Organisasi" (`/profil`) & "Berita Terkait" (`/berita/{slug}`)** — `public/js/user/profile.js:107-160`, `public/css/user/profile.css:1149,1422,1515`, `public/js/user/page_news.js:67-143`
+- [x] **4. Layar HP macet tidak bisa di-*scroll* vertikal pada "Struktur Organisasi" (`/profil`) & "Berita Terkait" (`/berita/{slug}`)** — `public/js/user/profile.js:107-160`, `public/css/user/profile.css:1149,1422,1515`, `public/js/user/page_news.js:67-143`
   - **Apa ini:** Penanganan sentuhan jari (`touchmove` dengan `{ passive: false }`) pada bagian Struktur Organisasi dan deretan Berita Terkait.
   - **Masalah:** Di `/profil` layar mobile, CSS mengunci `.profile-section.struktur { overflow: hidden !important; }` sementara `profile.js` tetap memanggil `e.preventDefault()` pada geseran vertikal. Di `/berita/{slug}`, `page_news.js` memanggil `e.preventDefault()` pada setiap `touchmove` di atas `.related-news-grid` tanpa memeriksa apakah geseran pengguna mengarah vertikal atau horizontal.
   - **Perbaikan:** Hapus pencegahan `touchmove` vertikal yang memblokir *scroll* halaman, gunakan *native touch scrolling* CSS yang mulus pada mobile, dan batasi *drag-scroll* kursor untuk interaksi horizontal yang aman.
   - **Kalau dibiarkan:** Pengunjung di ponsel terjebak tidak bisa menggulir halaman naik/turun saat jari menyentuh area tersebut.
 
-- [ ] **5. Empat form Admin menaruh atribut `required` pada `<input type="file">` yang berstatus `display: none`** — `resources/views/admin/collections-form.blade.php:140-141,222`, `resources/views/admin/activities-form.blade.php:109,284`, `resources/views/admin/profile.blade.php:100,727`, `public/css/admin/add_profile.css:375-377`, `public/js/admin/add_profile.js:55,481`
+- [x] **5. Empat form Admin menaruh atribut `required` pada `<input type="file">` yang berstatus `display: none`** — `resources/views/admin/collections-form.blade.php:140-141,222`, `resources/views/admin/activities-form.blade.php:109,284`, `resources/views/admin/profile.blade.php:100,727`, `public/css/admin/add_profile.css:375-377`, `public/js/admin/add_profile.js:55,481`
   - **Apa ini:** Validasi wajib unggah gambar pada form Koleksi, Kegiatan, Foto Sejarah, dan Mitra.
   - **Masalah:** Browser memblokir submit form secara diam-diam (`An invalid form control with name='...' is not focusable`) tanpa menampilkan pesan apa pun di layar apabila input yang berstatus `required` disembunyikan dengan `display: none`.
   - **Perbaikan:** Hapus atribut HTML `required` pada input file yang tersembunyi dan ganti dengan pemeriksaan JavaScript saat `submit` yang menampilkan pesan peringatan terlihat jelas (dengan validasi server tetap menjadi penjaga akhir).
   - **Kalau dibiarkan:** Tombol Simpan tampak mati total tanpa petunjuk saat admin lupa memilih gambar.
 
-- [ ] **6. Celah *Open Redirect* di halaman error `419` & kebocoran `window.opener` (*Reverse Tabnabbing*) pada tautan eksternal** — `resources/views/errors/419.blade.php:32`, `resources/views/user/news-detail.blade.php:169`, `resources/views/partials/user/footer.blade.php:27-29`
+- [x] **6. Celah *Open Redirect* di halaman error `419` & kebocoran `window.opener` (*Reverse Tabnabbing*) pada tautan eksternal** — `resources/views/errors/419.blade.php:32`, `resources/views/user/news-detail.blade.php:169`, `resources/views/partials/user/footer.blade.php:27-29`
   - **Apa ini:** Tombol *"Kembali ke Halaman Sebelumnya"* pada halaman 419 (`url()->previous()`) serta pembukaan tab eksternal pada tombol bagikan berita dan ikon media sosial footer.
   - **Masalah:** `url()->previous()` mengambil nilai header HTTP `Referer` secara langsung sehingga POST lintas-domain tanpa CSRF yang memicu 419 akan menautkan tombol utama kembali ke domain eksternal pengirim. Selain itu, `window.open(shareUrl, '_blank')` belum menyertakan `'noopener,noreferrer'` dan tautan sosial di footer belum memiliki `rel="noopener noreferrer"`.
   - **Perbaikan:** Validasi agar URL tujuan di `419.blade.php` hanya dipakai bila berasal dari host aplikasi yang sama (fallback ke `route('home')`), tambahkan `'noopener,noreferrer'` pada `window.open`, serta `rel="noopener noreferrer"` pada link footer.
   - **Kalau dibiarkan:** Halaman 419 dapat memantulkan tautan ke situs luar, dan tab baru dari `window.open` masih mengekspos `window.opener`.
 
-- [ ] **7. Penyisipan `innerHTML` tanpa escaping & kebocoran pratinjau/file lama saat pindah item Edit di `/admin/profil`** — `public/js/admin/add_profile.js:192-198,368-374,653-659,706-712,889-907`
+- [x] **7. Penyisipan `innerHTML` tanpa escaping & kebocoran pratinjau/file lama saat pindah item Edit di `/admin/profil`** — `public/js/admin/add_profile.js:192-198,368-374,653-659,706-712,889-907`
   - **Apa ini:** Pembuatan pratinjau gambar pada form Foto Sejarah, Anggota Organisasi, Prestasi, dan Mitra di `/admin/profil`.
   - **Masalah:** Pratinjau dibangun menggunakan template string `innerHTML` dari atribut `data-*-url`, serta ketika admin berpindah mengedit baris lain yang tidak memiliki gambar (`null`), pratinjau item sebelumnya tidak dibersihkan dan `input[type="file"].value` tidak dikosongkan.
   - **Perbaikan:** Buat elemen pratinjau menggunakan `document.createElement('img')` + `createElement('button')`, selalu kosongkan `fileInput.value = ''` saat membuka mode Edit, dan panggil `resetImagePreview(preview)` bila item tidak memiliki gambar.
   - **Kalau dibiarkan:** Foto milik data sebelumnya tampak terbawa ke form data lain dan file yang belum tersimpan dapat menimpa data berikutnya.
 
-- [ ] **8. Teks literal `\n\n` tercetak mentah di artikel Berita Sawit & baris baru tunggal hilang di detail Berita** — `database/seeders/DatabaseSeeder.php:208,216,217`, `resources/views/user/news-detail.blade.php:9,51,75-77,81-82`
+- [x] **8. Teks literal `\n\n` tercetak mentah di artikel Berita Sawit & baris baru tunggal hilang di detail Berita** — `database/seeders/DatabaseSeeder.php:208,216,217`, `resources/views/user/news-detail.blade.php:9,51,75-77,81-82`
   - **Apa ini:** Data awal artikel panjang kelapa sawit di seeder dan perenderan paragraf di `/berita/{slug}`.
   - **Masalah:** Di `DatabaseSeeder.php`, pemisah paragraf `\n\n` ditulis di dalam kutip tunggal PHP (`'...\n\n...'`) sehingga tersimpan sebagai karakter literal `\` dan `n` dan tampil mentah di halaman berita. Selain itu, `<p>{{ $p }}</p>` menghilangkan baris baru tunggal (`\n`) di dalam paragraf maupun sub-bab.
   - **Perbaikan:** Ubah string konten ber-`\n\n` di `DatabaseSeeder.php` ke kutip ganda (atau normalisasi `\r\n` / literal `\\n\\n` saat merender), dan gunakan `{!! nl2br(e($p)) !!}` pada paragraf isi serta sub-bab di `news-detail.blade.php`.
