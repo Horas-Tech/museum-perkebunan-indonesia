@@ -13,7 +13,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     @vite('resources/css/musperin-admin.css')
     @stack('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/layout.css') }}">
 </head>
 <body>
     <button class="hamburger-btn" id="hamburger-btn" onclick="toggleMobileSidebar()">
