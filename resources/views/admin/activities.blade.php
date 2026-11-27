@@ -5,14 +5,6 @@
 @endpush
 
 @section('content')
-    @php
-        // Format tanggal dd/mm/yyyy seperti statis
-        function fmtDate($d)
-        {
-            return $d ? \Carbon\Carbon::parse($d)->format('d/m/Y') : null;
-        }
-    @endphp
-
     <div class="main-content">
 
         {{-- Judul utama di luar kotak putih --}}
@@ -70,8 +62,8 @@
                                 <td>{{ $activity->type === 'special' ? 'Acara Khusus' : 'Pameran Tetap' }}</td>
                                 <td>
                                     @php
-                                        $start = fmtDate($activity->start_date);
-                                        $end = fmtDate($activity->end_date);
+                                        $start = $activity->start_date?->format('d/m/Y');
+                                        $end = $activity->end_date?->format('d/m/Y');
                                     @endphp
                                     {{ $start }}@if($end) s.d. {{ $end }}@endif
                                 </td>

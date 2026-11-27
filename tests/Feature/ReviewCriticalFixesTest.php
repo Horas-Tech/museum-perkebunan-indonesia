@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Activity;
 use App\Models\News;
 use App\Models\NewsImage;
 use App\Models\User;
@@ -67,5 +68,32 @@ class ReviewCriticalFixesTest extends TestCase
 
         $created = News::where('title', 'Berita Slot Kedua')->firstOrFail();
         $this->assertNotNull($created->images()->where('position', 1)->first());
+    }
+
+    public function test_admin_activities_index_can_be_rendered_multiple_times_without_redeclaring_helper(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner']);
+
+        Activity::create([
+            'name' => 'Pameran Kopi Nusantara',
+            'type' => 'special',
+            'start_date' => '2026-08-17',
+            'end_date' => '2026-08-20',
+            'time' => '09:00 - 16:00 WIB',
+            'contact' => '+62 812-0000-0000',
+            'description' => 'Deskripsi pameran kopi.',
+            'image' => 'activities/sample.jpg',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('admin.activities.index'))
+            ->assertOk()
+            ->assertSee('17/08/2026 s.d. 20/08/2026');
+
+        $this->actingAs($owner)
+            ->get(route('admin.activities.index'))
+            ->assertOk()
+            ->assertSee('17/08/2026 s.d. 20/08/2026');
     }
 }
