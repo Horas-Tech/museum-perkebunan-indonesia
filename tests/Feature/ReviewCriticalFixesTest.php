@@ -9,6 +9,7 @@ use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -152,5 +153,53 @@ class ReviewCriticalFixesTest extends TestCase
             ->assertOk()
             ->assertSee('Workshop Kopi Nusantara')
             ->assertDontSee('Arsip Kegiatan Nonaktif');
+    }
+
+    public function test_updating_another_account_password_deletes_their_active_sessions(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner']);
+        $staff = User::factory()->create(['role' => 'staff', 'username' => 'staff_uji']);
+
+        DB::table('sessions')->insert([
+            [
+                'id' => 'session-staff-1',
+                'user_id' => $staff->id,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'PHPUnit',
+                'payload' => base64_encode('test'),
+                'last_activity' => time(),
+            ],
+            [
+                'id' => 'session-owner-1',
+                'user_id' => $owner->id,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'PHPUnit',
+                'payload' => base64_encode('test'),
+                'last_activity' => time(),
+            ],
+        ]);
+
+        // Updating profile fields without password change keeps active session
+        $this->actingAs($owner)->put(route('admin.accounts.update', $staff), [
+            'full_name' => 'Staff Nama Baru',
+            'username' => 'staff_uji',
+            'role' => 'staff',
+            'password' => '',
+            'password_confirmation' => '',
+        ])->assertRedirect(route('admin.accounts.index'));
+
+        $this->assertDatabaseHas('sessions', ['id' => 'session-staff-1', 'user_id' => $staff->id]);
+
+        // Resetting password revokes all active sessions for that staff account only
+        $this->actingAs($owner)->put(route('admin.accounts.update', $staff), [
+            'full_name' => 'Staff Nama Baru',
+            'username' => 'staff_uji',
+            'role' => 'staff',
+            'password' => 'newsecure123',
+            'password_confirmation' => 'newsecure123',
+        ])->assertRedirect(route('admin.accounts.index'));
+
+        $this->assertDatabaseMissing('sessions', ['user_id' => $staff->id]);
+        $this->assertDatabaseHas('sessions', ['id' => 'session-owner-1', 'user_id' => $owner->id]);
     }
 }

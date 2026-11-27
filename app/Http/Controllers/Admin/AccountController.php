@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AccountController extends Controller
@@ -80,11 +83,26 @@ class AccountController extends Controller
         }
 
         // Password will be auto-hashed by User model's 'hashed' cast
-        if (empty($validated['password'])) {
+        $passwordChanged = !empty($validated['password']);
+        if (!$passwordChanged) {
             unset($validated['password']);
         }
 
         $account->update($validated);
+
+        // Revoke active database sessions and remember token when another user's password is changed
+        if ($passwordChanged && $account->id !== auth()->id()) {
+            $sessionConnection = config('session.connection');
+            $sessionTable = config('session.table', 'sessions');
+            if (Schema::connection($sessionConnection)->hasTable($sessionTable)) {
+                DB::connection($sessionConnection)
+                    ->table($sessionTable)
+                    ->where('user_id', $account->id)
+                    ->delete();
+            }
+            $account->setRememberToken(Str::random(60));
+            $account->saveQuietly();
+        }
 
         return redirect()->route('admin.accounts.index')
             ->with('success', 'Akun berhasil diperbarui.');
