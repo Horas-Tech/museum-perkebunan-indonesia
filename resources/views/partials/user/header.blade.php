@@ -1,53 +1,50 @@
-<header class="site-header">
-    <div class="m-container site-header__inner">
-        <a href="{{ route('home') }}" class="site-brand" aria-label="Beranda Museum Perkebunan Indonesia">
-            <picture>
+@php
+    $navItems = [
+        ['route' => 'home', 'pattern' => 'home', 'icon' => 'fa-home', 'label' => 'Beranda'],
+        ['route' => 'collections.index', 'pattern' => 'collections.*', 'icon' => 'fa-th-large', 'label' => 'Koleksi'],
+        ['route' => 'activities.index', 'pattern' => 'activities.*', 'icon' => 'fa-calendar-alt', 'label' => 'Kegiatan'],
+        ['route' => 'news.index', 'pattern' => 'news.*', 'icon' => 'fa-newspaper', 'label' => 'Berita'],
+        ['route' => 'profile', 'pattern' => 'profile', 'icon' => 'fa-landmark', 'label' => 'Profil Kami'],
+    ];
+    $navLinkBase = 'site-nav__link relative inline-flex items-center gap-[7px] px-[12px] py-[8px] rounded-[8px] text-[0.875rem] leading-[1.3] whitespace-nowrap [transition:background-color_0.22s_ease,color_0.22s_ease] nav-mid:px-[10px] nav-mid:py-[8px] nav-mid:text-[0.8125rem] max-992:w-full max-992:min-h-[44px] max-992:px-[14px] max-992:py-[10px] max-992:text-[0.95rem]';
+    $navLinkActive = 'active bg-primary-soft text-primary-dark font-semibold hover:bg-primary-soft hover:text-primary-dark max-992:bg-primary-soft max-992:text-primary-dark max-992:hover:bg-primary-soft max-992:hover:text-primary-dark';
+    $navLinkIdle = 'text-[rgba(255,255,255,0.94)] font-medium hover:bg-[rgba(255,255,255,0.14)] hover:text-surface max-992:text-text max-992:hover:bg-bg max-992:hover:text-primary-dark';
+    $navIconActive = 'text-[0.875rem] text-primary opacity-100 max-992:w-[20px] max-992:text-center max-992:text-primary';
+    $navIconIdle = 'text-[0.875rem] opacity-90 max-992:w-[20px] max-992:text-center max-992:text-primary';
+@endphp
+<header class="site-header sticky top-0 z-[1000] bg-primary text-surface border-b border-b-[rgba(255,255,255,0.14)] [box-shadow:0_2px_12px_rgba(27,94,32,0.18)]">
+    <div class="m-container site-header__inner flex items-center justify-between gap-[24px] min-h-[72px] py-[10px]">
+        <a href="{{ route('home') }}" class="site-brand inline-flex items-center gap-[12px] text-surface no-underline shrink min-w-0 hover:text-surface" aria-label="Beranda Museum Perkebunan Indonesia">
+            <picture class="shrink-0">
                 <source srcset="{{ asset('images/logos/logo.webp') }}" type="image/webp">
-                <img src="{{ asset('images/logos/logo.png') }}" alt="Logo Museum Perkebunan Indonesia" class="site-brand__logo" width="44" height="44" fetchpriority="high">
+                <img src="{{ asset('images/logos/logo.png') }}" alt="Logo Museum Perkebunan Indonesia" class="site-brand__logo w-[44px] h-[44px] object-contain shrink-0 rounded-[50%] bg-[rgba(255,255,255,0.12)] p-[2px] max-420:w-[38px] max-420:h-[38px]" width="44" height="44" fetchpriority="high">
             </picture>
-            <span class="site-brand__name">Museum Perkebunan Indonesia</span>
+            <span class="site-brand__name font-heading text-[1.15rem] font-bold leading-[1.2] tracking-[-0.01em] text-surface nav-mid:text-[1rem] max-992:text-[1.05rem] max-420:text-[0.95rem]">Museum Perkebunan Indonesia</span>
         </a>
 
-        <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
-            <div class="site-nav__mobile-head">
-                <span class="site-nav__mobile-title">Menu</span>
-                <button type="button" class="site-nav__close" id="mobileMenuClose" aria-label="Tutup menu navigasi">
+        <nav class="site-nav flex items-center gap-[24px] nav-mid:gap-[16px] max-992:fixed max-992:top-0 max-992:right-0 max-992:bottom-0 max-992:z-[1100] max-992:w-[min(320px,86vw)] max-992:flex-col max-992:items-stretch max-992:gap-[24px] max-992:p-[24px] max-992:bg-surface max-992:text-text max-992:[box-shadow:-8px_0_32px_rgba(17,24,39,0.18)] max-992:[transform:translateX(100%)] max-992:invisible max-992:[transition:transform_0.26s_ease,visibility_0.26s_ease] max-992:overflow-y-auto max-992:[&.is-open]:[transform:translateX(0)] max-992:[&.is-open]:visible max-992:[&.is-open]:[transition:transform_0.26s_ease]" id="siteNav" aria-label="Navigasi utama">
+            <div class="site-nav__mobile-head hidden max-992:flex max-992:items-center max-992:justify-between max-992:pb-[14px] max-992:border-b max-992:border-b-border">
+                <span class="site-nav__mobile-title max-992:font-heading max-992:text-[1.2rem] max-992:font-bold max-992:text-primary-dark">Menu</span>
+                <button type="button" class="site-nav__close max-992:inline-flex max-992:items-center max-992:justify-center max-992:w-[40px] max-992:h-[40px] max-992:border max-992:border-border max-992:rounded-[8px] max-992:bg-bg max-992:text-text max-992:text-[1.1rem] max-992:cursor-pointer max-992:hover:bg-primary-soft max-992:hover:text-primary-dark" id="mobileMenuClose" aria-label="Tutup menu navigasi">
                     <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
 
-            <ul class="site-nav__list" id="navbar">
-                <li>
-                    <a href="{{ route('home') }}" class="site-nav__link {{ request()->routeIs('home') ? 'active' : '' }}" @if(request()->routeIs('home')) aria-current="page" @endif>
-                        <i class="fas fa-home" aria-hidden="true"></i><span>Beranda</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('collections.index') }}" class="site-nav__link {{ request()->routeIs('collections.*') ? 'active' : '' }}" @if(request()->routeIs('collections.*')) aria-current="page" @endif>
-                        <i class="fas fa-th-large" aria-hidden="true"></i><span>Koleksi</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('activities.index') }}" class="site-nav__link {{ request()->routeIs('activities.*') ? 'active' : '' }}" @if(request()->routeIs('activities.*')) aria-current="page" @endif>
-                        <i class="fas fa-calendar-alt" aria-hidden="true"></i><span>Kegiatan</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('news.index') }}" class="site-nav__link {{ request()->routeIs('news.*') ? 'active' : '' }}" @if(request()->routeIs('news.*')) aria-current="page" @endif>
-                        <i class="fas fa-newspaper" aria-hidden="true"></i><span>Berita</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('profile') }}" class="site-nav__link {{ request()->routeIs('profile') ? 'active' : '' }}" @if(request()->routeIs('profile')) aria-current="page" @endif>
-                        <i class="fas fa-landmark" aria-hidden="true"></i><span>Profil Kami</span>
-                    </a>
-                </li>
+            <ul class="site-nav__list flex items-center gap-[4px] list-none m-0 p-0 max-992:flex-col max-992:items-stretch max-992:gap-[6px]" id="navbar">
+                @foreach($navItems as $item)
+                    @php($isActive = request()->routeIs($item['pattern']))
+                    <li>
+                        <a href="{{ route($item['route']) }}" class="{{ $navLinkBase }} {{ $isActive ? $navLinkActive : $navLinkIdle }}" @if($isActive) aria-current="page" @endif>
+                            <i class="fas {{ $item['icon'] }} {{ $isActive ? $navIconActive : $navIconIdle }}" aria-hidden="true"></i><span>{{ $item['label'] }}</span>
+                        </a>
+                    </li>
+                @endforeach
             </ul>
         </nav>
 
-        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="siteNav">
+        <button type="button" class="mobile-menu-btn hidden max-992:inline-flex items-center justify-center w-[44px] h-[44px] border border-[rgba(255,255,255,0.35)] rounded-[8px] bg-[rgba(255,255,255,0.1)] text-surface text-[1.15rem] cursor-pointer shrink-0 [transition:background-color_0.22s_ease] hover:bg-[rgba(255,255,255,0.2)]" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="siteNav">
             <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
     </div>
-    <div class="site-nav-backdrop" id="siteNavBackdrop" hidden></div>
+    <div class="site-nav-backdrop fixed inset-0 z-[1090] bg-[rgba(17,24,39,0.55)] opacity-0 pointer-events-none [transition:opacity_0.25s_ease] [&.is-visible]:opacity-100 [&.is-visible]:pointer-events-auto" id="siteNavBackdrop" hidden></div>
 </header>

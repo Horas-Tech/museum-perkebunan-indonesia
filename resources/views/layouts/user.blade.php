@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth [-webkit-text-size-adjust:100%]">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,8 +15,8 @@
     @stack('styles')
     @vite('resources/css/tailwind.css')
 </head>
-<body>
-<a href="#main-content" class="skip-link">Langsung ke konten utama</a>
+<body class="musperin-public m-0 p-0 bg-bg text-text font-body text-[1rem]/[1.625rem] text-left overflow-x-clip antialiased">
+<a href="#main-content" class="skip-link absolute top-[-64px] left-[16px] z-[2000] bg-primary-dark text-surface px-[16px] py-[10px] rounded-[8px] font-semibold text-[0.875rem] focus:top-[12px] focus:text-surface">Langsung ke konten utama</a>
 
 @include('partials.user.header')
 

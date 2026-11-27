@@ -114,6 +114,8 @@
     --shadow-adm-focus: 0 0 0 3px rgba(46, 125, 50, 0.18);
 
     /* Radii */
+    --radius-sm: 8px;
+    --radius-md: 12px;
     --radius-card: 16px;
     --radius-pill: 9999px;
     --radius-adm-xs: 6px;
@@ -126,4 +128,138 @@
     /* Easing & Animations */
     --ease-adm: cubic-bezier(0.22, 1, 0.36, 1);
     --animate-adm-fade-in: admFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    /* Public layout design tokens & base typography (scoped to .musperin-public) */
+    .musperin-public {
+        --text-h1: 2.5rem;
+        --leading-h1: 3rem;
+        --text-h2: 1.875rem;
+        --leading-h2: 2.375rem;
+        --text-h3: 1.25rem;
+        --leading-h3: 1.75rem;
+        --text-body: 1rem;
+        --leading-body: 1.625rem;
+        --text-small: 0.875rem;
+        --leading-small: 1.25rem;
+        --text-xs: 0.75rem;
+
+        --space-1: 8px;
+        --space-2: 16px;
+        --space-3: 24px;
+        --space-4: 32px;
+        --space-5: 40px;
+        --space-6: 48px;
+        --space-7: 56px;
+        --space-8: 64px;
+        --space-10: 80px;
+
+        --container-max: 1200px;
+        --container-pad: 24px;
+        --section-gap: 80px;
+        --nav-height: 72px;
+
+        --transition-base: 0.22s ease;
+    }
+
+    @media (max-width: 768px) {
+        .musperin-public {
+            --container-pad: 16px;
+            --section-gap: 56px;
+            --text-h1: 2rem;
+            --leading-h1: 2.5rem;
+            --text-h2: 1.625rem;
+            --leading-h2: 2.125rem;
+        }
+    }
+
+    .musperin-public img,
+    .musperin-public picture,
+    .musperin-public svg,
+    .musperin-public iframe {
+        max-width: 100%;
+    }
+
+    .musperin-public img {
+        height: auto;
+    }
+
+    .musperin-public h1,
+    .musperin-public h2,
+    .musperin-public h3,
+    .musperin-public h4 {
+        font-family: var(--font-heading);
+        color: var(--color-text);
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .musperin-public h1 {
+        font-size: var(--text-h1);
+        line-height: var(--leading-h1);
+        letter-spacing: -0.015em;
+    }
+
+    .musperin-public h2 {
+        font-size: var(--text-h2);
+        line-height: var(--leading-h2);
+        letter-spacing: -0.01em;
+    }
+
+    .musperin-public h3 {
+        font-size: var(--text-h3);
+        line-height: var(--leading-h3);
+        font-family: var(--font-body);
+        font-weight: 600;
+    }
+
+    .musperin-public p {
+        margin: 0 0 var(--space-2);
+        color: var(--color-text);
+    }
+
+    .musperin-public p:last-child {
+        margin-bottom: 0;
+    }
+
+    .musperin-public a {
+        color: var(--color-primary);
+        text-decoration: none;
+        transition: color var(--transition-base);
+    }
+
+    .musperin-public a:hover {
+        color: var(--color-primary-dark);
+    }
+
+    .musperin-public a:focus-visible,
+    .musperin-public button:focus-visible,
+    .musperin-public input:focus-visible,
+    .musperin-public select:focus-visible,
+    .musperin-public textarea:focus-visible,
+    .musperin-public [tabindex]:focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        .musperin-public *,
+        .musperin-public *::before,
+        .musperin-public *::after {
+            animation-duration: 0.01ms;
+            animation-iteration-count: 1;
+            transition-duration: 0.01ms;
+        }
+    }
 }
