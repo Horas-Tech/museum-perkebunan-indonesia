@@ -3,6 +3,7 @@
 > **Tanggal review:** 27 November 2026
 > **Basis commit:** `2268307` (`main`)
 > **Branch perbaikan kritis:** `fix/review-critical-findings`
+> **Branch perbaikan penting:** `fix/review-important-findings`
 > **Asumsi beban:** Satu server produksi, trafik kecil–menengah (ratusan hingga beberapa ribu kunjungan per hari), beberapa staf admin aktif bersamaan.
 
 ---
@@ -55,43 +56,43 @@
 
 ## 🟡 Sebaiknya Diperbaiki (Skalabilitas, Test, Performa & Kebersihan Kode)
 
-- [ ] **6. Alur paling berisiko belum memiliki Feature Test otomatis menyeluruh** — `tests/Feature/`
+- [x] **6. Alur paling berisiko belum memiliki Feature Test otomatis menyeluruh** — `tests/Feature/`
   - **Apa ini:** Cakupan pengujian otomatis di `tests/Feature` (`AuthTest`, `ContentCrudTest`, `ErrorPagesTest`, `PublicPageTest`, `RoleAccessTest`, `ShareApiTest`, `ExampleTest`).
   - **Masalah:** Belum semua skenario berisiko tinggi (seperti CRUD 7 sub-fitur Profil termasuk penolakan XSS `map_embed`, larangan `admin` mengedit sesama `admin`, penyaringan hash password di `AuditObserver`, dan command `app:prune-old-data`) memiliki test regresi.
   - **Perbaikan:** Tambahkan Feature Test terfokus untuk skenario-skenario tersebut.
   - **Kalau dibiarkan:** Regresi pada fitur profil, otorisasi akun, atau jadwal pembersihan data tidak terdeteksi otomatis.
 
-- [ ] **7. Potensi *race condition* 500 pada pencatatan pengunjung bersamaan (`Visitor::firstOrCreate`)** — `app/Http/Middleware/TrackVisitor.php:38-41`
+- [x] **7. Potensi *race condition* 500 pada pencatatan pengunjung bersamaan (`Visitor::firstOrCreate`)** — `app/Http/Middleware/TrackVisitor.php:38-41`
   - **Apa ini:** Penyimpanan kunjungan harian dengan constraint unik `UNIQUE(session_id, visited_date)`.
   - **Masalah:** `firstOrCreate()` menjalankan `SELECT` lalu `INSERT` biasa. Dua request paralel dengan cookie `musperin_visitor_id` yang sama saat sesi baru dimulai dapat sama-sama lolos `SELECT` lalu memicu error MySQL `1062 Duplicate entry`.
   - **Perbaikan:** Ganti `Visitor::firstOrCreate(...)` dengan `Visitor::createOrFirst(...)`.
   - **Kalau dibiarkan:** Request ganda simultan dari pengunjung yang sama berpotensi menghasilkan HTTP 500.
 
-- [ ] **8. Query N+1 pada "Koleksi Terkait" & pemuatan gambar berlebih di Daftar Berita** — `app/Http/Controllers/User/CollectionController.php:53-56`, `app/Http/Controllers/User/NewsController.php:13,44-51`
+- [x] **8. Query N+1 pada "Koleksi Terkait" & pemuatan gambar berlebih di Daftar Berita** — `app/Http/Controllers/User/CollectionController.php:53-56`, `app/Http/Controllers/User/NewsController.php:13,44-51`
   - **Apa ini:** Pengambilan data relasi pada halaman publik koleksi dan berita.
   - **Masalah:** `$related` di `User\CollectionController@show` belum memanggil `with('category')` padahal view mengakses `$item->category->name` (`resources/views/user/collection-detail.blade.php:113`), dan ikut mencocokkan koleksi tanpa kategori bila `category_id` bernilai `null`. Selain itu, `User\NewsController` memuat semua gambar (`with('images')`) padahal kartu daftar hanya memerlukan `position = 1`, serta tetap menjalankan query `$related` saat `$tagIds` kosong.
   - **Perbaikan:** Tambahkan `with('category')` pada `$related` koleksi (hanya jika `category_id` tidak `null`), batasi `images` ke `position = 1` di daftar berita, dan kembalikan koleksi kosong bila `$tagIds->isEmpty()`.
   - **Kalau dibiarkan:** Halaman detail menjalankan sejumlah query database tambahan yang tidak perlu.
 
-- [ ] **9. Penyisipan teks ke `innerHTML` tanpa escaping di modal galeri berita & chip form admin** — `public/js/user/page_news.js:23-29`, `resources/views/admin/news-form.blade.php:302`, `resources/views/admin/activities-form.blade.php:369`
+- [x] **9. Penyisipan teks ke `innerHTML` tanpa escaping di modal galeri berita & chip form admin** — `public/js/user/page_news.js:23-29`, `resources/views/admin/news-form.blade.php:302`, `resources/views/admin/activities-form.blade.php:369`
   - **Apa ini:** Pembuatan elemen DOM dinamis dengan template string `innerHTML`.
   - **Masalah:** Jika judul/caption gambar di `page_news.js` atau input tag/fitur di admin mengandung karakter `"` atau `<`, struktur HTML pada modal/chip dapat rusak atau diinterpretasikan sebagai markup HTML.
   - **Perbaikan:** Gunakan `document.createElement(...)` dan tetapkan teks menggunakan `.textContent` / properti `.alt`.
   - **Kalau dibiarkan:** Karakter kutip atau kurung sudut merusak tampilan modal galeri dan chip input.
 
-- [ ] **10. `layout.css` dimuat dua kali di seluruh halaman Admin dan berisiko menimpa CSS responsif** — `resources/views/layouts/admin.blade.php:14-17`, `resources/css/musperin-admin.css:2`
+- [x] **10. `layout.css` dimuat dua kali di seluruh halaman Admin dan berisiko menimpa CSS responsif** — `resources/views/layouts/admin.blade.php:14-17`, `resources/css/musperin-admin.css:2`
   - **Apa ini:** Urutan pemuatan stylesheet utama di `<head>` layout admin.
   - **Masalah:** `@vite('resources/css/musperin-admin.css')` sudah membundel `layout.css`, tetapi baris 17 di `layouts/admin.blade.php` memuat lagi `<link rel="stylesheet" href="{{ asset('css/admin/layout.css') }}">` setelah `@stack('styles')`.
   - **Perbaikan:** Hapus tag `<link>` duplikat untuk `css/admin/layout.css` di `layouts/admin.blade.php`.
   - **Kalau dibiarkan:** Unduhan CSS berulang dan potensi konflik spesifisitas terhadap `responsive.css` / `blade-compat.css`.
 
-- [ ] **11. Dependensi `axios` & `tailwindcss` beserta entrypoint `app.js` / `app.css` tidak pernah dipakai** — `package.json:10-15`, `vite.config.js:9-10,31`, `resources/css/app.css:1-9`, `resources/js/app.js:1`, `resources/js/bootstrap.js:1-4`
+- [x] **11. Dependensi `axios` & `tailwindcss` beserta entrypoint `app.js` / `app.css` tidak pernah dipakai** — `package.json:10-15`, `vite.config.js:9-10,31`, `resources/css/app.css:1-9`, `resources/js/app.js:1`, `resources/js/bootstrap.js:1-4`
   - **Apa ini:** Paket npm dan entrypoint bawaan skeleton awal Laravel.
   - **Masalah:** Tidak ada satu pun template Blade yang memuat `resources/css/app.css` atau `resources/js/app.js`, namun ketiganya tetap diinstal dan dibundel pada setiap `npm run build`.
   - **Perbaikan:** Hapus `app.css`, `app.js`, `bootstrap.js`, bersihkan dari `vite.config.js`, dan lepas `axios`, `tailwindcss`, serta `@tailwindcss/vite` dari `package.json`.
   - **Kalau dibiarkan:** Menambah ukuran `node_modules`, waktu build, dan permukaan audit dependensi tanpa terpakai.
 
-- [ ] **12. File mati (`AdminAuth.php`, `welcome.blade.php`), import `Storage` menganggur, dan dokumentasi belum mutakhir** — `app/Http/Middleware/AdminAuth.php:1-20`, `resources/views/welcome.blade.php:1-9`, `DOKUMENTASI.md:150,201,244,537,557`, `README.md:1-58`
+- [x] **12. File mati (`AdminAuth.php`, `welcome.blade.php`), import `Storage` menganggur, dan dokumentasi belum mutakhir** — `app/Http/Middleware/AdminAuth.php:1-20`, `resources/views/welcome.blade.php:1-9`, `DOKUMENTASI.md:150,201,244,537,557`, `README.md:1-58`
   - **Apa ini:** Sisa file bawaan dan dokumen handover teknis.
   - **Masalah:** `AdminAuth.php` dan `welcome.blade.php` tidak dipakai oleh rute mana pun; 7 controller admin menyisakan `use Illuminate\Support\Facades\Storage;` yang tidak terpakai; `README.md` masih berisi template bawaan Laravel; dan `DOKUMENTASI.md` masih menyebut `AdminAuth`, `queue:listen` wajib di production, serta hanya 6 model audit.
   - **Perbaikan:** Hapus file dan import yang menganggur, serta perbarui `README.md` dan `DOKUMENTASI.md`.
