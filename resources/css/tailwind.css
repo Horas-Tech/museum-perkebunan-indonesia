@@ -516,4 +516,46 @@
     .m-empty-state__desc {
         @apply mt-0 mx-auto mb-[20px] max-w-[46ch] text-text-muted text-[0.875rem];
     }
+
+    /* Editorial Prose for CMS Rich Text (.news-content) */
+    .news-content {
+        @apply mx-auto text-text;
+    }
+
+    .news-content p {
+        @apply text-[1rem]/[1.75] mb-[24px];
+    }
+
+    .news-content h2 {
+        @apply font-heading text-[1.5rem]/[1.35] text-primary-dark mt-[32px] mx-0 mb-[16px];
+    }
+
+    .news-content blockquote {
+        @apply my-[32px] mx-0 p-[24px] bg-accent-soft border-l-[4px] border-l-accent rounded-tr-[12px] rounded-br-[12px] rounded-tl-none rounded-bl-none font-heading text-[1.125rem]/[1.65] text-text;
+    }
+
+    /* JS-Generated Gallery Lightbox Modal (page_news.js) */
+    .image-modal {
+        @apply fixed inset-0 z-[2000] bg-[rgba(17,24,39,0.88)] flex items-center justify-center p-[24px];
+    }
+
+    .image-modal .modal-content {
+        @apply relative max-w-[min(92vw,980px)] max-h-[90vh] flex flex-col items-center gap-[12px];
+    }
+
+    .image-modal .modal-content img {
+        @apply max-w-full max-h-[78vh] object-contain rounded-[12px] [box-shadow:var(--shadow-hover)];
+    }
+
+    .image-modal .modal-caption {
+        @apply text-surface text-[0.875rem] text-center max-w-[60ch];
+    }
+
+    .image-modal .modal-close {
+        @apply fixed top-[20px] right-[24px] w-[44px] h-[44px] rounded-[50%] border border-[rgba(255,255,255,0.35)] bg-[rgba(17,24,39,0.7)] text-surface text-[1.75rem]/[1] cursor-pointer inline-flex items-center justify-center;
+    }
+
+    .image-modal .modal-close:hover {
+        @apply bg-primary;
+    }
 }

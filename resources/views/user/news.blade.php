@@ -1,8 +1,5 @@
 @extends('layouts.user')
 @section('title', 'Berita - Museum Perkebunan Indonesia')
-@push('styles')
-@vite('resources/css/musperin-user-news.css')
-@endpush
 
 @section('content')
 @php
@@ -40,8 +37,8 @@
 <section class="m-section m-section--tight-top">
     <div class="m-container">
         {{-- Toolbar: Pencarian + Filter Kategori/Tag --}}
-        <div class="m-toolbar news-toolbar">
-            <form method="GET" action="{{ route('news.index') }}" class="news-search-form" role="search" aria-label="Cari berita">
+        <div class="m-toolbar news-toolbar flex-col items-stretch gap-[14px]">
+            <form method="GET" action="{{ route('news.index') }}" class="news-search-form flex flex-wrap items-center gap-[10px] m-0" role="search" aria-label="Cari berita">
                 <div class="m-search-field">
                     <i class="fas fa-search m-search-field__icon" aria-hidden="true"></i>
                     <label for="newsSearchInput" class="sr-only">Cari berita</label>
@@ -70,7 +67,7 @@
             </form>
 
             @if($newsTags->isNotEmpty())
-                <nav class="m-chip-bar news-filter-chips" aria-label="Filter kategori berita">
+                <nav class="m-chip-bar news-filter-chips pt-[12px] border-t border-t-border" aria-label="Filter kategori berita">
                     <a href="{{ $buildTagUrl(null) }}" class="m-filter-chip {{ $activeTag === '' ? 'active' : '' }}" @if($activeTag === '') aria-current="page" @endif>
                         Semua
                     </a>
@@ -108,8 +105,8 @@
             {{-- Berita Utama (Horizontal, Lebar Penuh) --}}
             @if($featuredItem)
                 @php($featuredImg = $featuredItem->images->where('position', 1)->first())
-                <article class="m-card news-featured">
-                    <div class="m-card__media news-featured__media">
+                <article class="m-card news-featured grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] max-992:grid-cols-1 mb-[32px]">
+                    <div class="m-card__media news-featured__media h-full min-h-[320px] max-992:min-h-[auto]">
                         <img
                             src="{{ $featuredImg ? asset('storage/' . $featuredImg->image) : asset('images/layouts/no-image.png') }}"
                             alt="{{ $featuredItem->title }}"
@@ -119,7 +116,7 @@
                             <span class="m-badge m-badge--accent">Berita Utama</span>
                         </div>
                     </div>
-                    <div class="m-card__body news-featured__body">
+                    <div class="m-card__body news-featured__body p-[32px] max-992:p-[20px] gap-[14px]">
                         <div class="m-card__meta">
                             @if($featuredItem->tags->count() > 0)
                                 <span class="m-badge m-badge--primary-soft">{{ $featuredItem->tags->first()->name }}</span>
@@ -135,8 +132,8 @@
                                 </span>
                             @endif
                         </div>
-                        <h2 class="news-featured__title">{{ $featuredItem->title }}</h2>
-                        <p class="m-card__desc news-featured__excerpt">{{ Str::limit(strip_tags($featuredItem->content), 240) }}</p>
+                        <h2 class="news-featured__title m-0 font-heading text-[clamp(1.5rem,2.5vw,1.875rem)] leading-[1.3] text-text [display:-webkit-box] [-webkit-line-clamp:3] [-webkit-box-orient:vertical] overflow-hidden">{{ $featuredItem->title }}</h2>
+                        <p class="m-card__desc news-featured__excerpt text-[1rem]/[1.625rem] [-webkit-line-clamp:4]">{{ Str::limit(strip_tags($featuredItem->content), 240) }}</p>
                         <div class="m-card__footer">
                             <a href="{{ route('news.show', $featuredItem->slug) }}" class="m-card__link m-card__link--stretched">
                                 Baca selengkapnya <i class="fas fa-arrow-right" aria-hidden="true"></i>
@@ -148,7 +145,7 @@
 
             {{-- Grid Berita 3 Kolom --}}
             @if($gridItems->isNotEmpty())
-                <div class="news-grid">
+                <div class="news-grid grid grid-cols-[repeat(3,minmax(0,1fr))] max-992:grid-cols-[repeat(2,minmax(0,1fr))] max-640:grid-cols-1 gap-[24px]">
                     @foreach($gridItems as $item)
                         @php($heroImage = $item->images->where('position', 1)->first())
                         <article class="m-card">

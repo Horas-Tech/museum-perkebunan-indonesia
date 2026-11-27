@@ -1,8 +1,5 @@
 @extends('layouts.user')
 @section('title', $news->title . ' - Museum Perkebunan Indonesia')
-@push('styles')
-@vite('resources/css/musperin-user-news-detail.css')
-@endpush
 
 @section('content')
 @php
@@ -10,9 +7,13 @@
     $images = $news->images->keyBy('position');
     $subsections = $news->subsections->sortBy('sort_order');
     $midpoint = (int) ceil(count($paragraphs) / 2);
+    $galleryItemCls = 'gallery-item m-0 rounded-[12px] overflow-hidden border border-border bg-bg';
+    $galleryImgCls = 'w-full aspect-[4/3] object-cover block cursor-zoom-in [transition:transform_0.3s_ease] hover:[transform:scale(1.03)]';
+    $galleryCapCls = 'gallery-caption px-[12px] py-[10px] text-[0.75rem] text-text-muted border-t border-t-border';
+    $shareBtnCls = 'social-share inline-flex items-center justify-center w-[40px] h-[40px] rounded-[50%] border border-border bg-bg text-primary-dark text-[0.95rem] cursor-pointer [transition:background-color_0.22s_ease,color_0.22s_ease,border-color_0.22s_ease] hover:bg-primary hover:border-primary hover:text-surface';
 @endphp
 
-<main class="news-detail">
+<main class="news-detail pt-[32px] pb-[var(--section-gap)]">
     <div class="m-container">
         <nav aria-label="Breadcrumb">
             <ol class="m-breadcrumb flex flex-wrap items-center gap-[8px] mt-0 mb-[12px] p-0 list-none text-[0.875rem]/[1.25rem] text-text-muted">
@@ -24,26 +25,26 @@
             </ol>
         </nav>
 
-        <article class="news-article">
-            <div class="news-header">
+        <article class="news-article max-w-[860px] mt-[24px] mx-auto mb-0 bg-surface border border-border rounded-[16px] [box-shadow:var(--shadow-card)] p-[40px] max-640:p-[24px]">
+            <div class="news-header pb-[24px] border-b border-b-border">
                 @if($news->tags->count() > 0)
-                    <div class="news-header__chips">
+                    <div class="news-header__chips mb-[12px]">
                         <span class="m-badge m-badge--primary-soft">{{ $news->tags->first()->name }}</span>
                     </div>
                 @endif
-                <h1>{{ $news->title }}</h1>
-                <div class="news-meta">
-                    <span><i class="far fa-calendar-alt" aria-hidden="true"></i> {{ $news->created_at->translatedFormat('d F Y') }}</span>
-                    <span><i class="far fa-user" aria-hidden="true"></i> {{ $news->author }}</span>
-                    <span><i class="far fa-eye" aria-hidden="true"></i> {{ number_format($news->view_count) }} kali dibaca</span>
+                <h1 class="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.22] text-text mt-0 mx-0 mb-[14px]">{{ $news->title }}</h1>
+                <div class="news-meta flex flex-wrap gap-y-[8px] gap-x-[18px] text-text-muted text-[0.875rem]">
+                    <span class="inline-flex items-center gap-[6px]"><i class="far fa-calendar-alt text-primary" aria-hidden="true"></i> {{ $news->created_at->translatedFormat('d F Y') }}</span>
+                    <span class="inline-flex items-center gap-[6px]"><i class="far fa-user text-primary" aria-hidden="true"></i> {{ $news->author }}</span>
+                    <span class="inline-flex items-center gap-[6px]"><i class="far fa-eye text-primary" aria-hidden="true"></i> {{ number_format($news->view_count) }} kali dibaca</span>
                 </div>
             </div>
 
             @if(isset($images[1]))
-            <figure class="news-hero-image">
-                <img src="{{ asset('storage/' . $images[1]->image) }}" alt="{{ $news->title }}" fetchpriority="high">
+            <figure class="news-hero-image my-[32px] mx-0 rounded-[12px] overflow-hidden border border-border bg-bg">
+                <img class="w-full aspect-[16/9] object-cover block" src="{{ asset('storage/' . $images[1]->image) }}" alt="{{ $news->title }}" fetchpriority="high">
                 @if($images[1]->caption)
-                <figcaption class="image-caption">{{ $images[1]->caption }}</figcaption>
+                <figcaption class="image-caption px-[14px] py-[10px] text-[0.875rem] text-text-muted border-t border-t-border">{{ $images[1]->caption }}</figcaption>
                 @endif
             </figure>
             @endif
@@ -55,17 +56,17 @@
                     @endforeach
 
                     @if(isset($images[2]) || isset($images[3]))
-                    <div class="news-gallery">
+                    <div class="news-gallery grid grid-cols-[repeat(2,minmax(0,1fr))] max-640:grid-cols-1 gap-[16px] my-[32px] mx-0">
                         @if(isset($images[2]))
-                        <figure class="gallery-item">
-                            <img src="{{ asset('storage/' . $images[2]->image) }}" alt="{{ $images[2]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
-                            @if($images[2]->caption)<figcaption class="gallery-caption">{{ $images[2]->caption }}</figcaption>@endif
+                        <figure class="{{ $galleryItemCls }}">
+                            <img class="{{ $galleryImgCls }}" src="{{ asset('storage/' . $images[2]->image) }}" alt="{{ $images[2]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
+                            @if($images[2]->caption)<figcaption class="{{ $galleryCapCls }}">{{ $images[2]->caption }}</figcaption>@endif
                         </figure>
                         @endif
                         @if(isset($images[3]))
-                        <figure class="gallery-item">
-                            <img src="{{ asset('storage/' . $images[3]->image) }}" alt="{{ $images[3]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
-                            @if($images[3]->caption)<figcaption class="gallery-caption">{{ $images[3]->caption }}</figcaption>@endif
+                        <figure class="{{ $galleryItemCls }}">
+                            <img class="{{ $galleryImgCls }}" src="{{ asset('storage/' . $images[3]->image) }}" alt="{{ $images[3]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
+                            @if($images[3]->caption)<figcaption class="{{ $galleryCapCls }}">{{ $images[3]->caption }}</figcaption>@endif
                         </figure>
                         @endif
                     </div>
@@ -81,17 +82,17 @@
                     @foreach($paragraphs as $index => $p)
                         <p>{!! nl2br(e($p)) !!}</p>
                         @if($index + 1 === $midpoint && (isset($images[2]) || isset($images[3])))
-                        <div class="news-gallery">
+                        <div class="news-gallery grid grid-cols-[repeat(2,minmax(0,1fr))] max-640:grid-cols-1 gap-[16px] my-[32px] mx-0">
                             @if(isset($images[2]))
-                            <figure class="gallery-item">
-                                <img src="{{ asset('storage/' . $images[2]->image) }}" alt="{{ $images[2]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
-                                @if($images[2]->caption)<figcaption class="gallery-caption">{{ $images[2]->caption }}</figcaption>@endif
+                            <figure class="{{ $galleryItemCls }}">
+                                <img class="{{ $galleryImgCls }}" src="{{ asset('storage/' . $images[2]->image) }}" alt="{{ $images[2]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
+                                @if($images[2]->caption)<figcaption class="{{ $galleryCapCls }}">{{ $images[2]->caption }}</figcaption>@endif
                             </figure>
                             @endif
                             @if(isset($images[3]))
-                            <figure class="gallery-item">
-                                <img src="{{ asset('storage/' . $images[3]->image) }}" alt="{{ $images[3]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
-                                @if($images[3]->caption)<figcaption class="gallery-caption">{{ $images[3]->caption }}</figcaption>@endif
+                            <figure class="{{ $galleryItemCls }}">
+                                <img class="{{ $galleryImgCls }}" src="{{ asset('storage/' . $images[3]->image) }}" alt="{{ $images[3]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
+                                @if($images[3]->caption)<figcaption class="{{ $galleryCapCls }}">{{ $images[3]->caption }}</figcaption>@endif
                             </figure>
                             @endif
                         </div>
@@ -106,10 +107,10 @@
                 @endif
             </div>
 
-            <div class="news-article__footer">
+            <div class="news-article__footer mt-[40px] pt-[24px] border-t border-t-border flex flex-col gap-[24px]">
                 @if($news->tags->count() > 0)
-                <div class="news-tags">
-                    <span class="news-tags__label"><i class="fas fa-tags" aria-hidden="true"></i> Topik:</span>
+                <div class="news-tags flex flex-wrap items-center gap-y-[10px] gap-x-[14px]">
+                    <span class="news-tags__label text-[0.875rem] font-semibold text-text inline-flex items-center gap-[6px]"><i class="fas fa-tags text-primary" aria-hidden="true"></i> Topik:</span>
                     <div class="m-chip-bar">
                         @foreach($news->tags as $tag)
                         <a href="{{ route('news.index', ['tag' => $tag->slug]) }}" class="m-filter-chip">{{ $tag->name }}</a>
@@ -118,20 +119,20 @@
                 </div>
                 @endif
 
-                <div class="news-share">
-                    <span class="news-share__label">Bagikan artikel:</span>
-                    <div class="news-share__buttons">
-                        <button type="button" onclick="shareNews('whatsapp')" class="social-share" aria-label="Bagikan ke WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></button>
-                        <button type="button" onclick="shareNews('facebook')" class="social-share" aria-label="Bagikan ke Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></button>
-                        <button type="button" onclick="shareNews('twitter')" class="social-share" aria-label="Bagikan ke X/Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></button>
-                        <button type="button" onclick="shareNews('linkedin')" class="social-share" aria-label="Bagikan ke LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></button>
+                <div class="news-share flex flex-wrap items-center gap-y-[10px] gap-x-[14px]">
+                    <span class="news-share__label text-[0.875rem] font-semibold text-text inline-flex items-center gap-[6px]">Bagikan artikel:</span>
+                    <div class="news-share__buttons inline-flex items-center gap-[8px]">
+                        <button type="button" onclick="shareNews('whatsapp')" class="{{ $shareBtnCls }}" aria-label="Bagikan ke WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></button>
+                        <button type="button" onclick="shareNews('facebook')" class="{{ $shareBtnCls }}" aria-label="Bagikan ke Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></button>
+                        <button type="button" onclick="shareNews('twitter')" class="{{ $shareBtnCls }}" aria-label="Bagikan ke X/Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></button>
+                        <button type="button" onclick="shareNews('linkedin')" class="{{ $shareBtnCls }}" aria-label="Bagikan ke LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></button>
                     </div>
                 </div>
             </div>
         </article>
 
         @if($related->count() > 0)
-        <section class="related-news">
+        <section class="related-news mt-[var(--section-gap)]">
             @include('partials.user.section-heading', [
                 'title' => 'Berita Terkait',
                 'description' => 'Artikel dan kabar lain dengan topik serupa dari Museum Perkebunan Indonesia.',
@@ -139,7 +140,7 @@
                 'linkLabel' => 'Lihat semua berita',
             ])
 
-            <div class="related-news-grid">
+            <div class="related-news-grid grid grid-cols-[repeat(3,minmax(0,1fr))] max-992:grid-cols-[repeat(2,minmax(0,1fr))] max-640:grid-cols-1 gap-[24px]">
                 @foreach($related as $item)
                 @php($img = $item->images->where('position', 1)->first())
                 <article class="m-card news-card">
