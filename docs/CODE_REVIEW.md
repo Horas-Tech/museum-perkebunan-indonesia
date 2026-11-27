@@ -19,7 +19,7 @@
 
 ## 🔴 Wajib Diperbaiki (Bug Logika & Keamanan Sesi)
 
-- [ ] **1. Gambar utama berita hilang (atau gagal disimpan) saat slot Gambar 1 dihapus di form Berita** — `resources/views/admin/news-form.blade.php:341-405`, `app/Http/Controllers/Admin/NewsController.php:58-68,123-148`
+- [x] **1. Gambar utama berita hilang (atau gagal disimpan) saat slot Gambar 1 dihapus di form Berita** — `resources/views/admin/news-form.blade.php:341-405`, `app/Http/Controllers/Admin/NewsController.php:58-68,123-148`
   - **Apa ini:** Pengaturan nomor posisi gambar (`position` 1, 2, 3) saat menambah atau mengedit berita.
   - **Masalah:**
     1. Saat **Tambah Berita**, jika admin menekan `+ Tambah Gambar` lalu menghapus Slot 1, fungsi `updateImageLabels()` mengubah teks label slot kedua menjadi *"Gambar 1"*, tetapi membiarkan `data-position="2"` dan `name="image_2"`. Saat disimpan, server menolak dengan *"Gambar utama wajib diunggah"* (`image_1` kosong).
@@ -27,25 +27,25 @@
   - **Perbaikan:** Di `news-form.blade.php`, set atribut `name` input file berurutan `image_1..image_3` mengikuti urutan slot di DOM (`i + 1`). Di `NewsController@store` dan `NewsController@update`, rapatkan ulang (`compact`) kolom `position` gambar yang tersisa menjadi `1, 2, ...` secara berurutan setelah penghapusan dan setelah penyimpanan gambar baru.
   - **Kalau dibiarkan:** Admin gagal menyimpan berita baru jika pernah menghapus slot pertama, dan berita yang gambar pertamanya dihapus kehilangan sampul di seluruh halaman publik.
 
-- [ ] **2. Deklarasi `function fmtDate()` di Blade memicu Fatal Error jika view dirender lebih dari sekali** — `resources/views/admin/activities.blade.php:10-13,72-76`
+- [x] **2. Deklarasi `function fmtDate()` di Blade memicu Fatal Error jika view dirender lebih dari sekali** — `resources/views/admin/activities.blade.php:10-13,72-76`
   - **Apa ini:** Fungsi PHP pemformat tanggal `d/m/Y` di bagian atas template daftar kegiatan admin (`/admin/kegiatan`).
   - **Masalah:** `function fmtDate($d)` dideklarasikan di scope global PHP tanpa `function_exists`. Jika proses PHP merender view ini lebih dari sekali dalam satu eksekusi (misalnya pada pengujian PHPUnit yang memanggil `GET /admin/kegiatan` dua kali, atau pada Laravel Octane), PHP berhenti dengan `FatalError: Cannot redeclare fmtDate()`.
   - **Perbaikan:** Hapus deklarasi `fmtDate()` dan gunakan `$activity->start_date?->format('d/m/Y')` serta `$activity->end_date?->format('d/m/Y')` secara langsung karena keduanya sudah di-cast sebagai `date` di `app/Models/Activity.php:27-28`.
   - **Kalau dibiarkan:** Pengujian otomatis pada halaman kegiatan admin crash dengan error fatal dan view tidak aman dirender berulang.
 
-- [ ] **3. Judul atau Tag berita yang hanya berisi simbol/karakter non-Latin menghasilkan `slug` kosong** — `app/Http/Controllers/Admin/NewsController.php:43-48,71-83,151-165`
+- [x] **3. Judul atau Tag berita yang hanya berisi simbol/karakter non-Latin menghasilkan `slug` kosong** — `app/Http/Controllers/Admin/NewsController.php:43-48,71-83,151-165`
   - **Apa ini:** Pembuatan URL berita (`slug`) dan slug tag memakai `Str::slug(...)`.
   - **Masalah:** Jika judul atau nama tag hanya berisi simbol/tanda baca (misalnya `"+++"`) yang menghasilkan string kosong `""` dari `Str::slug()`, berita tersimpan dengan `slug = ""` (URL `/berita/` tertangkap rute daftar berita sehingga artikel tidak bisa dibuka), sedangkan tag dengan slug kosong saling menimpa pada baris `slug = ""` yang sama.
   - **Perbaikan:** Berikan fallback `'berita-' . Str::lower(Str::random(6))` bila `Str::slug($validated['title']) === ''`, dan lewati pembuatan tag apabila `Str::slug($name) === ''`.
   - **Kalau dibiarkan:** Berita dengan judul non-alfanumerik tidak dapat diakses publik dan tag bersimbol tergabung secara salah.
 
-- [ ] **4. Pencarian Kegiatan di halaman publik (`/kegiatan`) berbeda hasil antara saat mengetik dan saat tekan Enter** — `app/Http/Controllers/User/ActivityController.php:22-24`, `public/js/user/activity.js:40-44`
+- [x] **4. Pencarian Kegiatan di halaman publik (`/kegiatan`) berbeda hasil antara saat mengetik dan saat tekan Enter** — `app/Http/Controllers/User/ActivityController.php:22-24`, `public/js/user/activity.js:40-44`
   - **Apa ini:** Kotak pencarian kegiatan bagi pengunjung di `/kegiatan`.
   - **Masalah:** Saat pengunjung mengetik kata kunci yang ada di deskripsi kegiatan (misalnya `"sangrai"`), filter JavaScript menampilkan kartunya karena memeriksa judul (`h3`) **dan** deskripsi (`.excerpt-text`). Namun ketika pengunjung menekan **Enter**, `User\ActivityController@index` hanya mencari pada kolom `name`, sehingga kegiatan tersebut menghilang.
   - **Perbaikan:** Perluas query pencarian di `User\ActivityController@index` menjadi mencari pada `name` atau `description` di dalam closure `where(function ($q) ...)` agar tetap menghormati filter `status = 'active'` dan `type`.
   - **Kalau dibiarkan:** Pengunjung mendapati hasil pencarian yang muncul saat mengetik tiba-tiba hilang setelah menekan Enter.
 
-- [ ] **5. Penggantian password akun oleh Owner tidak langsung memutus sesi aktif akun tersebut** — `app/Http/Controllers/Admin/AccountController.php:83-88`, `config/session.php:21,89`
+- [x] **5. Penggantian password akun oleh Owner tidak langsung memutus sesi aktif akun tersebut** — `app/Http/Controllers/Admin/AccountController.php:83-88`, `config/session.php:21,89`
   - **Apa ini:** Proses pembaruan password akun staf/admin melalui `/admin/akun/{account}`.
   - **Masalah:** Aplikasi memakai `SESSION_DRIVER=database` (masa aktif 120 menit) tanpa middleware `AuthenticateSession`. Ketika sebuah akun terindikasi bocor dan `owner` mengganti password akun tersebut, baris sesi aktif milik akun itu di tabel `sessions` tidak dihapus sehingga pengguna yang sudah terlanjur login masih tetap memiliki akses hingga 2 jam.
   - **Perbaikan:** Di `AccountController@update`, apabila password akun pengguna lain diubah, hapus seluruh sesi aktif miliknya di tabel `sessions` (`where('user_id', $account->id)->delete()`) dan perbarui `remember_token`.
