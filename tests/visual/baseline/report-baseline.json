@@ -1,8 +1,10 @@
 {
-  "timestamp": "2026-11-27T16:09:24.930Z",
+  "timestamp": "2026-11-27T16:38:36.578Z",
   "args": {
     "mode": "baseline",
-    "pages": null,
+    "pages": [
+      "error"
+    ],
     "widths": [
       375,
       1280
@@ -18,8 +20,8 @@
   "reports": [
     {
       "browser": "firefox",
-      "screenshots": 60,
-      "styleExports": 60,
+      "screenshots": 12,
+      "styleExports": 12,
       "pixelFailures": [],
       "aaNotes": [],
       "styleFailures": [],
@@ -27,8 +29,8 @@
     },
     {
       "browser": "webkit",
-      "screenshots": 60,
-      "styleExports": 60,
+      "screenshots": 12,
+      "styleExports": 12,
       "pixelFailures": [],
       "aaNotes": [],
       "styleFailures": [],

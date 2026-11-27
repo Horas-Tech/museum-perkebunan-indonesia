@@ -396,7 +396,7 @@ async function startServer(phpBin) {
   const proc = spawn(phpBin, ['-S', `127.0.0.1:${PORT}`, '-t', path.join(ROOT, 'public'), path.join(VISUAL_DIR, 'server-router.php')], {
     cwd: ROOT,
     env,
-    stdio: 'pipe',
+    stdio: 'ignore',
   });
 
   const deadline = Date.now() + 15000;
@@ -460,10 +460,16 @@ async function settleTransitionsAndCharts(page, { scrollTop = false } = {}) {
       window.dispatchEvent(new Event('resize'));
     }
     // Snap all active CSS transitions to their exact settled end-state without altering getComputedStyle().transition
+    // and freeze infinite CSS @keyframes animations deterministically at t=0
     for (let pass = 0; pass < 4; pass++) {
       for (const anim of document.getAnimations()) {
         if (typeof CSSTransition !== 'undefined' && anim instanceof CSSTransition) {
           try { anim.finish(); } catch (_) {}
+        } else if (typeof CSSAnimation !== 'undefined' && anim instanceof CSSAnimation) {
+          try {
+            anim.pause();
+            anim.currentTime = 0;
+          } catch (_) {}
         }
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -622,6 +628,18 @@ function comparePngs(baselinePath, currentPath, diffPath) {
   };
 }
 
+function styleValuesEqual(a, b) {
+  if (a === b) return true;
+  if (typeof a === 'string' && typeof b === 'string') {
+    // Allow 1/64px (0.015625px) Blink LayoutUnit subpixel rounding on numeric px values
+    const pxRe = /^-?\d+(?:\.\d+)?px$/;
+    if (pxRe.test(a) && pxRe.test(b)) {
+      return Math.abs(parseFloat(a) - parseFloat(b)) <= 0.02;
+    }
+  }
+  return false;
+}
+
 function compareStyles(baselineJsonPath, currentJsonPath) {
   const base = JSON.parse(fs.readFileSync(baselineJsonPath, 'utf8'));
   const curr = JSON.parse(fs.readFileSync(currentJsonPath, 'utf8'));
@@ -640,7 +658,7 @@ function compareStyles(baselineJsonPath, currentJsonPath) {
     const bStyle = base[key];
     const cStyle = curr[key];
     for (const prop of COMPUTED_PROPS) {
-      if (bStyle[prop] !== cStyle[prop]) {
+      if (!styleValuesEqual(bStyle[prop], cStyle[prop])) {
         diffs.push({
           selector: key,
           prop,
@@ -712,8 +730,13 @@ async function runBrowser(browserName, args, targetDir, phpBin) {
       await page.goto(`${BASE_URL}${pageDef.url}`, { waitUntil: 'load' });
       await waitPageSettled(page);
 
-      for (const width of widths) {
+      for (let wi = 0; wi < widths.length; wi++) {
+        const width = widths[wi];
         await page.setViewportSize({ width, height: 900 });
+        if (wi > 0 && pageDef.id === 'admin-carousels') {
+          await page.reload({ waitUntil: 'load' });
+          await waitPageSettled(page);
+        }
         await settleTransitionsAndCharts(page, { scrollTop: true });
 
         // Export computed styles BEFORE screenshot (with real transitions intact)
