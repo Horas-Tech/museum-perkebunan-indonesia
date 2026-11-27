@@ -7,7 +7,6 @@ use App\Models\ProfileHistory;
 use App\Models\ProfileHistoryImage;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class HistoryController extends Controller
 {

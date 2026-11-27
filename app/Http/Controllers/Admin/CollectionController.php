@@ -9,7 +9,6 @@ use App\Models\Collection;
 use App\Models\CollectionCategory;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class CollectionController extends Controller
 {

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ProfilePartner;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class PartnerController extends Controller
 {

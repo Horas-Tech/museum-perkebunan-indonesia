@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\OrgMember;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class OrgMemberController extends Controller
 {

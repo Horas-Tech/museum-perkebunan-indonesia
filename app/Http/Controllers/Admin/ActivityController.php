@@ -8,7 +8,6 @@ use App\Http\Requests\Admin\UpdateActivityRequest;
 use App\Models\Activity;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ActivityController extends Controller
 {

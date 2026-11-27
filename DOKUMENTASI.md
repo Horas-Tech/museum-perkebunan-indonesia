@@ -14,7 +14,7 @@ Website resmi **Museum Perkebunan Indonesia (Musperin)** — sebuah CMS (Content
 |-------|-----------|
 | **Pengunjung (Public)** | Masyarakat umum yang mengakses informasi museum |
 | **Owner** | Pemilik/pengelola tertinggi — akses penuh ke semua fitur admin termasuk manajemen akun |
-| **Admin** | Pengelola konten — akses ke semua fitur kecuali tidak bisa melihat/mengedit akun Owner |
+| **Admin** | Pengelola konten — akses ke semua fitur konten & akun Staff, tidak bisa melihat akun Owner maupun mengubah/menghapus sesama Admin |
 | **Staff** | Pengelola konten dasar — akses ke semua fitur konten, **tidak bisa** mengakses manajemen akun |
 
 ### Teknologi / Stack
@@ -26,7 +26,7 @@ Website resmi **Museum Perkebunan Indonesia (Musperin)** — sebuah CMS (Content
 | Database (Production) | MySQL | 5.7+ / 8.x |
 | Database (Dev/Test) | SQLite | - |
 | Frontend Build | Vite | 8.x |
-| CSS Framework | TailwindCSS | 4.x |
+| Styling | Modular Custom CSS (dibundel via Vite) | - |
 | Frontend Library | jQuery, Slick Carousel, Chart.js | - |
 | Font | Google Fonts (Poppins, Roboto) | - |
 | Icon | Font Awesome | 6.x |
@@ -81,7 +81,7 @@ composer dev
 # Atau jalankan manual satu per satu:
 php artisan serve          # Backend di http://localhost:8000
 npm run dev                # Vite dev server (hot reload)
-php artisan queue:listen   # Queue worker
+# Catatan: php artisan queue:listen bersifat opsional karena saat ini belum ada job asinkron
 ```
 
 ### Build Production
@@ -147,17 +147,18 @@ musperin/
 │   │   │       ├── ProfileController.php     # Halaman profil publik
 │   │   │       └── ShareController.php       # API share berita
 │   │   ├── Middleware/
-│   │   │   ├── AdminAuth.php         # Cek login admin
 │   │   │   ├── RoleAccess.php        # Cek role (owner/admin/staff)
 │   │   │   └── TrackVisitor.php      # Tracking pengunjung via cookie
 │   │   └── Requests/Admin/           # Form Request validation
 │   ├── Models/                       # 18 Eloquent model (lihat bagian Database)
 │   ├── Observers/
 │   │   └── AuditObserver.php         # Auto-logging setiap CRUD ke audit_logs
-│   └── Providers/
-│       └── AppServiceProvider.php    # Register observer & view composer
+│   ├── Providers/
+│   │   └── AppServiceProvider.php    # Register observer, cache invalidation & view composer
+│   └── Services/
+│       └── ImageOptimizer.php        # Resize & konversi gambar unggahan ke WebP
 ├── database/
-│   ├── migrations/                   # 22 file migrasi
+│   ├── migrations/                   # 25 file migrasi
 │   └── seeders/
 │       └── DatabaseSeeder.php        # Seed akun owner + kategori koleksi
 ├── resources/views/
@@ -167,21 +168,21 @@ musperin/
 │   ├── admin/                        # 13 view admin (dashboard, form, list, login)
 │   ├── user/                         # 7 view publik (home, koleksi, berita, profil, dll)
 │   ├── partials/                     # Komponen reusable (sidebar, header, footer, pagination)
-│   └── errors/                       # Custom error pages (403, 404, 500)
+│   └── errors/                       # Custom error pages (403, 404, 419, 500, 502, 503)
 ├── public/
 │   ├── css/admin/                    # 14 file CSS admin
-│   ├── css/user/                     # 14 file CSS publik
-│   ├── js/admin/                     # 10 file JS admin
-│   ├── js/user/                      # 10 file JS publik
+│   ├── css/user/                     # 11 file CSS publik
+│   ├── js/admin/                     # 2 file JS admin
+│   ├── js/user/                      # 8 file JS publik
 │   └── images/                       # Asset gambar statis (logo, carousel, dll)
 ├── routes/
 │   ├── web.php                       # Semua route (user + admin)
 │   └── console.php                   # Schedule: prune data harian jam 02:00
-├── tests/Feature/                    # 5 file test (Auth, RoleAccess, PublicPage, ShareApi)
+├── tests/Feature/                    # 9 file Feature Test (lihat bagian Testing)
 ├── .env.example                      # Template environment
 ├── composer.json                     # Dependency PHP
 ├── package.json                      # Dependency Node.js
-└── vite.config.js                    # Konfigurasi Vite + TailwindCSS
+└── vite.config.js                    # Konfigurasi bundling asset Vite
 ```
 
 ---
@@ -197,15 +198,17 @@ Browser → Route (web.php) → Middleware → Controller → Model/DB → Blade
 ### 4.2 Alur Autentikasi Admin
 
 ```
-1. User akses /admin/* (route apapun)
-2. Middleware AdminAuth cek auth()->check()
-   ├── Tidak login → redirect ke /admin/login
+1. User akses /admin/* (route terproteksi)
+2. Middleware bawaan Laravel ('auth') memeriksa sesi autentikasi
+   ├── Tidak login → redirect ke /admin/login (dikonfigurasi di bootstrap/app.php)
    └── Sudah login → lanjut ke controller
 3. Di halaman login:
    - Rate limiting: max 5 percobaan/menit per IP+username
    - Validasi credentials via Auth::attempt()
    - Session regeneration setelah login sukses
-4. Logout: session invalidate + token regenerate → redirect ke login
+4. Saat password akun lain diubah oleh Owner/Admin:
+   - Sesi aktif akun tersebut di tabel sessions langsung dihapus & remember_token dirotasi
+5. Logout: session invalidate + token regenerate → redirect ke login
 ```
 
 ### 4.3 Alur Role-Based Access
@@ -213,7 +216,8 @@ Browser → Route (web.php) → Middleware → Controller → Model/DB → Blade
 ```
 User login → Middleware RoleAccess cek role
 ├── Route /admin/akun/* → hanya role 'owner' dan 'admin'
-│   └── Admin tidak bisa lihat/edit akun owner (filter di controller)
+│   ├── Admin tidak bisa melihat/mengedit akun Owner maupun mengubah/menghapus sesama Admin
+│   └── Akun Owner terakhir tidak dapat diturunkan rolenya atau dihapus
 ├── Route admin lainnya → semua role (owner, admin, staff)
 └── Tidak punya akses → HTTP 403
 ```
@@ -241,7 +245,7 @@ User login → Middleware RoleAccess cek role
 3. Record disimpan ke tabel audit_logs dengan info: user, aksi, target, deskripsi, values
 ```
 
-Model yang di-observe: `Collection`, `News`, `Activity`, `User`, `Carousel`, `OrgMember`
+Model yang di-observe (12 model): `Collection`, `News`, `Activity`, `User`, `Carousel`, `OrgMember`, `ProfileHistory`, `ProfileHistoryImage`, `ProfileVisionMission`, `ProfileLocation`, `ProfileAchievement`, `ProfilePartner` (atribut sensitif seperti `password`/`remember_token` disaring otomatis dan perubahan counter `view_count`/`share_count` diabaikan).
 
 ---
 
@@ -288,11 +292,11 @@ Model yang di-observe: `Collection`, `News`, `Activity`, `User`, `Carousel`, `Or
 | `GET` | `/profil` | Profil museum | HTML |
 | `POST` | `/api/berita/{slug}/share` | Increment share count | `{"success": true, "new_count": 5}` |
 
-### Endpoint Admin (Dilindungi Middleware `AdminAuth`)
+### Endpoint Admin (Dilindungi Middleware `auth`)
 
 | Method | Endpoint | Deskripsi |
 |--------|----------|-----------|
-| `GET/POST` | `/admin/login` | Halaman & proses login |
+| `GET/POST` | `/admin/login` | Halaman & proses login (publik/tamu) |
 | `POST` | `/admin/logout` | Logout |
 | `GET` | `/admin` | Dashboard |
 | `GET` | `/admin/api/visitors-today` | JSON data visitor per jam hari ini |
@@ -311,6 +315,7 @@ Model yang di-observe: `Collection`, `News`, `Activity`, `User`, `Carousel`, `Or
 | `DELETE` | `/admin/carousel/{id}` | Hapus carousel |
 | `GET` | `/admin/profil` | Halaman kelola profil |
 | `POST/PUT/DELETE` | `/admin/profil/history[/{id}]` | CRUD sejarah |
+| `POST/PUT/DELETE` | `/admin/profil/history-image[/{id}]` | CRUD foto sejarah |
 | `PUT` | `/admin/profil/vision` | Update visi-misi |
 | `POST/PUT/DELETE` | `/admin/profil/org-member[/{id}]` | CRUD anggota organisasi |
 | `POST/PUT/DELETE` | `/admin/profil/location[/{id}]` | CRUD lokasi |
@@ -518,12 +523,17 @@ Terdapat satu scheduled command yang **harus** di-setup di server production:
 # Jalankan semua test
 php artisan test
 
-# Test yang tersedia:
-# - AuthTest          → Login, logout, rate limiting, redirect
-# - RoleAccessTest    → Akses per role (owner/admin/staff)
-# - PublicPageTest    → Halaman publik accessible
-# - ShareApiTest      → API share berita
-# - ExampleTest       → Contoh dasar
+# Test yang tersedia (tests/Feature):
+# - AuthTest                 → Login, logout, rate limiting, redirect
+# - RoleAccessTest           → Akses per role (owner/admin/staff)
+# - ContentCrudTest          → CRUD koleksi & kegiatan khusus
+# - ImportantFlowsTest       → CRUD berita lengkap, 7 sub-fitur profil (+ anti-XSS map_embed),
+#                              proteksi akun sesama admin & owner terakhir, AuditObserver, prune data
+# - ReviewCriticalFixesTest  → Regresi urutan gambar berita, slug simbol, pencarian kegiatan, cabut sesi
+# - PublicPageTest           → Halaman publik accessible
+# - ErrorPagesTest           → Custom error pages
+# - ShareApiTest             → API share berita & rate limit
+# - ExampleTest              → Smoke test dasar
 ```
 
 ### Troubleshooting
@@ -534,8 +544,8 @@ php artisan test
 | **Login gagal terus** | Cek apakah terkena rate limit. Tunggu 60 detik atau clear cache: `php artisan cache:clear` |
 | **Migration error** | Pastikan database sudah dibuat. Cek kredensial di `.env`. Untuk dev bisa pakai `DB_CONNECTION=sqlite` |
 | **Vite error / CSS tidak load** | Jalankan `npm run dev` (development) atau `npm run build` (production) |
-| **Queue job tidak berjalan** | Jalankan `php artisan queue:listen` atau gunakan `composer dev` |
-| **Session expired / CSRF mismatch** | Clear session: `php artisan session:table && php artisan migrate`. Atau clear browser cookies |
+| **Queue job tidak berjalan** | Jika menambahkan fitur queue di masa depan, jalankan `php artisan queue:listen` atau `composer dev` |
+| **Session expired / CSRF mismatch** | Clear session di tabel `sessions` atau bersihkan cookies browser |
 | **Error 500 di production** | Set `APP_DEBUG=false`, cek log di `storage/logs/laravel.log` |
 | **Carousel tidak tampil** | Pastikan ada minimal 1 carousel dengan `is_active = true`. Max 3 carousel aktif |
 
@@ -552,11 +562,11 @@ Website menggunakan beberapa library dari CDN — **butuh koneksi internet**:
 2. Jalankan `composer install --optimize-autoloader --no-dev`
 3. Jalankan `npm run build`
 4. Jalankan `php artisan config:cache && php artisan route:cache && php artisan view:cache`
-5. Setup cron job untuk scheduler
+5. Setup cron job untuk scheduler (`php artisan schedule:run`)
 6. Pastikan folder `storage/` dan `bootstrap/cache/` writable oleh web server
-7. Setup queue worker (supervisor recommended untuk production)
+7. Queue worker via Supervisor bersifat **opsional** (saat ini aplikasi belum mendispatch job ke antrean; aktifkan bila kelak menambahkan pengiriman email/job asinkron)
 
 ---
 
-*Dokumentasi ini di-generate pada: Mei 2026*
+*Dokumentasi diperbarui terakhir: November 2026*
 *Versi Laravel: 13.x | PHP: ≥ 8.3*
