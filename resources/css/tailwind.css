@@ -262,6 +262,52 @@
             transition-duration: 0.01ms;
         }
     }
+
+    /* Standalone error pages base reset (scoped to .musperin-error) */
+    .musperin-error,
+    .musperin-error * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .musperin-error * {
+            animation: none;
+            transition: none;
+        }
+    }
+}
+
+@keyframes errIconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes errFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes errBlink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+
+@keyframes errRotate {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes errPulse {
+    0%, 100% { opacity: 0.3; transform: translateY(-50%) scale(1); }
+    50% { opacity: 1; transform: translateY(-50%) scale(1.05); }
+}
+
+@keyframes errDrift {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100vw); }
 }
 
 @layer components {
