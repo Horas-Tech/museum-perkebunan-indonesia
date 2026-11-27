@@ -198,8 +198,8 @@ foreach ($auditFixtures as $af) {
     ]);
 }
 
-// 7. Deterministic Visitor records for today (so Dashboard chart is always non-zero & identical)
-$todayStr = \Carbon\Carbon::today()->toDateString();
+// 7. Deterministic Visitor records for baseline-locked date (so Dashboard chart is always non-zero & identical across days)
+$todayStr = '2026-11-27';
 \App\Models\Visitor::create([
     'session_id' => 'visual-fixture-visitor-1',
     'visited_date' => $todayStr,

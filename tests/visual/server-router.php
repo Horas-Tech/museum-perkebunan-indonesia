@@ -37,10 +37,20 @@ if ($uri !== '/') {
     }
 }
 
+// Freeze Carbon "today" to the baseline lock date on dashboard routes so date header & today visitors stay 100% deterministic across days,
+// and use session-only cookies so browsers never reject cookies due to test-clock offset.
+$root = dirname(__DIR__, 2);
+$_ENV['SESSION_EXPIRE_ON_CLOSE'] = 'true';
+putenv('SESSION_EXPIRE_ON_CLOSE=true');
+if (in_array($uri, ['/admin', '/admin/api/visitors-today'], true)) {
+    require_once $root . '/vendor/autoload.php';
+    \Carbon\Carbon::setTestNow(\Carbon\Carbon::parse('2026-11-27 12:00:00'));
+    \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-11-27 12:00:00'));
+}
+
 // Render error Blade templates directly when requested by the visual harness
 if (preg_match('#^/__visual_error/(403|404|419|500|502|503)$#', $uri, $m)) {
-    $root = dirname(__DIR__, 2);
-    require $root . '/vendor/autoload.php';
+    require_once $root . '/vendor/autoload.php';
     $app = require $root . '/bootstrap/app.php';
     $kernel = $app->make(\Illuminate\Contracts\Http\Kernel::class);
     $request = \Illuminate\Http\Request::capture();

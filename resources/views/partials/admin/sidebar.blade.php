@@ -88,7 +88,7 @@
 
     <div class="sidebar-footer">
         <div class="sidebar-footer-actions">
-            <form action="{{ route('admin.logout') }}" method="POST" style="margin:0;">
+            <form action="{{ route('admin.logout') }}" method="POST" class="m-0">
                 @csrf
                 <button type="submit" class="logout-button" title="Keluar dari Admin Panel">
                     <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
