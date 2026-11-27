@@ -24,9 +24,9 @@
             </div>
             
             <div class="footer-social">
-                <a href="https://instagram.com/musperin" target="_blank"><i class="fab fa-instagram"></i></a>
-                <a href="https://wa.me/6282287233036" target="_blank"><i class="fab fa-whatsapp"></i></a>
-                <a href="https://www.facebook.com/musperin" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://instagram.com/musperin" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i></a>
+                <a href="https://wa.me/6282287233036" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://www.facebook.com/musperin" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-f"></i></a>
             </div>
         </div>
         

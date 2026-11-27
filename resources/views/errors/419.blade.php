@@ -29,7 +29,14 @@
                 </span>
             </p>
 
-            <a href="{{ url()->previous(route('home')) }}" class="home-btn">
+            @php
+                $previousUrl = url()->previous();
+                $previousHost = $previousUrl ? parse_url($previousUrl, PHP_URL_HOST) : null;
+                $safeBackUrl = ($previousUrl && $previousHost === request()->getHost() && $previousUrl !== url()->current())
+                    ? $previousUrl
+                    : route('home');
+            @endphp
+            <a href="{{ $safeBackUrl }}" class="home-btn">
                 Kembali ke Halaman Sebelumnya
             </a>
         </div>

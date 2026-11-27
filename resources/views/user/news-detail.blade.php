@@ -166,7 +166,7 @@ function shareNews(platform) {
         case 'linkedin': shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`; break;
     }
 
-    window.open(shareUrl, '_blank');
+    window.open(shareUrl, '_blank', 'noopener,noreferrer');
 
     // AJAX increment share count
     fetch('{{ route("news.share", $news->slug) }}', {
