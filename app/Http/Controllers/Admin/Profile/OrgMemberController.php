@@ -32,7 +32,7 @@ class OrgMemberController extends Controller
         }
 
         OrgMember::create($validated);
-        return back()->with('success', 'Anggota organisasi berhasil ditambahkan.');
+        return back()->with('success', 'Anggota organisasi berhasil ditambahkan.')->with('active_tab', 'structure');
     }
 
     public function update(Request $request, OrgMember $orgMember)
@@ -61,13 +61,13 @@ class OrgMemberController extends Controller
         }
 
         $orgMember->update($validated);
-        return back()->with('success', 'Anggota organisasi berhasil diperbarui.');
+        return back()->with('success', 'Anggota organisasi berhasil diperbarui.')->with('active_tab', 'structure');
     }
 
     public function destroy(OrgMember $orgMember)
     {
         if ($orgMember->photo) ImageOptimizer::delete($orgMember->photo);
         $orgMember->delete();
-        return back()->with('success', 'Anggota organisasi berhasil dihapus.');
+        return back()->with('success', 'Anggota organisasi berhasil dihapus.')->with('active_tab', 'structure');
     }
 }

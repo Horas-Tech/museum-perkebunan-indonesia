@@ -29,12 +29,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const historyImageForm = document.querySelector('#history .image-form');
     const historyListContainer = document.querySelector('#history .list-container');
     
+    function syncFormMirrorInputs(form, actionUrl, previewUrl) {
+        if (!form) return;
+        const actionMirror = form.querySelector('.js-form-action-mirror');
+        if (actionMirror) actionMirror.value = actionUrl || '';
+        const previewMirror = form.querySelector('.js-form-preview-mirror');
+        if (previewMirror) previewMirror.value = previewUrl || '';
+    }
+
     // Fungsi untuk reset mode form peristiwa sejarah kembali ke mode Tambah (POST)
     function resetHistoryEventFormMode() {
         const form = document.getElementById('history-event-form');
         if (!form) return;
         const defaultAction = form.getAttribute('data-default-action') || form.action;
         form.action = defaultAction;
+        syncFormMirrorInputs(form, '', '');
         const methodInput = document.getElementById('history-event-method');
         if (methodInput) methodInput.value = 'POST';
         const saveBtnText = document.getElementById('history-save-btn-text');
@@ -47,6 +56,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!form) return;
         const defaultAction = form.getAttribute('data-default-action') || form.action;
         form.action = defaultAction;
+        syncFormMirrorInputs(form, '', '');
         const methodInput = document.getElementById('history-image-method');
         if (methodInput) methodInput.value = 'POST';
         const saveBtnText = document.getElementById('history-image-save-text');
@@ -69,6 +79,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (historyAddEventButton) {
         historyAddEventButton.addEventListener('click', function() {
             resetHistoryEventFormMode();
+            resetForm('history-event-form');
             showHistoryEventForm();
         });
     }
@@ -77,6 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (historyAddImageButton) {
         historyAddImageButton.addEventListener('click', function() {
             resetHistoryImageFormMode();
+            resetForm('history-image-form');
             showHistoryImageForm();
         });
     }
@@ -158,6 +170,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (descInput) descInput.value = description || '';
 
             if (updateUrl) form.action = updateUrl;
+            syncFormMirrorInputs(form, updateUrl, '');
             if (methodInput) methodInput.value = 'PUT';
             if (saveBtnText) saveBtnText.textContent = 'Perbarui Peristiwa';
 
@@ -199,6 +212,7 @@ document.addEventListener('DOMContentLoaded', function() {
             renderImagePreview(preview, imageUrl, imageInput, false);
 
             if (updateUrl) form.action = updateUrl;
+            syncFormMirrorInputs(form, updateUrl, imageUrl);
             if (methodInput) methodInput.value = 'PUT';
             if (saveBtnText) saveBtnText.textContent = 'Perbarui Gambar';
 
@@ -242,6 +256,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!form) return;
         const defaultAction = form.getAttribute('data-default-action') || form.action;
         form.action = defaultAction;
+        syncFormMirrorInputs(form, '', '');
         const methodInput = document.getElementById('member-method');
         if (methodInput) methodInput.value = 'POST';
         const saveBtnText = document.getElementById('member-save-btn-text');
@@ -254,6 +269,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!form) return;
         const defaultAction = form.getAttribute('data-default-action') || form.action;
         form.action = defaultAction;
+        syncFormMirrorInputs(form, '', '');
         const methodInput = document.getElementById('staff-method');
         if (methodInput) methodInput.value = 'POST';
         const saveBtnText = document.getElementById('staff-save-btn-text');
@@ -372,6 +388,7 @@ document.addEventListener('DOMContentLoaded', function() {
             renderImagePreview(preview, photoUrl, photoInput, false);
 
             if (updateUrl) form.action = updateUrl;
+            syncFormMirrorInputs(form, updateUrl, photoUrl);
             if (methodInput) methodInput.value = 'PUT';
             if (saveBtnText) saveBtnText.textContent = 'Perbarui Anggota';
 
@@ -403,6 +420,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (staffInput) staffInput.value = count || '';
 
         if (updateUrl) form.action = updateUrl;
+        syncFormMirrorInputs(form, updateUrl, '');
         if (methodInput) methodInput.value = 'PUT';
         if (saveBtnText) saveBtnText.textContent = 'Perbarui Staff';
 
@@ -448,6 +466,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!form) return;
         const defaultAction = form.getAttribute('data-default-action') || form.action;
         form.action = defaultAction;
+        syncFormMirrorInputs(form, '', '');
         const methodInput = document.getElementById('location-method');
         if (methodInput) methodInput.value = 'POST';
         const saveBtnText = document.getElementById('location-save-btn-text');
@@ -460,6 +479,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!form) return;
         const defaultAction = form.getAttribute('data-default-action') || form.action;
         form.action = defaultAction;
+        syncFormMirrorInputs(form, '', '');
         const methodInput = document.getElementById('achievement-method');
         if (methodInput) methodInput.value = 'POST';
         const saveBtnText = document.getElementById('achievement-save-btn-text');
@@ -471,6 +491,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!form) return;
         const defaultAction = form.getAttribute('data-default-action') || form.action;
         form.action = defaultAction;
+        syncFormMirrorInputs(form, '', '');
         const methodInput = document.getElementById('partner-method');
         if (methodInput) methodInput.value = 'POST';
         const saveBtnText = document.getElementById('partner-save-btn-text');
@@ -600,6 +621,7 @@ document.addEventListener('DOMContentLoaded', function() {
             renderLocationFacilityItems(facilities);
 
             if (updateUrl) form.action = updateUrl;
+            syncFormMirrorInputs(form, updateUrl, '');
             if (methodInput) methodInput.value = 'PUT';
             if (saveBtnText) saveBtnText.textContent = 'Perbarui Lokasi';
 
@@ -657,6 +679,7 @@ document.addEventListener('DOMContentLoaded', function() {
             renderImagePreview(preview, imageUrl, achImageInput, false);
 
             if (updateUrl) form.action = updateUrl;
+            syncFormMirrorInputs(form, updateUrl, imageUrl);
             if (methodInput) methodInput.value = 'PUT';
             if (saveBtnText) saveBtnText.textContent = 'Perbarui Prestasi';
 
@@ -708,6 +731,7 @@ document.addEventListener('DOMContentLoaded', function() {
             renderImagePreview(preview, logoUrl, logoInput, false);
 
             if (updateUrl) form.action = updateUrl;
+            syncFormMirrorInputs(form, updateUrl, logoUrl);
             if (methodInput) methodInput.value = 'PUT';
             if (saveBtnText) saveBtnText.textContent = 'Perbarui Mitra';
 
@@ -734,6 +758,52 @@ document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById(formId);
         if (form) {
             form.reset();
+            if (formId === 'vision-form') {
+                const visionText = document.getElementById('vision-text');
+                if (visionText && form.hasAttribute('data-saved-vision')) {
+                    visionText.value = form.getAttribute('data-saved-vision') || '';
+                }
+                const missionList = form.querySelector('.mission-list');
+                const savedMissionsRaw = form.getAttribute('data-saved-missions');
+                if (missionList && savedMissionsRaw) {
+                    try {
+                        const savedMissions = JSON.parse(savedMissionsRaw);
+                        const items = Array.isArray(savedMissions) && savedMissions.length > 0 ? savedMissions : [''];
+                        missionList.textContent = '';
+                        items.forEach((m, idx) => {
+                            const item = document.createElement('div');
+                            item.className = 'mission-item';
+                            const input = document.createElement('input');
+                            input.type = 'text';
+                            input.name = 'missions[]';
+                            input.required = true;
+                            if (m) {
+                                input.value = m;
+                            } else {
+                                input.placeholder = 'Misi ' + (idx + 1);
+                            }
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'remove-mission';
+                            btn.innerHTML = '<i class="fas fa-times"></i>';
+                            btn.addEventListener('click', function () {
+                                if (confirm('Apakah Anda yakin ingin menghapus misi ini?')) {
+                                    this.closest('.mission-item').remove();
+                                }
+                            });
+                            item.appendChild(input);
+                            item.appendChild(btn);
+                            missionList.appendChild(item);
+                        });
+                    } catch (err) {
+                        // Ignore malformed JSON
+                    }
+                }
+            } else {
+                form.querySelectorAll('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea').forEach(el => {
+                    el.value = '';
+                });
+            }
             // Reset preview images
             const previews = form.querySelectorAll('.image-preview');
             previews.forEach(preview => {
@@ -936,6 +1006,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 reader.readAsDataURL(this.files[0]);
             }
         });
+    });
+
+    // Pulihkan pratinjau gambar lama apabila halaman dibuka ulang akibat error validasi pada mode Edit
+    document.querySelectorAll('.js-form-preview-mirror').forEach(mirrorInput => {
+        const savedUrl = (mirrorInput.value || '').trim();
+        if (!savedUrl) return;
+        const form = mirrorInput.closest('form');
+        if (!form) return;
+        const preview = form.querySelector('.image-preview');
+        const fileInput = form.querySelector('input[type="file"]');
+        if (preview) {
+            renderImagePreview(preview, savedUrl, fileInput, false);
+        }
     });
     
     // ===== RESPONSIVE LAYOUT MANAGEMENT =====
@@ -1142,7 +1225,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const fileEl = document.getElementById(inputId);
         if (fileEl) {
             fileEl.removeAttribute('required');
-            fileEl.dataset.fileRequired = 'true';
+            if (!fileEl.dataset.fileRequired) {
+                fileEl.dataset.fileRequired = 'true';
+            }
         }
     });
 

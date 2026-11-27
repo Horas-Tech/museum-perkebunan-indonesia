@@ -22,7 +22,7 @@ class AchievementController extends Controller
             $validated['image'] = ImageOptimizer::store($request->file('image'), 'achievements', 1200, 1200);
         }
         ProfileAchievement::create($validated);
-        return back()->with('success', 'Pencapaian berhasil ditambahkan.');
+        return back()->with('success', 'Pencapaian berhasil ditambahkan.')->with('active_tab', 'achievement');
     }
 
     public function update(Request $request, ProfileAchievement $achievement)
@@ -41,13 +41,13 @@ class AchievementController extends Controller
             unset($validated['image']);
         }
         $achievement->update($validated);
-        return back()->with('success', 'Pencapaian berhasil diperbarui.');
+        return back()->with('success', 'Pencapaian berhasil diperbarui.')->with('active_tab', 'achievement');
     }
 
     public function destroy(ProfileAchievement $achievement)
     {
         if ($achievement->image) ImageOptimizer::delete($achievement->image);
         $achievement->delete();
-        return back()->with('success', 'Pencapaian berhasil dihapus.');
+        return back()->with('success', 'Pencapaian berhasil dihapus.')->with('active_tab', 'achievement');
     }
 }

@@ -5,6 +5,64 @@
 @endpush
 
 @section('content')
+    @php
+        $validTabs = ['history', 'vision', 'structure', 'location', 'achievement', 'partner'];
+        $requestedTab = (string) old('_profile_tab', session('active_tab', 'history'));
+        $activeTab = in_array($requestedTab, $validTabs, true) ? $requestedTab : 'history';
+        $openForm = $errors->any() ? (string) old('_profile_form', '') : '';
+
+        $resolveFormAction = function (string $formKey, string $defaultAction) use ($openForm): string {
+            if ($openForm !== $formKey) {
+                return $defaultAction;
+            }
+            $candidate = (string) old('_profile_action', '');
+            if ($candidate !== '' && Str::startsWith($candidate, url('/admin/profil'))) {
+                return $candidate;
+            }
+            return $defaultAction;
+        };
+
+        $resolveFormMethod = function (string $formKey, string $defaultMethod = 'POST') use ($openForm): string {
+            if ($openForm !== $formKey) {
+                return $defaultMethod;
+            }
+            $method = strtoupper((string) old('_method', $defaultMethod));
+            return in_array($method, ['POST', 'PUT'], true) ? $method : $defaultMethod;
+        };
+
+        $resolvePreviewUrl = function (string $formKey) use ($openForm): string {
+            if ($openForm !== $formKey) {
+                return '';
+            }
+            $candidate = (string) old('_profile_preview_url', '');
+            if ($candidate !== '' && (Str::startsWith($candidate, [url('/storage/'), 'http://', 'https://']) || Str::startsWith($candidate, '/storage/'))) {
+                return $candidate;
+            }
+            return '';
+        };
+
+        $historyHasOpenForm = in_array($openForm, ['history-event-form', 'history-image-form'], true);
+        $historyEventMethod = $resolveFormMethod('history-event-form');
+        $historyEventAction = $resolveFormAction('history-event-form', route('admin.profile.history.store'));
+        $historyImageMethod = $resolveFormMethod('history-image-form');
+        $historyImageAction = $resolveFormAction('history-image-form', route('admin.profile.history-image.store'));
+
+        $structureHasOpenForm = in_array($openForm, ['member-form', 'staff-form'], true);
+        $memberMethod = $resolveFormMethod('member-form');
+        $memberAction = $resolveFormAction('member-form', route('admin.profile.org.store'));
+        $staffMethod = $resolveFormMethod('staff-form');
+        $staffAction = $resolveFormAction('staff-form', route('admin.profile.org.store'));
+
+        $locationMethod = $resolveFormMethod('location-form');
+        $locationAction = $resolveFormAction('location-form', route('admin.profile.location.store'));
+
+        $achievementMethod = $resolveFormMethod('achievement-form');
+        $achievementAction = $resolveFormAction('achievement-form', route('admin.profile.achievement.store'));
+
+        $partnerMethod = $resolveFormMethod('partner-form');
+        $partnerAction = $resolveFormAction('partner-form', route('admin.profile.partner.store'));
+    @endphp
+
     {{-- Header di luar kotak putih --}}
     <div class="profile-header-outside">
         <h1><i class="fas fa-info-circle icon"></i>Manajemen Profil Museum</h1>
@@ -27,22 +85,22 @@
     <div class="profile-container">
         {{-- Tab navigasi --}}
         <div class="tabs">
-            <button class="tab-button active" data-tab="history">
+            <button class="tab-button {{ $activeTab === 'history' ? 'active' : '' }}" data-tab="history">
                 <i class="fas fa-history"></i> Sejarah
             </button>
-            <button class="tab-button" data-tab="vision">
+            <button class="tab-button {{ $activeTab === 'vision' ? 'active' : '' }}" data-tab="vision">
                 <i class="fas fa-eye"></i> Visi & Misi
             </button>
-            <button class="tab-button" data-tab="structure">
+            <button class="tab-button {{ $activeTab === 'structure' ? 'active' : '' }}" data-tab="structure">
                 <i class="fas fa-sitemap"></i> Struktur Organisasi
             </button>
-            <button class="tab-button" data-tab="location">
+            <button class="tab-button {{ $activeTab === 'location' ? 'active' : '' }}" data-tab="location">
                 <i class="fas fa-map-marker-alt"></i> Lokasi
             </button>
-            <button class="tab-button" data-tab="achievement">
+            <button class="tab-button {{ $activeTab === 'achievement' ? 'active' : '' }}" data-tab="achievement">
                 <i class="fas fa-trophy"></i> Prestasi
             </button>
-            <button class="tab-button" data-tab="partner">
+            <button class="tab-button {{ $activeTab === 'partner' ? 'active' : '' }}" data-tab="partner">
                 <i class="fas fa-handshake"></i> Mitra
             </button>
         </div>
@@ -51,53 +109,60 @@
         <div class="tab-content-container">
 
             {{-- ============ TAB SEJARAH ============ --}}
-            <div id="history" class="tab-content active">
+            <div id="history" class="tab-content {{ $activeTab === 'history' ? 'active' : '' }}">
                 <div class="tab-header">
                     <h2><i class="fas fa-history"></i> Sejarah Museum</h2>
                     <div class="tab-actions">
-                        <button class="action-button list-button active"><i class="fas fa-list"></i> Daftar Sejarah</button>
-                        <button class="action-button add-event-button"><i class="fas fa-plus-circle"></i> Tambah
+                        <button class="action-button list-button {{ !$historyHasOpenForm ? 'active' : '' }}"><i class="fas fa-list"></i> Daftar Sejarah</button>
+                        <button class="action-button add-event-button {{ $openForm === 'history-event-form' ? 'active' : '' }}"><i class="fas fa-plus-circle"></i> Tambah
                             Peristiwa</button>
-                        <button class="action-button add-image-button"><i class="fas fa-image"></i> Tambah Gambar</button>
+                        <button class="action-button add-image-button {{ $openForm === 'history-image-form' ? 'active' : '' }}"><i class="fas fa-image"></i> Tambah Gambar</button>
                     </div>
                 </div>
 
                 {{-- Form Tambah / Edit Peristiwa Sejarah --}}
-                <div class="form-container event-form hidden">
-                    <form id="history-event-form" action="{{ route('admin.profile.history.store') }}" method="POST"
+                <div class="form-container event-form {{ $openForm === 'history-event-form' ? '' : 'hidden' }}">
+                    <form id="history-event-form" action="{{ $historyEventAction }}" method="POST"
                         data-default-action="{{ route('admin.profile.history.store') }}">
                         @csrf
-                        <input type="hidden" name="_method" id="history-event-method" value="POST">
+                        <input type="hidden" name="_method" id="history-event-method" value="{{ $historyEventMethod }}">
+                        <input type="hidden" name="_profile_tab" value="history">
+                        <input type="hidden" name="_profile_form" value="history-event-form">
+                        <input type="hidden" name="_profile_action" class="js-form-action-mirror" value="{{ $openForm === 'history-event-form' && $historyEventMethod === 'PUT' ? $historyEventAction : '' }}">
                         <div class="form-group">
                             <label for="history-year">Tahun Peristiwa</label>
-                            <input type="number" id="history-year" name="year" placeholder="Contoh: 2010" min="1800"
+                            <input type="number" id="history-year" name="year" value="{{ $openForm === 'history-event-form' ? old('year') : '' }}" placeholder="Contoh: 2010" min="1800"
                                 max="{{ date('Y') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="history-title">Judul Peristiwa</label>
-                            <input type="text" id="history-title" name="title" placeholder="Contoh: Ide Pendirian" required>
+                            <input type="text" id="history-title" name="title" value="{{ $openForm === 'history-event-form' ? old('title') : '' }}" placeholder="Contoh: Ide Pendirian" required>
                         </div>
                         <div class="form-group">
                             <label for="history-description">Deskripsi Peristiwa</label>
                             <textarea id="history-description" name="description"
-                                placeholder="Deskripsi lengkap peristiwa..." rows="4" required></textarea>
+                                placeholder="Deskripsi lengkap peristiwa..." rows="4" required>{{ $openForm === 'history-event-form' ? old('description') : '' }}</textarea>
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="history-save-btn-text">Simpan Peristiwa</span></button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="history-save-btn-text">{{ $historyEventMethod === 'PUT' ? 'Perbarui Peristiwa' : 'Simpan Peristiwa' }}</span></button>
                         </div>
                     </form>
                 </div>
 
                 {{-- Form Tambah / Edit Gambar Sejarah --}}
-                <div class="form-container image-form hidden">
-                    <form id="history-image-form" action="{{ route('admin.profile.history-image.store') }}" method="POST"
+                <div class="form-container image-form {{ $openForm === 'history-image-form' ? '' : 'hidden' }}">
+                    <form id="history-image-form" action="{{ $historyImageAction }}" method="POST"
                         enctype="multipart/form-data" data-default-action="{{ route('admin.profile.history-image.store') }}">
                         @csrf
-                        <input type="hidden" name="_method" id="history-image-method" value="POST">
+                        <input type="hidden" name="_method" id="history-image-method" value="{{ $historyImageMethod }}">
+                        <input type="hidden" name="_profile_tab" value="history">
+                        <input type="hidden" name="_profile_form" value="history-image-form">
+                        <input type="hidden" name="_profile_action" class="js-form-action-mirror" value="{{ $openForm === 'history-image-form' && $historyImageMethod === 'PUT' ? $historyImageAction : '' }}">
+                        <input type="hidden" name="_profile_preview_url" class="js-form-preview-mirror" value="{{ $resolvePreviewUrl('history-image-form') }}">
                         <div class="form-group">
                             <label for="history-image">Gambar/Foto Sejarah</label>
-                            <input type="file" id="history-image" name="image" accept="image/*" data-file-required="true">
+                            <input type="file" id="history-image" name="image" accept="image/*" data-file-required="{{ $historyImageMethod === 'PUT' ? 'false' : 'true' }}">
                             <div class="image-preview" id="history-image-preview">
                                 <i class="fas fa-image"></i>
                                 <p>Pratinjau gambar akan muncul di sini</p>
@@ -105,18 +170,18 @@
                         </div>
                         <div class="form-group">
                             <label for="history-caption">Keterangan Gambar</label>
-                            <input type="text" id="history-caption" name="caption"
+                            <input type="text" id="history-caption" name="caption" value="{{ $openForm === 'history-image-form' ? old('caption') : '' }}"
                                 placeholder="Judul atau caption gambar (opsional)...">
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="history-image-save-text">Simpan Gambar</span></button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="history-image-save-text">{{ $historyImageMethod === 'PUT' ? 'Perbarui Gambar' : 'Simpan Gambar' }}</span></button>
                         </div>
                     </form>
                 </div>
 
                 {{-- Daftar Sejarah --}}
-                <div class="list-container">
+                <div class="list-container {{ $historyHasOpenForm ? 'hidden' : '' }}">
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>
@@ -196,31 +261,42 @@
             </div>
 
             {{-- ============ TAB VISI & MISI ============ --}}
-            <div id="vision" class="tab-content">
+            <div id="vision" class="tab-content {{ $activeTab === 'vision' ? 'active' : '' }}">
                 <div class="tab-header">
                     <h2><i class="fas fa-eye"></i> Visi & Misi Museum</h2>
                     <div class="tab-actions">
-                        <button class="action-button list-button active"><i class="fas fa-list"></i> Lihat Visi
+                        <button class="action-button list-button {{ $openForm === 'vision-form' ? '' : 'active' }}"><i class="fas fa-list"></i> Lihat Visi
                             Misi</button>
-                        <button class="action-button add-button"><i class="fas fa-pen-to-square"></i> Edit Visi
+                        <button class="action-button add-button {{ $openForm === 'vision-form' ? 'active' : '' }}"><i class="fas fa-pen-to-square"></i> Edit Visi
                             Misi</button>
                     </div>
                 </div>
 
                 {{-- Form Edit Visi Misi --}}
-                <div class="form-container hidden">
-                    <form id="vision-form" action="{{ route('admin.profile.vision.update') }}" method="POST">
+                @php
+                    $savedVisionText = $visionMission->vision ?? '';
+                    $savedMissionsList = ($visionMission && is_array($visionMission->missions)) ? $visionMission->missions : [];
+                    $visionMissionsInput = $openForm === 'vision-form'
+                        ? (array) old('missions', [])
+                        : $savedMissionsList;
+                @endphp
+                <div class="form-container {{ $openForm === 'vision-form' ? '' : 'hidden' }}">
+                    <form id="vision-form" action="{{ route('admin.profile.vision.update') }}" method="POST"
+                        data-saved-vision="{{ $savedVisionText }}"
+                        data-saved-missions="{{ json_encode($savedMissionsList) }}">
                         @csrf @method('PUT')
+                        <input type="hidden" name="_profile_tab" value="vision">
+                        <input type="hidden" name="_profile_form" value="vision-form">
                         <div class="form-group">
                             <label for="vision-text">Visi Museum</label>
                             <textarea id="vision-text" name="vision" placeholder="Masukkan visi museum..." rows="3"
-                                required>{{ $visionMission->vision ?? '' }}</textarea>
+                                required>{{ $openForm === 'vision-form' ? old('vision', '') : $savedVisionText }}</textarea>
                         </div>
                         <div class="form-group">
                             <label>Misi Museum</label>
                             <div class="mission-list">
-                                @if($visionMission && $visionMission->missions)
-                                    @foreach($visionMission->missions as $i => $m)
+                                @if(count($visionMissionsInput) > 0)
+                                    @foreach($visionMissionsInput as $i => $m)
                                         <div class="mission-item">
                                             <input type="text" name="missions[]" value="{{ $m }}" required>
                                             <button type="button" class="remove-mission"><i class="fas fa-times"></i></button>
@@ -246,7 +322,7 @@
                 </div>
 
                 {{-- Tampilan Visi Misi --}}
-                <div class="list-container">
+                <div class="list-container {{ $openForm === 'vision-form' ? 'hidden' : '' }}">
                     <div class="vision-container">
                         <div class="vision-card">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -281,36 +357,40 @@
             </div>
 
             {{-- ============ TAB STRUKTUR ORGANISASI ============ --}}
-            <div id="structure" class="tab-content">
+            <div id="structure" class="tab-content {{ $activeTab === 'structure' ? 'active' : '' }}">
                 <div class="tab-header">
                     <h2><i class="fas fa-sitemap"></i> Struktur Organisasi</h2>
                     <div class="tab-actions">
-                        <button class="action-button list-button active"><i class="fas fa-list"></i> Daftar Staf</button>
-                        <button class="action-button add-member-button"><i class="fas fa-user-plus"></i> Tambah
+                        <button class="action-button list-button {{ !$structureHasOpenForm ? 'active' : '' }}"><i class="fas fa-list"></i> Daftar Staf</button>
+                        <button class="action-button add-member-button {{ $openForm === 'member-form' ? 'active' : '' }}"><i class="fas fa-user-plus"></i> Tambah
                             Anggota</button>
-                        <button class="action-button add-staff-button"><i class="fas fa-users"></i> Tambah Staff</button>
+                        <button class="action-button add-staff-button {{ $openForm === 'staff-form' ? 'active' : '' }}"><i class="fas fa-users"></i> Tambah Staff</button>
                     </div>
                 </div>
 
                 {{-- FORM ANGGOTA --}}
-                <div class="form-container hidden" id="member-form-container">
-                    <form id="member-form" action="{{ route('admin.profile.org.store') }}" method="POST"
+                <div class="form-container {{ $openForm === 'member-form' ? '' : 'hidden' }}" id="member-form-container">
+                    <form id="member-form" action="{{ $memberAction }}" method="POST"
                         enctype="multipart/form-data" data-default-action="{{ route('admin.profile.org.store') }}">
                         @csrf
-                        <input type="hidden" name="_method" id="member-method" value="POST">
+                        <input type="hidden" name="_method" id="member-method" value="{{ $memberMethod }}">
                         <input type="hidden" name="is_staff" value="0">
+                        <input type="hidden" name="_profile_tab" value="structure">
+                        <input type="hidden" name="_profile_form" value="member-form">
+                        <input type="hidden" name="_profile_action" class="js-form-action-mirror" value="{{ $openForm === 'member-form' && $memberMethod === 'PUT' ? $memberAction : '' }}">
+                        <input type="hidden" name="_profile_preview_url" class="js-form-preview-mirror" value="{{ $resolvePreviewUrl('member-form') }}">
                         <div class="form-group">
                             <label for="staff-name">Nama Lengkap</label>
-                            <input type="text" id="staff-name" name="name" placeholder="Contoh: Dr. Ahmad Syafii" required>
+                            <input type="text" id="staff-name" name="name" value="{{ $openForm === 'member-form' ? old('name') : '' }}" placeholder="Contoh: Dr. Ahmad Syafii" required>
                         </div>
                         <div class="form-group">
                             <label for="staff-position">Jabatan</label>
-                            <input type="text" id="staff-position" name="position_title"
+                            <input type="text" id="staff-position" name="position_title" value="{{ $openForm === 'member-form' ? old('position_title') : '' }}"
                                 placeholder="Contoh: Direktur Utama" required>
                         </div>
                         <div class="form-group">
                             <label for="staff-rank">Kedudukan (angka)</label>
-                            <input type="number" id="staff-rank" name="position_number" placeholder="Contoh: 1" min="1"
+                            <input type="number" id="staff-rank" name="position_number" value="{{ $openForm === 'member-form' ? old('position_number') : '' }}" placeholder="Contoh: 1" min="1"
                                 step="1" required>
                         </div>
                         <div class="form-group">
@@ -324,34 +404,37 @@
                         <div class="form-group">
                             <label for="staff-details">Detail Tambahan</label>
                             <textarea id="staff-details" name="details" placeholder="Pendidikan, tahun bergabung, dll..."
-                                rows="3"></textarea>
+                                rows="3">{{ $openForm === 'member-form' ? old('details') : '' }}</textarea>
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="member-save-btn-text">Simpan Anggota</span></button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="member-save-btn-text">{{ $memberMethod === 'PUT' ? 'Perbarui Anggota' : 'Simpan Anggota' }}</span></button>
                         </div>
                     </form>
                 </div>
 
                 {{-- FORM STAFF --}}
-                <div class="form-container hidden" id="staff-form-container">
-                    <form id="staff-form" action="{{ route('admin.profile.org.store') }}" method="POST"
+                <div class="form-container {{ $openForm === 'staff-form' ? '' : 'hidden' }}" id="staff-form-container">
+                    <form id="staff-form" action="{{ $staffAction }}" method="POST"
                         data-default-action="{{ route('admin.profile.org.store') }}">
                         @csrf
-                        <input type="hidden" name="_method" id="staff-method" value="POST">
+                        <input type="hidden" name="_method" id="staff-method" value="{{ $staffMethod }}">
                         <input type="hidden" name="is_staff" value="1">
+                        <input type="hidden" name="_profile_tab" value="structure">
+                        <input type="hidden" name="_profile_form" value="staff-form">
+                        <input type="hidden" name="_profile_action" class="js-form-action-mirror" value="{{ $openForm === 'staff-form' && $staffMethod === 'PUT' ? $staffAction : '' }}">
                         <div class="form-group">
                             <label for="division-name">Divisi & Jumlah Staf</label>
                             <div class="division-input">
-                                <input type="text" id="division-name" name="staff_division" placeholder="Nama Divisi"
+                                <input type="text" id="division-name" name="staff_division" value="{{ $openForm === 'staff-form' ? old('staff_division') : '' }}" placeholder="Nama Divisi"
                                     required>
-                                <input type="number" id="division-staff" name="staff_count" placeholder="Jumlah Staf"
+                                <input type="number" id="division-staff" name="staff_count" value="{{ $openForm === 'staff-form' ? old('staff_count') : '' }}" placeholder="Jumlah Staf"
                                     min="1" step="1" required>
                             </div>
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="staff-save-btn-text">Simpan Staff</span></button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="staff-save-btn-text">{{ $staffMethod === 'PUT' ? 'Perbarui Staff' : 'Simpan Staff' }}</span></button>
                         </div>
                     </form>
 
@@ -379,7 +462,7 @@
                 </div>
 
                 {{-- Daftar Struktur --}}
-                <div class="list-container">
+                <div class="list-container {{ $structureHasOpenForm ? 'hidden' : '' }}">
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>
@@ -463,45 +546,62 @@
             </div>
 
             {{-- ============ TAB LOKASI ============ --}}
-            <div id="location" class="tab-content">
+            <div id="location" class="tab-content {{ $activeTab === 'location' ? 'active' : '' }}">
                 <div class="tab-header">
                     <h2><i class="fas fa-map-marker-alt"></i> Lokasi Museum</h2>
                     <div class="tab-actions">
-                        <button class="action-button list-button active"><i class="fas fa-list"></i> Daftar Lokasi</button>
-                        <button class="action-button add-button"><i class="fas fa-plus-circle"></i> Tambah Lokasi</button>
+                        <button class="action-button list-button {{ $openForm === 'location-form' ? '' : 'active' }}"><i class="fas fa-list"></i> Daftar Lokasi</button>
+                        <button class="action-button add-button {{ $openForm === 'location-form' ? 'active' : '' }}"><i class="fas fa-plus-circle"></i> Tambah Lokasi</button>
                     </div>
                 </div>
 
-                <div class="form-container hidden">
-                    <form id="location-form" action="{{ route('admin.profile.location.store') }}" method="POST"
+                @php
+                    $locationFacilitiesInput = $openForm === 'location-form' && is_array(old('facilities'))
+                        ? old('facilities')
+                        : [];
+                @endphp
+                <div class="form-container {{ $openForm === 'location-form' ? '' : 'hidden' }}">
+                    <form id="location-form" action="{{ $locationAction }}" method="POST"
                         data-default-action="{{ route('admin.profile.location.store') }}">
                         @csrf
-                        <input type="hidden" name="_method" id="location-method" value="POST">
+                        <input type="hidden" name="_method" id="location-method" value="{{ $locationMethod }}">
+                        <input type="hidden" name="_profile_tab" value="location">
+                        <input type="hidden" name="_profile_form" value="location-form">
+                        <input type="hidden" name="_profile_action" class="js-form-action-mirror" value="{{ $openForm === 'location-form' && $locationMethod === 'PUT' ? $locationAction : '' }}">
                         <div class="form-group">
                             <label for="location-name">Nama Lokasi</label>
-                            <input type="text" id="location-name" name="name" placeholder="Contoh: Musperin 1" required>
+                            <input type="text" id="location-name" name="name" value="{{ $openForm === 'location-form' ? old('name') : '' }}" placeholder="Contoh: Musperin 1" required>
                         </div>
                         <div class="form-group">
                             <label for="location-address">Alamat Lengkap</label>
                             <textarea id="location-address" name="address" placeholder="Alamat lengkap lokasi museum..."
-                                rows="3" required></textarea>
+                                rows="3" required>{{ $openForm === 'location-form' ? old('address') : '' }}</textarea>
                         </div>
                         <div class="form-group">
                             <label for="location-hours">Jam Operasional</label>
-                            <input type="text" id="location-hours" name="operating_hours"
+                            <input type="text" id="location-hours" name="operating_hours" value="{{ $openForm === 'location-form' ? old('operating_hours') : '' }}"
                                 placeholder="Contoh: 08:00 - 17:00 (Senin-Minggu)" required>
                         </div>
                         <div class="form-group">
                             <label for="location-phone">Nomor Telepon</label>
-                            <input type="tel" id="location-phone" name="phone" placeholder="Contoh: (061) 1234567" required>
+                            <input type="tel" id="location-phone" name="phone" value="{{ $openForm === 'location-form' ? old('phone') : '' }}" placeholder="Contoh: (061) 1234567" required>
                         </div>
                         <div class="form-group">
                             <label>Fasilitas Lokasi</label>
                             <div class="facility-list" id="location-facilities-list">
-                                <div class="facility-item">
-                                    <input type="text" name="facilities[]" placeholder="Contoh: Ruang Pamer Utama">
-                                    <button type="button" class="remove-facility"><i class="fas fa-times"></i></button>
-                                </div>
+                                @if(count($locationFacilitiesInput) > 0)
+                                    @foreach($locationFacilitiesInput as $facItem)
+                                        <div class="facility-item">
+                                            <input type="text" name="facilities[]" value="{{ $facItem }}" placeholder="Contoh: Ruang Pamer Utama">
+                                            <button type="button" class="remove-facility"><i class="fas fa-times"></i></button>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <div class="facility-item">
+                                        <input type="text" name="facilities[]" placeholder="Contoh: Ruang Pamer Utama">
+                                        <button type="button" class="remove-facility"><i class="fas fa-times"></i></button>
+                                    </div>
+                                @endif
                             </div>
                             <button type="button" class="add-facility-button">
                                 <i class="fas fa-plus"></i> Tambah Fasilitas
@@ -510,16 +610,16 @@
                         <div class="form-group">
                             <label for="location-map">Link Peta/Embed Google Maps</label>
                             <textarea id="location-map" name="map_embed" placeholder="Link embed Google Maps (https://www.google.com/maps/embed?...) atau kode iframe"
-                                rows="2"></textarea>
+                                rows="2">{{ $openForm === 'location-form' ? old('map_embed') : '' }}</textarea>
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="location-save-btn-text">Simpan Lokasi</span></button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="location-save-btn-text">{{ $locationMethod === 'PUT' ? 'Perbarui Lokasi' : 'Simpan Lokasi' }}</span></button>
                         </div>
                     </form>
                 </div>
 
-                <div class="list-container">
+                <div class="list-container {{ $openForm === 'location-form' ? 'hidden' : '' }}">
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>
@@ -594,35 +694,39 @@
             </div>
 
             {{-- ============ TAB PRESTASI ============ --}}
-            <div id="achievement" class="tab-content">
+            <div id="achievement" class="tab-content {{ $activeTab === 'achievement' ? 'active' : '' }}">
                 <div class="tab-header">
                     <h2><i class="fas fa-trophy"></i> Prestasi & Penghargaan</h2>
                     <div class="tab-actions">
-                        <button class="action-button list-button active"><i class="fas fa-list"></i> Daftar
+                        <button class="action-button list-button {{ $openForm === 'achievement-form' ? '' : 'active' }}"><i class="fas fa-list"></i> Daftar
                             Prestasi</button>
-                        <button class="action-button add-button"><i class="fas fa-plus-circle"></i> Tambah Prestasi</button>
+                        <button class="action-button add-button {{ $openForm === 'achievement-form' ? 'active' : '' }}"><i class="fas fa-plus-circle"></i> Tambah Prestasi</button>
                     </div>
                 </div>
 
-                <div class="form-container hidden">
-                    <form id="achievement-form" action="{{ route('admin.profile.achievement.store') }}" method="POST"
+                <div class="form-container {{ $openForm === 'achievement-form' ? '' : 'hidden' }}">
+                    <form id="achievement-form" action="{{ $achievementAction }}" method="POST"
                         enctype="multipart/form-data" data-default-action="{{ route('admin.profile.achievement.store') }}">
                         @csrf
-                        <input type="hidden" name="_method" id="achievement-method" value="POST">
+                        <input type="hidden" name="_method" id="achievement-method" value="{{ $achievementMethod }}">
+                        <input type="hidden" name="_profile_tab" value="achievement">
+                        <input type="hidden" name="_profile_form" value="achievement-form">
+                        <input type="hidden" name="_profile_action" class="js-form-action-mirror" value="{{ $openForm === 'achievement-form' && $achievementMethod === 'PUT' ? $achievementAction : '' }}">
+                        <input type="hidden" name="_profile_preview_url" class="js-form-preview-mirror" value="{{ $resolvePreviewUrl('achievement-form') }}">
                         <div class="form-group">
                             <label for="achievement-year">Tahun Penghargaan</label>
-                            <input type="number" id="achievement-year" name="year" placeholder="Contoh: 2020" min="1800"
+                            <input type="number" id="achievement-year" name="year" value="{{ $openForm === 'achievement-form' ? old('year') : '' }}" placeholder="Contoh: 2020" min="1800"
                                 max="{{ date('Y') }}" required>
                         </div>
                         <div class="form-group">
                             <label for="achievement-title">Judul Penghargaan</label>
-                            <input type="text" id="achievement-title" name="title"
+                            <input type="text" id="achievement-title" name="title" value="{{ $openForm === 'achievement-form' ? old('title') : '' }}"
                                 placeholder="Contoh: Museum Terbaik Sumatera Utara" required>
                         </div>
                         <div class="form-group">
                             <label for="achievement-description">Deskripsi Singkat</label>
                             <textarea id="achievement-description" name="description" placeholder="Deskripsi penghargaan..."
-                                rows="3" required></textarea>
+                                rows="3" required>{{ $openForm === 'achievement-form' ? old('description') : '' }}</textarea>
                         </div>
                         <div class="form-group">
                             <label for="achievement-image">Gambar/Foto Penghargaan</label>
@@ -635,7 +739,7 @@
                         <div class="form-group">
                             <label for="achievement-category">Kategori/Badge</label>
                             <div class="category-input-container">
-                                <input type="text" id="achievement-category" name="category" list="category-datalist"
+                                <input type="text" id="achievement-category" name="category" value="{{ $openForm === 'achievement-form' ? old('category') : '' }}" list="category-datalist"
                                     placeholder="Ketik atau pilih kategori">
                                 <datalist id="category-datalist">
                                     <option value="Tata Kelola">
@@ -648,12 +752,12 @@
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="achievement-save-btn-text">Simpan Prestasi</span></button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="achievement-save-btn-text">{{ $achievementMethod === 'PUT' ? 'Perbarui Prestasi' : 'Simpan Prestasi' }}</span></button>
                         </div>
                     </form>
                 </div>
 
-                <div class="list-container">
+                <div class="list-container {{ $openForm === 'achievement-form' ? 'hidden' : '' }}">
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>
@@ -709,23 +813,27 @@
             </div>
 
             {{-- ============ TAB MITRA ============ --}}
-            <div id="partner" class="tab-content">
+            <div id="partner" class="tab-content {{ $activeTab === 'partner' ? 'active' : '' }}">
                 <div class="tab-header">
                     <h2><i class="fas fa-handshake"></i> Mitra Museum</h2>
                     <div class="tab-actions">
-                        <button class="action-button list-button active"><i class="fas fa-list"></i> Daftar Mitra</button>
-                        <button class="action-button add-button"><i class="fas fa-plus-circle"></i> Tambah Mitra</button>
+                        <button class="action-button list-button {{ $openForm === 'partner-form' ? '' : 'active' }}"><i class="fas fa-list"></i> Daftar Mitra</button>
+                        <button class="action-button add-button {{ $openForm === 'partner-form' ? 'active' : '' }}"><i class="fas fa-plus-circle"></i> Tambah Mitra</button>
                     </div>
                 </div>
 
-                <div class="form-container hidden">
-                    <form id="partner-form" action="{{ route('admin.profile.partner.store') }}" method="POST"
+                <div class="form-container {{ $openForm === 'partner-form' ? '' : 'hidden' }}">
+                    <form id="partner-form" action="{{ $partnerAction }}" method="POST"
                         enctype="multipart/form-data" data-default-action="{{ route('admin.profile.partner.store') }}">
                         @csrf
-                        <input type="hidden" name="_method" id="partner-method" value="POST">
+                        <input type="hidden" name="_method" id="partner-method" value="{{ $partnerMethod }}">
+                        <input type="hidden" name="_profile_tab" value="partner">
+                        <input type="hidden" name="_profile_form" value="partner-form">
+                        <input type="hidden" name="_profile_action" class="js-form-action-mirror" value="{{ $openForm === 'partner-form' && $partnerMethod === 'PUT' ? $partnerAction : '' }}">
+                        <input type="hidden" name="_profile_preview_url" class="js-form-preview-mirror" value="{{ $resolvePreviewUrl('partner-form') }}">
                         <div class="form-group">
                             <label for="partner-logo">Logo Mitra</label>
-                            <input type="file" id="partner-logo" name="logo" accept="image/*" data-file-required="true">
+                            <input type="file" id="partner-logo" name="logo" accept="image/*" data-file-required="{{ $partnerMethod === 'PUT' ? 'false' : 'true' }}">
                             <div class="image-preview" id="partner-logo-preview">
                                 <i class="fas fa-image"></i>
                                 <p>Pratinjau logo akan muncul di sini</p>
@@ -733,16 +841,16 @@
                         </div>
                         <div class="form-group">
                             <label for="partner-name">Nama Instansi/Mitra</label>
-                            <input type="text" id="partner-name" name="name" placeholder="Contoh: Kemendikbud" required>
+                            <input type="text" id="partner-name" name="name" value="{{ $openForm === 'partner-form' ? old('name') : '' }}" placeholder="Contoh: Kemendikbud" required>
                         </div>
                         <div class="form-actions">
                             <button type="button" class="cancel-button"><i class="fas fa-times-circle"></i> Batal</button>
-                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="partner-save-btn-text">Simpan Mitra</span></button>
+                            <button type="submit" class="save-button"><i class="fas fa-save"></i> <span id="partner-save-btn-text">{{ $partnerMethod === 'PUT' ? 'Perbarui Mitra' : 'Simpan Mitra' }}</span></button>
                         </div>
                     </form>
                 </div>
 
-                <div class="list-container">
+                <div class="list-container {{ $openForm === 'partner-form' ? 'hidden' : '' }}">
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>

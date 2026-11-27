@@ -17,7 +17,7 @@ class PartnerController extends Controller
         ]);
         $path = ImageOptimizer::store($request->file('logo'), 'partners', 400, 400);
         ProfilePartner::create(['name' => $request->name, 'logo' => $path]);
-        return back()->with('success', 'Partner berhasil ditambahkan.');
+        return back()->with('success', 'Partner berhasil ditambahkan.')->with('active_tab', 'partner');
     }
 
     public function update(Request $request, ProfilePartner $partner)
@@ -32,13 +32,13 @@ class PartnerController extends Controller
         }
         $partner->name = $request->name;
         $partner->save();
-        return back()->with('success', 'Partner berhasil diperbarui.');
+        return back()->with('success', 'Partner berhasil diperbarui.')->with('active_tab', 'partner');
     }
 
     public function destroy(ProfilePartner $partner)
     {
         ImageOptimizer::delete($partner->logo);
         $partner->delete();
-        return back()->with('success', 'Partner berhasil dihapus.');
+        return back()->with('success', 'Partner berhasil dihapus.')->with('active_tab', 'partner');
     }
 }

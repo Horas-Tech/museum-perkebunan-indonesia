@@ -18,7 +18,7 @@ class HistoryController extends Controller
             'description' => 'required|string',
         ]);
         ProfileHistory::create($validated);
-        return back()->with('success', 'Sejarah berhasil ditambahkan.');
+        return back()->with('success', 'Sejarah berhasil ditambahkan.')->with('active_tab', 'history');
     }
 
     public function update(Request $request, ProfileHistory $history)
@@ -29,13 +29,13 @@ class HistoryController extends Controller
             'description' => 'required|string',
         ]);
         $history->update($validated);
-        return back()->with('success', 'Sejarah berhasil diperbarui.');
+        return back()->with('success', 'Sejarah berhasil diperbarui.')->with('active_tab', 'history');
     }
 
     public function destroy(ProfileHistory $history)
     {
         $history->delete();
-        return back()->with('success', 'Sejarah berhasil dihapus.');
+        return back()->with('success', 'Sejarah berhasil dihapus.')->with('active_tab', 'history');
     }
 
     // --- History Images ---
@@ -47,7 +47,7 @@ class HistoryController extends Controller
         ]);
         $path = ImageOptimizer::store($request->file('image'), 'profile', 1920, 1440);
         ProfileHistoryImage::create(['image' => $path, 'caption' => $request->caption]);
-        return back()->with('success', 'Foto sejarah berhasil ditambahkan.');
+        return back()->with('success', 'Foto sejarah berhasil ditambahkan.')->with('active_tab', 'history');
     }
 
     public function updateImage(Request $request, ProfileHistoryImage $historyImage)
@@ -62,13 +62,13 @@ class HistoryController extends Controller
         }
         $historyImage->caption = $request->caption;
         $historyImage->save();
-        return back()->with('success', 'Foto sejarah berhasil diperbarui.');
+        return back()->with('success', 'Foto sejarah berhasil diperbarui.')->with('active_tab', 'history');
     }
 
     public function destroyImage(ProfileHistoryImage $historyImage)
     {
         ImageOptimizer::delete($historyImage->image);
         $historyImage->delete();
-        return back()->with('success', 'Foto sejarah berhasil dihapus.');
+        return back()->with('success', 'Foto sejarah berhasil dihapus.')->with('active_tab', 'history');
     }
 }

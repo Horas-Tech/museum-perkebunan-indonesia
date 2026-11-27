@@ -22,6 +22,6 @@ class VisionController extends Controller
         } else {
             ProfileVisionMission::create($validated);
         }
-        return back()->with('success', 'Visi & Misi berhasil diperbarui.');
+        return back()->with('success', 'Visi & Misi berhasil diperbarui.')->with('active_tab', 'vision');
     }
 }

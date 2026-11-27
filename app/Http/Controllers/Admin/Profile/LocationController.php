@@ -12,20 +12,20 @@ class LocationController extends Controller
     {
         $validated = $this->validateLocation($request);
         ProfileLocation::create($validated);
-        return back()->with('success', 'Lokasi berhasil ditambahkan.');
+        return back()->with('success', 'Lokasi berhasil ditambahkan.')->with('active_tab', 'location');
     }
 
     public function update(Request $request, ProfileLocation $location)
     {
         $validated = $this->validateLocation($request);
         $location->update($validated);
-        return back()->with('success', 'Lokasi berhasil diperbarui.');
+        return back()->with('success', 'Lokasi berhasil diperbarui.')->with('active_tab', 'location');
     }
 
     public function destroy(ProfileLocation $location)
     {
         $location->delete();
-        return back()->with('success', 'Lokasi berhasil dihapus.');
+        return back()->with('success', 'Lokasi berhasil dihapus.')->with('active_tab', 'location');
     }
 
     private function validateLocation(Request $request): array
