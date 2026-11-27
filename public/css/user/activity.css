@@ -140,6 +140,12 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     position: relative;
     overflow: hidden;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
 }
 
 .tab-button::before {
@@ -181,6 +187,42 @@
     transform: translateY(-1px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     color: #475569;
+}
+
+/* ===== LOADING STATE & RESULTS WRAPPER ===== */
+.activities-results-wrapper {
+    position: relative;
+}
+
+.activities-loading {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    width: fit-content;
+    margin: 0 auto 1.25rem auto;
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    background: #f0fdf4;
+    border: 1px solid rgba(45, 134, 89, 0.25);
+    color: #2d8659;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(45, 134, 89, 0.08);
+}
+
+.activities-results-wrapper.is-loading .activities-loading {
+    display: flex;
+}
+
+.activities-results {
+    transition: opacity 0.2s ease;
+}
+
+.activities-results-wrapper.is-loading .activities-results {
+    opacity: 0.5;
+    pointer-events: none;
 }
 
 /* ===== ACTIVITIES GRID ===== */

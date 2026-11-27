@@ -10,12 +10,23 @@
 
 <!-- Activities Section -->
 <section class="activities-section">
-    <form method="GET" action="{{ route('activities.index') }}" class="search-container">
-        <input type="text" name="search" class="search-input" value="{{ request('search') }}" placeholder="Cari Kegiatan..." id="searchInput">
+    @php
+        $currentType = in_array($type ?? 'all', ['all', 'permanent', 'special'], true) ? ($type ?? 'all') : 'all';
+        $currentSearch = request('search');
+        $buildTabUrl = function (string $tabType) use ($currentSearch): string {
+            $params = ['type' => $tabType];
+            if ($currentSearch !== null && $currentSearch !== '') {
+                $params['search'] = $currentSearch;
+            }
+            return route('activities.index', $params);
+        };
+    @endphp
+    <form method="GET" action="{{ route('activities.index') }}" class="search-container" id="activitySearchForm">
+        <input type="text" name="search" class="search-input" value="{{ $currentSearch }}" placeholder="Cari Kegiatan..." id="searchInput">
         <span class="search-icon">
             <i class="fas fa-search"></i>
         </span>
-        <input type="hidden" name="type" value="{{ $type ?? 'all' }}">
+        <input type="hidden" name="type" id="activityTypeInput" value="{{ $currentType }}">
     </form>
 
     <div class="activities-container">
@@ -24,13 +35,20 @@
             <p>Jelajahi berbagai pameran dan acara khusus kami</p>
         </div>
         
-        <div class="activities-tabs">
-            <button class="tab-button {{ request('type', 'all') === 'all' ? 'active' : '' }}" data-tab="all" onclick="window.location.href='{{ route('activities.index', ['type' => 'all', 'search' => request('search')]) }}'">Semua</button>
-            <button class="tab-button {{ request('type') === 'permanent' ? 'active' : '' }}" data-tab="permanent" onclick="window.location.href='{{ route('activities.index', ['type' => 'permanent', 'search' => request('search')]) }}'">Pameran Tetap</button>
-            <button class="tab-button {{ request('type') === 'special' ? 'active' : '' }}" data-tab="temporary" onclick="window.location.href='{{ route('activities.index', ['type' => 'special', 'search' => request('search')]) }}'">Acara Khusus</button>
+        <div class="activities-tabs" aria-label="Filter jenis kegiatan">
+            <a href="{{ $buildTabUrl('all') }}" class="tab-button {{ $currentType === 'all' ? 'active' : '' }}" data-type="all" @if($currentType === 'all') aria-current="page" @endif>Semua</a>
+            <a href="{{ $buildTabUrl('permanent') }}" class="tab-button {{ $currentType === 'permanent' ? 'active' : '' }}" data-type="permanent" @if($currentType === 'permanent') aria-current="page" @endif>Pameran Tetap</a>
+            <a href="{{ $buildTabUrl('special') }}" class="tab-button {{ $currentType === 'special' ? 'active' : '' }}" data-type="special" @if($currentType === 'special') aria-current="page" @endif>Acara Khusus</a>
         </div>
-        
-        <div class="activities-grid">
+
+        <div class="activities-results-wrapper" id="activitiesResultsWrapper">
+            <div class="activities-loading" id="activitiesLoading" role="status" aria-live="polite">
+                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                <span>Memuat kegiatan...</span>
+            </div>
+
+            <div class="activities-results" id="activitiesResults">
+                <div class="activities-grid">
             @forelse($activities as $activity)
             @php
                 $isSpecial = $activity->type === 'special';
@@ -111,6 +129,8 @@
         </div>
         
         {{ $activities->appends(request()->query())->links('partials.user.pagination') }}
+            </div>
+        </div>
     </div>
 </section>
 

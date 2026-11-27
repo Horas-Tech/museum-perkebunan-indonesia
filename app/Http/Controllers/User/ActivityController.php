@@ -11,6 +11,9 @@ class ActivityController extends Controller
     public function index(Request $request)
     {
         $type = $request->get('type', 'all');
+        if (!in_array($type, ['all', 'permanent', 'special'], true)) {
+            $type = 'all';
+        }
         $query = Activity::where('status', 'active');
 
         if ($type === 'permanent') {
