@@ -66,6 +66,7 @@ class NewsController extends Controller
                     ]);
                 }
             }
+            $this->compactImagePositions($news);
 
             // Handle tags
             if ($request->filled('tags')) {
@@ -130,6 +131,9 @@ class NewsController extends Controller
                 }
             }
 
+            // Re-number remaining images before applying slot replacements/additions
+            $this->compactImagePositions($news);
+
             // Handle images
             for ($i = 1; $i <= 3; $i++) {
                 if ($request->hasFile("image_{$i}")) {
@@ -146,6 +150,9 @@ class NewsController extends Controller
                     ]);
                 }
             }
+
+            // Ensure final image positions have no gaps (1..N)
+            $this->compactImagePositions($news);
 
             // Handle tags
             if ($request->filled('tags')) {
@@ -190,5 +197,16 @@ class NewsController extends Controller
 
         return redirect()->route('admin.news.index')
             ->with('success', 'Berita berhasil dihapus.');
+    }
+
+    private function compactImagePositions(News $news): void
+    {
+        $remaining = $news->images()->orderBy('position')->orderBy('id')->get();
+        foreach ($remaining as $index => $image) {
+            $targetPosition = $index + 1;
+            if ((int) $image->position !== $targetPosition) {
+                $image->update(['position' => $targetPosition]);
+            }
+        }
     }
 }

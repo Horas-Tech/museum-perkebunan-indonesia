@@ -329,35 +329,20 @@
                 addImageBtn.style.display = getImageCount() >= 3 ? 'none' : '';
             }
 
-            function getNextAvailablePosition() {
-                const used = Array.from(imageContainer.querySelectorAll('.image-upload-container'))
-                    .map(c => parseInt(c.getAttribute('data-position') || '0', 10));
-                for (let pos = 1; pos <= 3; pos++) {
-                    if (!used.includes(pos)) return pos;
-                }
-                return getImageCount() + 1;
-            }
-
             function updateImageLabels() {
-                const usedPositions = new Set();
                 imageContainer.querySelectorAll('.image-upload-container').forEach((c, i) => {
-                    let pos = parseInt(c.getAttribute('data-position') || '0', 10);
-                    if (!pos || pos < 1 || pos > 3 || usedPositions.has(pos)) {
-                        for (let candidate = 1; candidate <= 3; candidate++) {
-                            if (!usedPositions.has(candidate)) {
-                                pos = candidate;
-                                break;
-                            }
-                        }
-                    }
-                    usedPositions.add(pos);
+                    const pos = i + 1;
                     c.setAttribute('data-position', String(pos));
 
                     const label = c.querySelector('.image-label');
-                    if (label) label.innerHTML = `<i class="fas fa-image"></i> Gambar ${i + 1}`;
+                    if (label) {
+                        label.innerHTML = `<i class="fas fa-image"></i> Gambar ${pos}${pos === 1 ? ' (Utama)' : ''}`;
+                    }
 
                     const fileInput = c.querySelector('input[type="file"]');
-                    if (fileInput) fileInput.name = `image_${pos}`;
+                    if (fileInput) {
+                        fileInput.name = `image_${pos}`;
+                    }
                 });
             }
 
@@ -410,14 +395,13 @@
 
             addImageBtn.addEventListener('click', function () {
                 if (getImageCount() >= 3) return;
-                const idx = getImageCount() + 1;
-                const pos = getNextAvailablePosition();
+                const pos = getImageCount() + 1;
                 const wrapper = document.createElement('div');
                 wrapper.className = 'image-upload-container';
                 wrapper.setAttribute('data-position', String(pos));
                 wrapper.innerHTML = `
                     <div class="image-upload-header">
-                        <span class="image-label"><i class="fas fa-image"></i> Gambar ${idx}</span>
+                        <span class="image-label"><i class="fas fa-image"></i> Gambar ${pos}${pos === 1 ? ' (Utama)' : ''}</span>
                         <button type="button" class="remove-image-btn" title="Hapus Gambar">
                             <i class="fas fa-times"></i>
                         </button>

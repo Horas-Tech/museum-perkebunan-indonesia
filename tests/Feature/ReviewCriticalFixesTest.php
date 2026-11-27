@@ -1,0 +1,71 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\News;
+use App\Models\NewsImage;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ReviewCriticalFixesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_deleting_first_news_image_promotes_remaining_image_to_position_one_and_preserves_new_uploads(): void
+    {
+        Storage::fake('public');
+        $owner = User::factory()->create(['role' => 'owner']);
+
+        $news = News::create([
+            'title' => 'Berita Gambar Uji',
+            'slug' => 'berita-gambar-uji',
+            'author' => 'Penulis Uji',
+            'content' => 'Isi berita untuk pengujian urutan gambar.',
+        ]);
+
+        $firstImage = NewsImage::create([
+            'news_id' => $news->id,
+            'image' => UploadedFile::fake()->image('first.jpg')->store('news', 'public'),
+            'position' => 1,
+        ]);
+        $secondImage = NewsImage::create([
+            'news_id' => $news->id,
+            'image' => UploadedFile::fake()->image('second.jpg')->store('news', 'public'),
+            'position' => 2,
+        ]);
+
+        $this->actingAs($owner)->put(route('admin.news.update', $news), [
+            'title' => 'Berita Gambar Uji',
+            'author' => 'Penulis Uji',
+            'content' => 'Isi berita untuk pengujian urutan gambar.',
+            'tags' => 'Sejarah',
+            'delete_image_ids' => [$firstImage->id],
+            'image_2' => UploadedFile::fake()->image('third.jpg'),
+        ])->assertRedirect(route('admin.news.index'));
+
+        $this->assertDatabaseMissing('news_images', ['id' => $firstImage->id]);
+        $this->assertSame(1, (int) $secondImage->fresh()->position);
+        $this->assertSame(2, $news->images()->count());
+        $this->assertNotNull($news->images()->where('position', 2)->first());
+    }
+
+    public function test_creating_news_with_only_second_image_slot_populates_position_one(): void
+    {
+        Storage::fake('public');
+        $owner = User::factory()->create(['role' => 'owner']);
+
+        $this->actingAs($owner)->post(route('admin.news.store'), [
+            'title' => 'Berita Slot Kedua',
+            'author' => 'Penulis Uji',
+            'content' => 'Konten berita baru.',
+            'tags' => 'Koleksi',
+            'image_2' => UploadedFile::fake()->image('slot2.jpg'),
+        ])->assertRedirect(route('admin.news.index'));
+
+        $created = News::where('title', 'Berita Slot Kedua')->firstOrFail();
+        $this->assertNotNull($created->images()->where('position', 1)->first());
+    }
+}

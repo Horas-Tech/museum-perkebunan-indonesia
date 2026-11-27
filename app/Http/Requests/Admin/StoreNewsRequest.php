@@ -53,6 +53,19 @@ class StoreNewsRequest extends FormRequest
                 }
             }
         }
+
+        // Compact uploaded image slots on create so leaving an earlier slot blank
+        // or deleting slot 1 still populates image_1 sequentially.
+        $uploaded = [];
+        foreach ([1, 2, 3] as $pos) {
+            if ($this->hasFile("image_{$pos}")) {
+                $uploaded[] = $this->file("image_{$pos}");
+                $this->files->remove("image_{$pos}");
+            }
+        }
+        foreach ($uploaded as $idx => $file) {
+            $this->files->set('image_' . ($idx + 1), $file);
+        }
     }
 
     public function rules(): array
