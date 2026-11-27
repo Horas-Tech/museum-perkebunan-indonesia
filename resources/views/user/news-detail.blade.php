@@ -119,7 +119,7 @@
                 @endif
 
                 <div class="news-share">
-                    <span class="news-share__label">Bagikan artikel (<span id="share-count">{{ $news->share_count }}</span>x):</span>
+                    <span class="news-share__label">Bagikan artikel:</span>
                     <div class="news-share__buttons">
                         <button type="button" onclick="shareNews('whatsapp')" class="social-share" aria-label="Bagikan ke WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></button>
                         <button type="button" onclick="shareNews('facebook')" class="social-share" aria-label="Bagikan ke Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></button>
@@ -198,10 +198,12 @@ function shareNews(platform) {
     })
     .then(res => res.json())
     .then(data => {
-        if (data.success) {
-            document.getElementById('share-count').textContent = data.new_count;
+        const shareCountEl = document.getElementById('share-count');
+        if (data.success && shareCountEl) {
+            shareCountEl.textContent = data.new_count;
         }
-    });
+    })
+    .catch(() => {});
 }
 </script>
 @vite('resources/js/musperin-user-news-detail.js')
