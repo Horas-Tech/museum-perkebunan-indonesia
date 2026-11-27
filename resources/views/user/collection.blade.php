@@ -1,8 +1,5 @@
 @extends('layouts.user')
 @section('title', 'Koleksi - Museum Perkebunan Indonesia')
-@push('styles')
-@vite('resources/css/musperin-user-collection.css')
-@endpush
 
 @section('content')
 @php
@@ -51,7 +48,7 @@
                 <option value="popular" {{ $activeSort === 'popular' ? 'selected' : '' }}>Terpopuler</option>
             </select>
 
-            <button type="submit" class="m-btn m-btn--primary m-btn--sm collection-toolbar__submit">
+            <button type="submit" class="m-btn m-btn--primary m-btn--sm collection-toolbar__submit max-575:flex-auto">
                 <i class="fas fa-search" aria-hidden="true"></i>
                 <span>Cari</span>
             </button>
@@ -65,7 +62,7 @@
         </form>
 
         {{-- Grid Koleksi (4 / 3 / 2 / 1 kolom) --}}
-        <div class="collection-grid">
+        <div class="collection-grid grid grid-cols-[repeat(4,minmax(0,1fr))] max-1199:grid-cols-[repeat(3,minmax(0,1fr))] max-991:grid-cols-[repeat(2,minmax(0,1fr))] max-575:grid-cols-1 gap-[24px]">
             @forelse($collections as $collection)
                 @php
                     $isNewBadge = $loop->first
@@ -96,7 +93,7 @@
 
                     <div class="m-card__body">
                         <div class="m-card__meta">
-                            <span class="m-card__meta-item collection-card__date">
+                            <span class="m-card__meta-item collection-card__date whitespace-nowrap">
                                 <i class="far fa-calendar-alt" aria-hidden="true"></i>
                                 Ditambahkan {{ $collection->created_at->translatedFormat('d M Y') }}
                             </span>
