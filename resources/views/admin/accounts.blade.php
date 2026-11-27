@@ -81,8 +81,9 @@
                                     @endif
                                     @if($account->id !== auth()->id() && $canManageAccount)
                                         <form action="{{ route('admin.accounts.destroy', $account) }}" method="POST"
+                                            class="delete-account-form"
                                             style="display:inline;"
-                                            onsubmit="return confirm('Yakin hapus akun {{ $account->username }}?')">
+                                            data-confirm="Yakin hapus akun {{ $account->username }}?">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-delete">
                                                 <i class="fas fa-trash"></i> Hapus
@@ -198,3 +199,18 @@
 
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.delete-account-form').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    const message = this.getAttribute('data-confirm');
+                    if (message && !window.confirm(message)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush
