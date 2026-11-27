@@ -19,6 +19,9 @@
 /storage/*.key
 /storage/pail
 /vendor
+/database/visual_testing.sqlite
+/tests/visual/current
+/tests/visual/diffs
 Homestead.json
 Homestead.yaml
 Thumbs.db
