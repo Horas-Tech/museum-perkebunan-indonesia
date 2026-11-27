@@ -22,17 +22,33 @@ document.addEventListener('DOMContentLoaded', function() {
             const captionText = this.nextElementSibling ? this.nextElementSibling.textContent : '';
             const modal = document.createElement('div');
             modal.className = 'image-modal';
-            modal.innerHTML = `
-                <div class="modal-content">
-                    <img src="${this.src}" alt="${this.alt}">
-                    ${captionText ? `<div class="modal-caption">${captionText}</div>` : ''}
-                    <button class="modal-close">&times;</button>
-                </div>
-            `;
+
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+
+            const modalImg = document.createElement('img');
+            modalImg.src = this.src;
+            modalImg.alt = this.alt;
+            modalContent.appendChild(modalImg);
+
+            if (captionText) {
+                const captionEl = document.createElement('div');
+                captionEl.className = 'modal-caption';
+                captionEl.textContent = captionText;
+                modalContent.appendChild(captionEl);
+            }
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'modal-close';
+            closeBtn.textContent = '\u00D7';
+            modalContent.appendChild(closeBtn);
+
+            modal.appendChild(modalContent);
             document.body.appendChild(modal);
             
             // Close modal on close button
-            modal.querySelector('.modal-close').addEventListener('click', function() {
+            closeBtn.addEventListener('click', function() {
                 modal.remove();
             });
             

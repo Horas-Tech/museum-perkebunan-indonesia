@@ -366,7 +366,20 @@
                 const item = document.createElement('div');
                 item.className = 'feature-item';
                 item.setAttribute('data-feature', text);
-                item.innerHTML = `${text} <button type="button" class="remove-feature" onclick="removeFeatureItem(this)"><i class="fas fa-times"></i></button>`;
+                item.appendChild(document.createTextNode(text + ' '));
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'remove-feature';
+                removeBtn.addEventListener('click', function () {
+                    window.removeFeatureItem(this);
+                });
+
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-times';
+                removeBtn.appendChild(icon);
+
+                item.appendChild(removeBtn);
                 featureList.appendChild(item);
 
                 featureField.value = '';

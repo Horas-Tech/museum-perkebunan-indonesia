@@ -299,7 +299,23 @@
                 const item = document.createElement('div');
                 item.className = 'tag-item';
                 item.setAttribute('data-tag', text);
-                item.innerHTML = `<span>${text}</span><button type="button" class="tag-remove" onclick="removeTagItem(this)"><i class="fas fa-times"></i></button>`;
+
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = text;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'tag-remove';
+                removeBtn.addEventListener('click', function () {
+                    window.removeTagItem(this);
+                });
+
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-times';
+                removeBtn.appendChild(icon);
+
+                item.appendChild(labelSpan);
+                item.appendChild(removeBtn);
                 tagsDisplay.appendChild(item);
                 tagsInput.value = '';
                 syncTagsInput();
