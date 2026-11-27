@@ -1,0 +1,129 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source "../views/**/*.blade.php";
+@source "../js/**/*.js";
+@source "../../public/js/**/*.js";
+
+/* Exact desktop-first inclusive breakpoints matching legacy @media rules pixel-for-pixel */
+@custom-variant max-1199 (@media (max-width: 1199px));
+@custom-variant max-1180 (@media (max-width: 1180px));
+@custom-variant max-1100 (@media (max-width: 1100px));
+@custom-variant max-992  (@media (max-width: 992px));
+@custom-variant max-991  (@media (max-width: 991px));
+@custom-variant max-960  (@media (max-width: 960px));
+@custom-variant max-900  (@media (max-width: 900px));
+@custom-variant max-768  (@media (max-width: 768px));
+@custom-variant max-720  (@media (max-width: 720px));
+@custom-variant max-640  (@media (max-width: 640px));
+@custom-variant max-576  (@media (max-width: 576px));
+@custom-variant max-575  (@media (max-width: 575px));
+@custom-variant max-560  (@media (max-width: 560px));
+@custom-variant max-520  (@media (max-width: 520px));
+@custom-variant max-480  (@media (max-width: 480px));
+@custom-variant max-420  (@media (max-width: 420px));
+@custom-variant nav-mid  (@media (max-width: 1120px) and (min-width: 993px));
+
+@theme {
+    /* Breakpoints */
+    --breakpoint-sm: 576px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 992px;
+    --breakpoint-xl: 1200px;
+
+    /* Public Brand Palette */
+    --color-primary: #2E7D32;
+    --color-primary-dark: #1B5E20;
+    --color-primary-soft: #E8F5E9;
+    --color-accent: #C8893B;
+    --color-accent-dark: #9B6420;
+    --color-accent-soft: #F6EBDD;
+    --color-bg: #FAF8F3;
+    --color-surface: #FFFFFF;
+    --color-text: #1F2937;
+    --color-text-muted: #6B7280;
+    --color-border: #E5E7EB;
+
+    /* Admin Brand & Semantic Palette */
+    --color-adm-primary: #2E7D32;
+    --color-adm-primary-dark: #1B5E20;
+    --color-adm-primary-deep: #143322;
+    --color-adm-primary-soft: #E8F5E9;
+    --color-adm-primary-tint: #F2F9F3;
+    --color-adm-primary-border: #C8E6C9;
+    --color-adm-accent: #C8893B;
+    --color-adm-accent-dark: #A66E28;
+    --color-adm-accent-soft: #FBF3E7;
+    --color-adm-accent-border: #EDD5B2;
+    --color-adm-bg: #F5F6F2;
+    --color-adm-surface: #FFFFFF;
+    --color-adm-surface-subtle: #F9FAF7;
+    --color-adm-surface-muted: #EFF1EC;
+    --color-adm-border: #E3E7E1;
+    --color-adm-border-strong: #CDD4CB;
+    --color-adm-text: #1A241E;
+    --color-adm-text-secondary: #435249;
+    --color-adm-text-muted: #66756C;
+    --color-adm-text-light: #8C9A91;
+    --color-adm-success: #166534;
+    --color-adm-success-bg: #ECFDF3;
+    --color-adm-success-border: #BBF7D0;
+    --color-adm-info: #1D4ED8;
+    --color-adm-info-bg: #EFF6FF;
+    --color-adm-info-border: #BFDBFE;
+    --color-adm-warning: #B45309;
+    --color-adm-warning-bg: #FFFBEB;
+    --color-adm-warning-border: #FDE68A;
+    --color-adm-danger: #B91C1C;
+    --color-adm-danger-solid: #DC2626;
+    --color-adm-danger-bg: #FEF2F2;
+    --color-adm-danger-border: #FECACA;
+    --color-adm-sidebar-bg: #143322;
+    --color-adm-sidebar-bg-end: #1B4332;
+    --color-adm-sidebar-text: #D7E7DD;
+    --color-adm-sidebar-muted: #8FB19D;
+    --color-adm-sidebar-hover: rgba(255, 255, 255, 0.08);
+    --color-adm-sidebar-active: rgba(255, 255, 255, 0.14);
+    --color-adm-sidebar-border: rgba(255, 255, 255, 0.1);
+
+    /* Login Palette */
+    --color-login-primary: #2E7D32;
+    --color-login-primary-dark: #1B5E20;
+    --color-login-deep: #143322;
+    --color-login-accent: #C8893B;
+    --color-login-bg: #F6F5F0;
+    --color-login-surface: #FFFFFF;
+    --color-login-text: #1A241E;
+    --color-login-muted: #66756C;
+    --color-login-border: #DCE2DA;
+
+    /* Font Families */
+    --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-body: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-adm-sans: 'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-adm-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+    /* Shadows */
+    --shadow-card: 0 2px 10px rgba(31, 41, 55, 0.06), 0 1px 2px rgba(31, 41, 55, 0.04);
+    --shadow-hover: 0 12px 28px rgba(31, 41, 55, 0.12), 0 4px 10px rgba(31, 41, 55, 0.05);
+    --shadow-adm-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+    --shadow-adm-sm: 0 1px 3px rgba(17, 24, 39, 0.05), 0 4px 12px rgba(17, 24, 39, 0.03);
+    --shadow-adm-md: 0 4px 12px rgba(17, 24, 39, 0.06), 0 12px 28px rgba(17, 24, 39, 0.05);
+    --shadow-adm-lg: 0 14px 36px rgba(17, 24, 39, 0.12);
+    --shadow-adm-focus: 0 0 0 3px rgba(46, 125, 50, 0.18);
+
+    /* Radii */
+    --radius-card: 16px;
+    --radius-pill: 9999px;
+    --radius-adm-xs: 6px;
+    --radius-adm-sm: 8px;
+    --radius-adm-md: 12px;
+    --radius-adm-lg: 16px;
+    --radius-adm-xl: 20px;
+    --radius-adm-pill: 999px;
+
+    /* Easing & Animations */
+    --ease-adm: cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-adm-fade-in: admFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
