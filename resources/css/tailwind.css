@@ -263,3 +263,257 @@
         }
     }
 }
+
+@layer components {
+    /* Public Shared Primitives (also referenced by JS dynamic DOM builders in activity.js & profile.js) */
+    .m-container {
+        @apply w-full max-w-[var(--container-max)] mx-auto px-[var(--container-pad)];
+    }
+
+    .m-section {
+        @apply py-[var(--section-gap)];
+    }
+
+    .m-section--tight-top {
+        @apply pt-[40px];
+    }
+
+    .m-section--surface {
+        @apply bg-surface border-t border-t-border border-b border-b-border;
+    }
+
+    .m-prose {
+        @apply max-w-[70ch];
+    }
+
+    /* Buttons — Single Consistent Geometry */
+    .m-btn {
+        @apply inline-flex items-center justify-center gap-[8px] min-h-[44px] px-[20px] py-[10px] rounded-[8px] border border-transparent font-body text-[0.875rem] font-semibold leading-[1.25] cursor-pointer no-underline whitespace-nowrap [transition:background-color_0.22s_ease,border-color_0.22s_ease,color_0.22s_ease,transform_0.22s_ease,box-shadow_0.22s_ease];
+    }
+
+    .m-btn:hover {
+        @apply [transform:translateY(-1px)];
+    }
+
+    .m-btn--sm {
+        @apply min-h-[38px] px-[14px] py-[8px];
+    }
+
+    .m-btn--primary {
+        @apply bg-primary text-surface border-primary;
+    }
+
+    .m-btn--primary:hover {
+        @apply bg-primary-dark border-primary-dark text-surface;
+    }
+
+    .m-btn--accent {
+        @apply bg-accent text-surface border-accent;
+    }
+
+    .m-btn--accent:hover {
+        @apply bg-accent-dark border-accent-dark text-surface;
+    }
+
+    .m-btn--outline {
+        @apply bg-surface text-primary-dark border-border;
+    }
+
+    .m-btn--outline:hover {
+        @apply bg-primary-soft border-primary text-primary-dark;
+    }
+
+    .m-btn--light-outline {
+        @apply bg-[rgba(255,255,255,0.12)] text-surface border-[rgba(255,255,255,0.72)];
+    }
+
+    .m-btn--light-outline:hover {
+        @apply bg-surface border-surface text-primary-dark;
+    }
+
+    /* Badges & Chips — Single Pill Component (also created dynamically by activity.js) */
+    .m-badge {
+        @apply inline-flex items-center gap-[5px] px-[10px] py-[4px] rounded-[9999px] font-body text-[0.75rem] font-semibold leading-[1.3] tracking-[0.01em] whitespace-nowrap;
+    }
+
+    .m-badge--primary-soft {
+        @apply bg-primary-soft text-primary-dark;
+    }
+
+    .m-badge--accent-soft {
+        @apply bg-accent-soft text-accent-dark;
+    }
+
+    .m-badge--primary {
+        @apply bg-primary text-surface;
+    }
+
+    .m-badge--accent {
+        @apply bg-accent-dark text-surface;
+    }
+
+    .m-badge--surface {
+        @apply bg-[rgba(255,255,255,0.94)] text-primary-dark border border-[rgba(31,41,55,0.08)];
+    }
+
+    .m-badge--muted {
+        @apply bg-[#F3F4F6] text-[#4B5563];
+    }
+
+    /* Unified Base Card */
+    .m-card {
+        @apply relative flex flex-col h-full bg-surface border border-border rounded-[16px] [box-shadow:var(--shadow-card)] overflow-hidden [transition:transform_0.22s_ease,box-shadow_0.22s_ease,border-color_0.22s_ease];
+    }
+
+    .m-card:hover {
+        @apply [transform:translateY(-3px)] [box-shadow:var(--shadow-hover)] border-[#D1D5DB];
+    }
+
+    .m-card__media {
+        @apply relative aspect-[4/3] w-full overflow-hidden bg-primary-soft shrink-0;
+    }
+
+    .m-card__media img {
+        @apply w-full h-full object-cover block [transition:transform_0.35s_ease];
+    }
+
+    .m-card:hover .m-card__media img {
+        @apply [transform:scale(1.03)];
+    }
+
+    .m-card__badges-top {
+        @apply absolute top-[12px] left-[12px] right-[12px] flex items-start justify-between gap-[8px] pointer-events-none z-[2];
+    }
+
+    .m-card__body {
+        @apply flex flex-col flex-auto p-[20px] gap-[10px];
+    }
+
+    .m-card__meta {
+        @apply flex flex-wrap items-center gap-y-[6px] gap-x-[14px] text-[0.875rem]/[1.25rem] text-text-muted;
+    }
+
+    .m-card__meta-item {
+        @apply inline-flex items-center gap-[6px] whitespace-nowrap;
+    }
+
+    .m-card__meta-item i {
+        @apply text-primary text-[0.85em];
+    }
+
+    .m-card__title {
+        @apply m-0 font-heading text-[1.25rem]/[1.75rem] text-text overflow-hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .m-card__desc {
+        @apply m-0 text-[0.875rem]/[1.625rem] text-text-muted overflow-hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+
+    .m-card__footer {
+        @apply mt-auto pt-[12px] border-t border-t-border flex items-center justify-between gap-[12px];
+    }
+
+    .m-card__link {
+        @apply inline-flex items-center gap-[6px] text-[0.875rem] font-semibold text-primary;
+    }
+
+    .m-card__link:hover {
+        @apply text-primary-dark;
+    }
+
+    .m-card__link--stretched::after {
+        content: '';
+        @apply absolute inset-0 z-[1];
+    }
+
+    .m-card__actions-interactive {
+        @apply relative z-[2];
+    }
+
+    /* Filter Toolbar & Inputs */
+    .m-toolbar {
+        @apply flex flex-wrap items-center gap-[12px] mb-[32px] p-[16px] bg-surface border border-border rounded-[16px] [box-shadow:var(--shadow-card)];
+    }
+
+    .m-search-field {
+        @apply relative flex-[1_1_260px] min-w-0;
+    }
+
+    .m-search-field__icon {
+        @apply absolute left-[14px] top-[50%] [transform:translateY(-50%)] text-text-muted text-[0.9rem] pointer-events-none;
+    }
+
+    .m-input,
+    .m-select {
+        @apply w-full min-h-[44px] px-[14px] py-[10px] border border-border rounded-[8px] bg-surface text-text font-body text-[0.875rem]/[1.4] [transition:border-color_0.22s_ease,box-shadow_0.22s_ease];
+    }
+
+    .m-search-field .m-input {
+        @apply pl-[40px];
+    }
+
+    .m-select {
+        @apply w-auto min-w-[170px] cursor-pointer max-640:flex-[1_1_100%] max-640:w-full;
+    }
+
+    .m-input:focus,
+    .m-select:focus {
+        @apply border-primary [box-shadow:0_0_0_3px_var(--color-primary-soft)] outline-none;
+    }
+
+    /* Segmented Control & Filter Chips */
+    .m-segmented {
+        @apply inline-flex flex-wrap items-center gap-[4px] p-[4px] bg-bg border border-border rounded-[12px] max-640:w-full;
+    }
+
+    .m-segmented__item {
+        @apply inline-flex items-center justify-center min-h-[38px] px-[16px] py-[8px] rounded-[8px] text-[0.875rem] font-semibold text-text-muted no-underline [transition:background-color_0.22s_ease,color_0.22s_ease] max-640:flex-auto max-640:px-[10px] max-640:py-[8px] max-640:text-[0.8125rem];
+    }
+
+    .m-segmented__item:hover {
+        @apply text-primary-dark bg-primary-soft;
+    }
+
+    .m-segmented__item.active {
+        @apply bg-primary text-surface;
+    }
+
+    .m-chip-bar {
+        @apply flex flex-wrap items-center gap-[8px];
+    }
+
+    .m-filter-chip {
+        @apply inline-flex items-center min-h-[34px] px-[12px] py-[4px] rounded-[9999px] border border-border bg-surface text-text text-[0.75rem] font-semibold no-underline [transition:all_0.22s_ease];
+    }
+
+    .m-filter-chip:hover {
+        @apply border-primary bg-primary-soft text-primary-dark;
+    }
+
+    .m-filter-chip.active {
+        @apply border-primary bg-primary text-surface;
+    }
+
+    /* Empty State */
+    .m-empty-state {
+        @apply col-span-full bg-surface border border-dashed border-border rounded-[16px] px-[24px] py-[48px] text-center;
+    }
+
+    .m-empty-state__icon {
+        @apply w-[56px] h-[56px] mx-auto mb-[16px] rounded-[50%] bg-primary-soft text-primary flex items-center justify-center text-[1.4rem];
+    }
+
+    .m-empty-state__title {
+        @apply m-0 mb-[8px] text-[1.25rem] text-text;
+    }
+
+    .m-empty-state__desc {
+        @apply mt-0 mx-auto mb-[20px] max-w-[46ch] text-text-muted text-[0.875rem];
+    }
+}
