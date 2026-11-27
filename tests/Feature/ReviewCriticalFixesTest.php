@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Activity;
 use App\Models\News;
 use App\Models\NewsImage;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -95,5 +96,29 @@ class ReviewCriticalFixesTest extends TestCase
             ->get(route('admin.activities.index'))
             ->assertOk()
             ->assertSee('17/08/2026 s.d. 20/08/2026');
+    }
+
+    public function test_news_with_symbol_only_title_generates_fallback_slug_and_skips_empty_slug_tags(): void
+    {
+        Storage::fake('public');
+        $owner = User::factory()->create(['role' => 'owner']);
+
+        $this->actingAs($owner)->post(route('admin.news.store'), [
+            'title' => '+++',
+            'author' => 'Penulis Uji',
+            'content' => 'Konten berita simbol.',
+            'tags' => '+++, ???, Sejarah Perkebunan',
+            'image_1' => UploadedFile::fake()->image('hero.jpg'),
+        ])->assertRedirect(route('admin.news.index'));
+
+        $news = News::where('title', '+++')->firstOrFail();
+        $this->assertNotSame('', $news->slug);
+        $this->assertStringStartsWith('berita-', $news->slug);
+        $this->assertFalse(Tag::where('slug', '')->exists());
+        $this->assertSame(['Sejarah Perkebunan'], $news->tags()->pluck('name')->all());
+
+        $this->get(route('news.show', $news->slug))
+            ->assertOk()
+            ->assertSee('Konten berita simbol.');
     }
 }

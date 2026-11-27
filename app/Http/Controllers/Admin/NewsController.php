@@ -39,8 +39,11 @@ class NewsController extends Controller
         $validated = $request->validated();
 
         DB::transaction(function () use ($request, $validated) {
-            // Generate unique slug with collision check
+            // Generate unique slug with collision check and non-empty fallback
             $baseSlug = Str::slug($validated['title']);
+            if ($baseSlug === '') {
+                $baseSlug = 'berita-' . Str::lower(Str::random(6));
+            }
             $slug = $baseSlug;
             $counter = 1;
             while (News::withTrashed()->where('slug', $slug)->exists()) {
@@ -73,14 +76,16 @@ class NewsController extends Controller
                 $tagNames = array_map('trim', explode(',', $request->tags));
                 $tagIds = [];
                 foreach ($tagNames as $name) {
-                    if (empty($name)) continue;
+                    if ($name === '') continue;
+                    $tagSlug = Str::slug($name);
+                    if ($tagSlug === '') continue;
                     $tag = Tag::firstOrCreate(
-                        ['slug' => Str::slug($name)],
+                        ['slug' => $tagSlug],
                         ['name' => $name]
                     );
                     $tagIds[] = $tag->id;
                 }
-                $news->tags()->sync($tagIds);
+                $news->tags()->sync(array_values(array_unique($tagIds)));
             }
 
             // Handle subsections
@@ -159,14 +164,16 @@ class NewsController extends Controller
                 $tagNames = array_map('trim', explode(',', $request->tags));
                 $tagIds = [];
                 foreach ($tagNames as $name) {
-                    if (empty($name)) continue;
+                    if ($name === '') continue;
+                    $tagSlug = Str::slug($name);
+                    if ($tagSlug === '') continue;
                     $tag = Tag::firstOrCreate(
-                        ['slug' => Str::slug($name)],
+                        ['slug' => $tagSlug],
                         ['name' => $name]
                     );
                     $tagIds[] = $tag->id;
                 }
-                $news->tags()->sync($tagIds);
+                $news->tags()->sync(array_values(array_unique($tagIds)));
             } else {
                 $news->tags()->detach();
             }
