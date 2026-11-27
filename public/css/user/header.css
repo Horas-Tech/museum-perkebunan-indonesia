@@ -29,8 +29,12 @@
     gap: 12px;
     color: var(--color-surface);
     text-decoration: none;
-    flex-shrink: 0;
+    flex-shrink: 1;
     min-width: 0;
+}
+
+.site-brand picture {
+    flex-shrink: 0;
 }
 
 .site-brand:hover {
@@ -158,11 +162,13 @@
     z-index: 1090;
     background-color: rgba(17, 24, 39, 0.55);
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.25s ease;
 }
 
 .site-nav-backdrop.is-visible {
     opacity: 1;
+    pointer-events: auto;
 }
 
 /* Compact desktop spacing */
@@ -214,6 +220,7 @@
     .site-nav.is-open {
         transform: translateX(0);
         visibility: visible;
+        transition: transform 0.26s ease;
     }
 
     .site-nav__mobile-head {

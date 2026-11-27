@@ -14,12 +14,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (backdrop) {
             backdrop.hidden = false;
-            requestAnimationFrame(() => backdrop.classList.add('is-visible'));
         }
 
-        if (closeBtn) {
-            closeBtn.focus();
-        }
+        requestAnimationFrame(() => {
+            if (!nav.classList.contains('is-open')) return;
+            if (backdrop) backdrop.classList.add('is-visible');
+            if (closeBtn) closeBtn.focus();
+        });
     }
 
     function closeMenu(returnFocus) {
@@ -69,8 +70,29 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        if (!nav.classList.contains('is-open')) return;
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
             closeMenu(true);
+            return;
+        }
+
+        if (e.key !== 'Tab') return;
+
+        const focusable = nav.querySelectorAll('a[href], button:not([disabled])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+
+        if (e.shiftKey) {
+            if (active === first || !nav.contains(active)) {
+                e.preventDefault();
+                last.focus();
+            }
+        } else if (active === last || !nav.contains(active)) {
+            e.preventDefault();
+            first.focus();
         }
     });
 

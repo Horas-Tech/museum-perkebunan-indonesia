@@ -11,7 +11,7 @@
         <div class="header">
             <h1><i class="fas fa-images"></i> Manajemen Carousel</h1>
             <div class="desc-soft">
-                Kelola gambar carousel <span class="hilite">halaman website museum</span>.<br>
+                Kelola gambar <span class="hilite">Banner Carousel Beranda</span>.<br>
                 Pastikan hanya <b>gambar terbaik</b> yang tampil.
             </div>
         </div>
@@ -26,7 +26,7 @@
                     <div class="info-main">
                         <b>MAKSIMAL 3 GAMBAR</b>
                         <span class="info-dot"></span>
-                        <b>RASIO 5:1</b> <span class="hint">(contoh: 1500x300px)</span>
+                        <b>RASIO 5:1</b> <span class="hint">(disarankan 2000×400 px)</span>
                         <span class="info-dot"></span>
                         <b>MAKS SIZE 5MB</b>
                     </div>
@@ -42,7 +42,7 @@
             {{-- Carousel Upload Wrapper --}}
             <div class="carousel-upload-wrapper">
                 <h2 class="carousel-title"><i class="fas fa-upload"></i> Input Gambar Carousel</h2>
-                <div class="carousel-desc">Unggah gambar untuk carousel halaman website.</div>
+                <div class="carousel-desc">Unggah gambar banner carousel yang akan tampil di Beranda.</div>
 
                 {{-- Slot Container --}}
                 <div id="carouselFlex">
@@ -81,9 +81,21 @@
                     @endif
                 </div>
 
-                {{-- Shared file input (hidden, dipakai untuk add & replace) --}}
-                <input type="file" class="file-input" id="carouselInput" accept="image/jpeg,image/png,image/webp"
-                    style="display:none;">
+                {{-- Shared editor for add and replace; preview before submitting either form. --}}
+                <div id="carouselEditor" class="carousel-editor" hidden>
+                    <label for="carouselInput">Gambar Banner Carousel</label>
+                    <input type="file" class="file-input" id="carouselInput" accept="image/jpeg,image/png,image/webp"
+                        aria-describedby="carouselImageHelp">
+                    <p id="carouselImageHelp" class="carousel-image-help">Ukuran disarankan 2000×400 px (rasio 5:1). Gambar dengan rasio lain akan dipotong otomatis. Letakkan teks penting di tengah gambar.</p>
+                    <p>Preview Banner (rasio 5:1):</p>
+                    <div class="carousel-hero-preview">
+                        <img id="carouselPreviewImage" alt="Preview gambar banner carousel" hidden>
+                    </div>
+                    <div class="carousel-editor__actions">
+                        <button id="saveCarouselBtn" type="button" class="btn btn-save" disabled>Simpan</button>
+                        <button id="cancelCarouselBtn" type="button" class="btn btn-cancel">Batal</button>
+                    </div>
+                </div>
 
                 {{-- Hidden Forms untuk submit per aksi --}}
                 <form id="storeForm" action="{{ route('admin.carousels.store') }}" method="POST"
@@ -154,6 +166,39 @@
             const storeForm = document.getElementById('storeForm');
             const storeFileInput = document.getElementById('storeFileInput');
             const storeSortOrder = document.getElementById('storeSortOrder');
+            const editor = document.getElementById('carouselEditor');
+            const previewImage = document.getElementById('carouselPreviewImage');
+            const saveBtn = document.getElementById('saveCarouselBtn');
+            let previewUrl = null;
+            let editorTrigger = null;
+
+            function clearPreview() {
+                previewImage.removeAttribute('src');
+                previewImage.hidden = true;
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+                saveBtn.disabled = true;
+            }
+
+            function openEditor(trigger, image = null) {
+                editorTrigger = trigger;
+                clearPreview();
+                fileInput.value = '';
+                if (image) {
+                    previewImage.src = image;
+                    previewImage.hidden = false;
+                }
+                editor.hidden = false;
+                editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                fileInput.click();
+            }
+
+            document.getElementById('cancelCarouselBtn').addEventListener('click', function () {
+                clearPreview();
+                fileInput.value = '';
+                editor.hidden = true;
+                if (editorTrigger) editorTrigger.focus();
+            });
 
             // State sementara: nyimpen aksi yg sedang dipilih sebelum file dipilih
             let currentAction = null; // 'add' atau 'replace'
@@ -186,8 +231,7 @@
                 slot.addEventListener('click', function () {
                     currentAction = 'add';
                     currentSlot = this.dataset.slot;
-                    fileInput.value = '';
-                    fileInput.click();
+                    openEditor(this);
                 });
             });
 
@@ -197,8 +241,7 @@
                     e.stopPropagation();
                     currentAction = 'replace';
                     currentId = this.dataset.id;
-                    fileInput.value = '';
-                    fileInput.click();
+                    openEditor(this, this.closest('.carousel-slot').querySelector('img').src);
                 });
             });
 
@@ -247,14 +290,25 @@
                 });
             });
 
-            // 5. Saat file dipilih → validasi dulu, lalu submit form yang sesuai
+            // 5. Preview the selected file; saving is an explicit action.
             fileInput.addEventListener('change', function (e) {
+                clearPreview();
                 const file = e.target.files[0];
                 if (!file) return;
                 if (!validateFile(file)) {
                     this.value = '';
                     return;
                 }
+
+                previewUrl = URL.createObjectURL(file);
+                previewImage.src = previewUrl;
+                previewImage.hidden = false;
+                saveBtn.disabled = false;
+            });
+
+            saveBtn.addEventListener('click', function () {
+                const file = fileInput.files[0];
+                if (!file || !validateFile(file)) return;
 
                 if (currentAction === 'add') {
                     setFileInput(storeFileInput, file);

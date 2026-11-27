@@ -58,7 +58,6 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['user.home', 'user.collection', 'user.collection-detail', 'user.news', 'user.news-detail', 'user.activity', 'user.profile'], function ($view) {
             $carouselData = Cache::remember('public:carousels', now()->addHour(), fn () =>
                 Carousel::query()
-                    ->select('id', 'image', 'sort_order', 'is_active')
                     ->where('is_active', true)
                     ->orderBy('sort_order')
                     ->limit(3)

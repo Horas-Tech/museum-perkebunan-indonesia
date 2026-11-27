@@ -19,6 +19,10 @@
     min-width: 0;
 }
 
+.site-footer__grid--compact {
+    grid-template-columns: 1.25fr 0.75fr;
+}
+
 .site-footer__brand {
     display: inline-flex;
     align-items: center;

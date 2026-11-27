@@ -1,16 +1,35 @@
-<div class="carousel">
-    @forelse($carousels as $index => $carousel)
-    @php($carouselWebp = \App\Services\ImageOptimizer::webpPath($carousel->image))
-    <div>
-        <picture>
-            @if(\App\Services\ImageOptimizer::hasWebpVariant($carousel->image))
-            <source srcset="{{ asset('storage/' . $carouselWebp) }}" type="image/webp">
-            @endif
-            <img src="{{ asset('storage/' . $carousel->image) }}" alt="Carousel {{ $index + 1 }}" @if($index === 0) fetchpriority="high" @endif>
-        </picture>
+@if($carousels->isNotEmpty())
+<section class="home-banners" aria-label="Banner Museum Perkebunan Indonesia">
+    <div class="m-container">
+        <div class="banner-carousel" data-banner-carousel role="region" aria-roledescription="carousel" aria-label="Banner museum">
+            <div class="banner-carousel__stage">
+                @foreach($carousels as $index => $carousel)
+                    @php
+                        $bannerAlt = trim(strip_tags($carousel->title ?? ''))
+                            ?: trim(strip_tags($carousel->judul ?? ''))
+                            ?: 'Banner Museum Perkebunan Indonesia';
+                    @endphp
+                    <div data-banner-slide role="group" aria-roledescription="slide" aria-label="Banner {{ $index + 1 }} dari {{ $carousels->count() }}" @if($index !== 0) hidden @endif>
+                        <img src="{{ asset('storage/' . $carousel->image) }}" alt="{{ $bannerAlt }}" loading="{{ $index === 0 ? 'eager' : 'lazy' }}" decoding="async" draggable="false">
+                    </div>
+                @endforeach
+
+                @if($carousels->count() > 1)
+                    <button type="button" class="banner-carousel__arrow banner-carousel__arrow--prev" data-banner-prev aria-label="Banner sebelumnya">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="banner-carousel__arrow banner-carousel__arrow--next" data-banner-next aria-label="Banner berikutnya">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="banner-carousel__dots" role="group" aria-label="Pilih banner">
+                        @foreach($carousels as $index => $carousel)
+                            <button type="button" class="banner-carousel__dot" data-banner-dot="{{ $index }}" aria-label="Tampilkan banner {{ $index + 1 }} dari {{ $carousels->count() }}" aria-current="{{ $index === 0 ? 'true' : 'false' }}"></button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
     </div>
-    @empty
-    <div><img src="{{ asset('images/carousels/Banner.jpg') }}" alt="Banner Default 1" fetchpriority="high"></div>
-    <div><img src="{{ asset('images/carousels/Banner Museum.jpeg') }}" alt="Banner Default 2"></div>
-    @endforelse
-</div>
+</section>
+@endif

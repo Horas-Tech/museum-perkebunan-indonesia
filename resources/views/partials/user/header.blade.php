@@ -57,5 +57,5 @@
             <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
     </div>
+    <div class="site-nav-backdrop" id="siteNavBackdrop" hidden></div>
 </header>
-<div class="site-nav-backdrop" id="siteNavBackdrop" hidden></div>

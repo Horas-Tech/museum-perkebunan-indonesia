@@ -1,21 +1,8 @@
 @php
-    $footerLocations = (isset($publicLocations) && $publicLocations->count() > 0)
-        ? $publicLocations
-        : collect([
-            (object) [
-                'name' => 'Musperin 1',
-                'address' => 'Jl. Brigjen Katamso No. 53, Kp. Baru, Kec. Medan Maimun, Kota Medan, Sumatera Utara 20151',
-                'operating_hours' => 'Selasa-Minggu, 08:00-16:00 WIB',
-            ],
-            (object) [
-                'name' => 'Musperin 2',
-                'address' => 'Gedung BKSPPS Lt. 3, Jl. Pemuda No. 12, Alur, Kec. Medan Maimun, Kota Medan, Sumatera Utara 20221',
-                'operating_hours' => 'Rabu-Minggu, 09:00-17:00 WIB',
-            ],
-        ]);
+    $footerLocations = $publicLocations ?? collect();
 @endphp
 <footer class="site-footer">
-    <div class="m-container site-footer__grid">
+    <div class="m-container site-footer__grid {{ $footerLocations->isEmpty() ? 'site-footer__grid--compact' : '' }}">
         {{-- Kolom 1: Identitas & Kontak --}}
         <div class="site-footer__col">
             <a href="{{ route('home') }}" class="site-footer__brand">
@@ -69,6 +56,7 @@
             </ul>
         </div>
 
+        @if($footerLocations->isNotEmpty())
         {{-- Kolom 3: Jam Buka --}}
         <div class="site-footer__col">
             <h3 class="site-footer__heading">Jam Buka</h3>
@@ -98,6 +86,7 @@
                 @endforeach
             </ul>
         </div>
+        @endif
     </div>
 
     <div class="site-footer__bottom">

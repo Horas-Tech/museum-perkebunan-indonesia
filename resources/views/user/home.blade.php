@@ -1,26 +1,20 @@
 @extends('layouts.user')
 @section('title', 'Museum Perkebunan Indonesia — Beranda')
+@php
+    $heroSlides = [
+        [
+            'image' => asset('images/profile/bangunan.jpg'),
+            'alt' => 'Gedung utama Museum Perkebunan Indonesia di Medan',
+        ],
+    ];
+@endphp
 @push('styles')
+<link rel="preload" as="image" href="{{ $heroSlides[0]['image'] }}" fetchpriority="high">
 @vite('resources/css/musperin-user-home.css')
 @endpush
 
 @section('content')
 @php
-    $heroSlides = [
-        [
-            'image' => asset('images/profile/bangunan.jpg'),
-            'alt' => 'Gedung utama Museum Perkebunan Indonesia 1 di Medan',
-        ],
-        [
-            'image' => asset('images/profile/musperin 2.jpg'),
-            'alt' => 'Gedung Museum Perkebunan Indonesia 2 di Jalan Pemuda Medan',
-        ],
-        [
-            'image' => asset('images/profile/peresmian.jpg'),
-            'alt' => 'Suasana peresmian dan ruang pamer Museum Perkebunan Indonesia',
-        ],
-    ];
-
     $visitLocations = (isset($publicLocations) && $publicLocations->count() > 0)
         ? $publicLocations->values()
         : collect([
@@ -80,12 +74,12 @@
     $totalBuildings = $visitLocations->count();
 @endphp
 
-{{-- 1. Hero dengan foto gedung asli + overlay gelap + teks HTML + slider aksesibel --}}
+{{-- 1. Hero foto gedung dengan overlay gelap dan teks HTML tetap --}}
 <section class="home-hero" aria-label="Sorotan Museum Perkebunan Indonesia" data-hero-carousel>
     <div class="home-hero__slides">
         @foreach($heroSlides as $idx => $slide)
             <div class="home-hero__slide {{ $idx === 0 ? 'is-active' : '' }}" data-hero-slide="{{ $idx }}" @if($idx !== 0) aria-hidden="true" @endif>
-                <img src="{{ $slide['image'] }}" alt="{{ $slide['alt'] }}" @if($idx === 0) fetchpriority="high" @else loading="lazy" decoding="async" @endif>
+                <img src="{{ $slide['image'] }}" alt="{{ $slide['alt'] }}" @if($idx === 0) loading="eager" fetchpriority="high" @else loading="lazy" decoding="async" @endif>
             </div>
         @endforeach
     </div>
@@ -110,6 +104,7 @@
         </div>
     </div>
 
+    @if(count($heroSlides) > 1)
     <div class="m-container home-hero__controls" aria-label="Kontrol slide hero">
         <div class="home-hero__dots" role="tablist" aria-label="Pilih gambar sorotan">
             @foreach($heroSlides as $idx => $slide)
@@ -132,7 +127,10 @@
             </button>
         </div>
     </div>
+    @endif
 </section>
+
+@include('partials.user.carousel')
 
 {{-- 2. Section Info Kunjungan (2 Gedung Berdampingan) --}}
 <section id="info-kunjungan" class="m-section home-visit">
