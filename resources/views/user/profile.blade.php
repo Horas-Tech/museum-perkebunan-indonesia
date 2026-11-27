@@ -1,253 +1,359 @@
 @extends('layouts.user')
-@section('title', 'Profil - Museum Perkebunan Indonesia')
+@section('title', 'Profil Kami - Museum Perkebunan Indonesia')
 @push('styles')
 @vite('resources/css/musperin-user-profile.css')
 @endpush
 
 @section('content')
-<!-- Carousel -->
-@include('partials.user.carousel')
+@include('partials.user.page-header', [
+    'title' => 'Profil Kami',
+    'current' => 'Profil Kami',
+    'description' => 'Mengenal sejarah pendirian, visi dan misi, struktur pengelola, lokasi gedung, prestasi, serta mitra Museum Perkebunan Indonesia.',
+])
 
-<!-- Profile Main Content -->
-<main class="profile-container">
-    <!-- Quick Navigation -->
-    <nav class="profile-nav">
-        <ul>
-            <li><a href="#sejarah" class="nav-link active"><i class="fas fa-history"></i> Sejarah</a></li>
-            <li><a href="#visi-misi" class="nav-link"><i class="fas fa-bullseye"></i> Visi Misi</a></li>
-            <li><a href="#struktur" class="nav-link"><i class="fas fa-sitemap"></i> Struktur</a></li>
-            <li><a href="#lokasi" class="nav-link"><i class="fas fa-map-marked-alt"></i> Lokasi</a></li>
-            <li><a href="#prestasi" class="nav-link"><i class="fas fa-trophy"></i> Prestasi</a></li>
-            <li><a href="#mitra" class="nav-link"><i class="fas fa-handshake"></i> Mitra</a></li>
-        </ul>
-    </nav>
-
-    <!-- Sejarah Section -->
-    <section id="sejarah" class="profile-section sejarah">
-        <div class="section-header">
-            <div class="timeline-icon">
-                <i class="fas fa-history"></i>
-            </div>
-            <h2>Sejarah Museum</h2>
-        </div>
-        <div class="content-wrapper">
-            <div class="history-timeline">
-                @foreach($histories as $history)
-                <div class="timeline-item">
-                    <div class="timeline-year">{{ $history->year }}</div>
-                    <div class="timeline-content">
-                        <h3>{{ $history->title }}</h3>
-                        <p>{{ $history->description }}</p>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-            @if($historyImages->count() > 0)
-            <div class="history-gallery">
-                @foreach($historyImages as $img)
-                <div class="gallery-item">
-                    <img src="{{ asset('storage/' . $img->image) }}" alt="{{ $img->caption ?? 'Foto Sejarah' }}" loading="lazy" decoding="async">
-                    @if($img->caption)<p>{{ $img->caption }}</p>@endif
-                </div>
-                @endforeach
-            </div>
+{{-- Sticky Sub-Navigation Bar (tepat di bawah navbar utama, scroll-spy + geser horizontal di mobile) --}}
+<nav class="profile-subnav" aria-label="Navigasi bagian profil">
+    <div class="m-container">
+        <ul class="profile-subnav__list">
+            <li><a href="#sejarah" class="profile-subnav__link active" aria-current="true"><i class="fas fa-history" aria-hidden="true"></i><span>Sejarah</span></a></li>
+            @if($visionMission)
+            <li><a href="#visi-misi" class="profile-subnav__link"><i class="fas fa-bullseye" aria-hidden="true"></i><span>Visi &amp; Misi</span></a></li>
             @endif
+            <li><a href="#struktur" class="profile-subnav__link"><i class="fas fa-sitemap" aria-hidden="true"></i><span>Struktur</span></a></li>
+            <li><a href="#lokasi" class="profile-subnav__link"><i class="fas fa-map-marked-alt" aria-hidden="true"></i><span>Lokasi</span></a></li>
+            @if($achievements->count() > 0)
+            <li><a href="#prestasi" class="profile-subnav__link"><i class="fas fa-trophy" aria-hidden="true"></i><span>Prestasi</span></a></li>
+            @endif
+            @if($partners->count() > 0)
+            <li><a href="#mitra" class="profile-subnav__link"><i class="fas fa-handshake" aria-hidden="true"></i><span>Mitra</span></a></li>
+            @endif
+        </ul>
+    </div>
+</nav>
+
+<main class="profile-main">
+    {{-- 1. Sejarah --}}
+    <section id="sejarah" class="m-section profile-section">
+        <div class="m-container">
+            @include('partials.user.section-heading', [
+                'title' => 'Sejarah Museum',
+                'description' => 'Perjalanan pendirian Museum Perkebunan Indonesia dari gagasan awal hingga pengembangan layanan edukasi modern.',
+            ])
+
+            <div class="history-layout">
+                <ol class="history-timeline">
+                    @foreach($histories as $history)
+                        <li class="timeline-item">
+                            <div class="timeline-marker" aria-hidden="true"></div>
+                            <div class="timeline-card">
+                                <span class="m-badge m-badge--primary-soft timeline-year">{{ $history->year }}</span>
+                                <h3 class="timeline-title">{{ $history->title }}</h3>
+                                <p class="timeline-desc">{{ $history->description }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+
+                @if($historyImages->count() > 0)
+                    <div class="history-gallery">
+                        @foreach($historyImages as $img)
+                            <figure class="history-gallery__item">
+                                <img src="{{ asset('storage/' . $img->image) }}" alt="{{ $img->caption ?? 'Dokumentasi sejarah Museum Perkebunan Indonesia' }}" loading="lazy" decoding="async">
+                                @if($img->caption)
+                                    <figcaption>{{ $img->caption }}</figcaption>
+                                @endif
+                            </figure>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
         </div>
     </section>
 
-    <!-- Visi Misi Section -->
+    {{-- 2. Visi & Misi --}}
     @if($visionMission)
-    <section id="visi-misi" class="profile-section visi-misi">
-        <div class="section-header">
-            <div class="target-icon">
-                <i class="fas fa-bullseye"></i>
-            </div>
-            <h2>Visi & Misi</h2>
-        </div>
-        <div class="vm-grid">
-            <div class="vm-card visi">
-                <div class="vm-icon"><i class="fas fa-eye"></i></div>
-                <h3>Visi</h3>
-                <p>{{ $visionMission->vision }}</p>
-            </div>
-            <div class="vm-card misi">
-                <div class="vm-icon"><i class="fas fa-list-check"></i></div>
-                <h3>Misi</h3>
-                <ul>
-                    @foreach($visionMission->missions as $mission)
-                    <li><i class="fas fa-check"></i> {{ $mission }}</li>
-                    @endforeach
-                </ul>
+    <section id="visi-misi" class="m-section m-section--surface profile-section">
+        <div class="m-container">
+            @include('partials.user.section-heading', [
+                'title' => 'Visi & Misi',
+                'description' => 'Arah dan komitmen Museum Perkebunan Indonesia dalam melestarikan serta mengedukasi warisan perkebunan Nusantara.',
+            ])
+
+            <div class="vm-grid">
+                <article class="vm-card">
+                    <div class="vm-card__head">
+                        <span class="vm-card__icon" aria-hidden="true"><i class="fas fa-eye"></i></span>
+                        <h3>Visi</h3>
+                    </div>
+                    <p class="vm-card__vision m-prose">{{ $visionMission->vision }}</p>
+                </article>
+
+                <article class="vm-card">
+                    <div class="vm-card__head">
+                        <span class="vm-card__icon" aria-hidden="true"><i class="fas fa-list-check"></i></span>
+                        <h3>Misi</h3>
+                    </div>
+                    <ul class="vm-card__list">
+                        @foreach($visionMission->missions as $mission)
+                            <li>
+                                <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                <span>{{ $mission }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </article>
             </div>
         </div>
     </section>
     @endif
 
-    <!-- Struktur Organisasi -->
-    <section id="struktur" class="profile-section struktur">
-        <div class="section-header">
-            <div class="org-icon">
-                <i class="fas fa-sitemap"></i>
-            </div>
-            <h2>Struktur Organisasi</h2>
-        </div>
-        <div class="org-chart">
+    {{-- 3. Struktur Organisasi (Bagan Utuh, Tanpa Scroll Bersarang) --}}
+    <section id="struktur" class="m-section profile-section">
+        <div class="m-container">
+            @include('partials.user.section-heading', [
+                'title' => 'Struktur Organisasi',
+                'description' => 'Susunan pimpinan, kepala divisi, dan tim pengelola Museum Perkebunan Indonesia.',
+            ])
+
             @php
-                $members = $orgMembers->where('is_staff', false)->groupBy('position_number');
+                $membersByLevel = $orgMembers->where('is_staff', false)->groupBy('position_number')->sortKeys();
                 $staffGroups = $orgMembers->where('is_staff', true);
             @endphp
 
-            @foreach($members as $posNum => $group)
-            @php 
-                $levelClass = '';
-                if($posNum == 1) $levelClass = 'ketua';
-                elseif($posNum == 2) $levelClass = 'wakil';
-                else $levelClass = 'divisi';
-            @endphp
-            <div class="org-level {{ $levelClass }}">
-                @foreach($group as $member)
-                <div class="org-card">
-                    <div class="org-avatar">
-                        @if($member->photo)
-                        <img src="{{ asset('storage/' . $member->photo) }}" alt="{{ $member->name }}" loading="lazy" decoding="async">
-                        @else
-                        <i class="fas fa-user" aria-hidden="true"></i>
-                        @endif
+            <div class="org-tree">
+                @foreach($membersByLevel as $posNum => $group)
+                    @php
+                        $isLead = (int) $posNum <= 2;
+                        $levelModifier = (int) $posNum === 1
+                            ? 'org-level--director'
+                            : ((int) $posNum === 2 ? 'org-level--deputy' : 'org-level--division');
+                    @endphp
+                    <div class="org-level {{ $levelModifier }}">
+                        @foreach($group as $member)
+                            <article class="org-card {{ (int) $posNum === 1 ? 'org-card--lead' : '' }}">
+                                <div class="org-avatar">
+                                    @if($member->photo)
+                                        <img src="{{ asset('storage/' . $member->photo) }}" alt="{{ $member->name }}" loading="lazy" decoding="async">
+                                    @else
+                                        <i class="fas fa-user" aria-hidden="true"></i>
+                                    @endif
+                                </div>
+                                <div class="org-card__info">
+                                    <h3 class="org-card__name">{{ $member->name }}</h3>
+                                    <p class="org-card__role">{{ $member->position_title }}</p>
+                                    @if(!empty($member->details))
+                                        <p class="org-card__detail">{{ $member->details }}</p>
+                                    @elseif((int) $posNum === 1)
+                                        <p class="org-card__detail">Memimpin Museum Perkebunan Indonesia</p>
+                                    @endif
+                                </div>
+                            </article>
+                        @endforeach
                     </div>
-                    <h3>{{ $member->name }}</h3>
-                    <p>{{ $member->position_title }}</p>
-                    @if(!empty($member->details))
-                    <div class="org-detail">
-                        <p><i class="fas fa-info-circle"></i> {{ $member->details }}</p>
-                    </div>
-                    @elseif($posNum == 1)
-                    <div class="org-detail">
-                        <p><i class="fas fa-info-circle"></i> Memimpin Musperin</p>
-                    </div>
-                    @endif
-                </div>
                 @endforeach
-            </div>
-            @endforeach
-            
-            @if($staffGroups->count() > 0)
-            <div class="org-level staf">
-                @foreach($staffGroups as $staff)
-                <div class="org-card">
-                    <div class="org-avatar">
-                        @if($staff->photo)
-                        <img src="{{ asset('storage/' . $staff->photo) }}" alt="{{ $staff->position_title }}" loading="lazy" decoding="async">
-                        @else
-                        <i class="fas fa-user-friends" aria-hidden="true"></i>
-                        @endif
+
+                @if($staffGroups->count() > 0)
+                    <div class="org-staff-block">
+                        <h3 class="org-staff-block__heading">Tim Operasional &amp; Divisi</h3>
+                        <div class="org-level org-level--staff">
+                            @foreach($staffGroups as $staff)
+                                <article class="org-card org-card--staff">
+                                    <div class="org-avatar">
+                                        @if($staff->photo)
+                                            <img src="{{ asset('storage/' . $staff->photo) }}" alt="{{ $staff->position_title }}" loading="lazy" decoding="async">
+                                        @else
+                                            <i class="fas fa-user-friends" aria-hidden="true"></i>
+                                        @endif
+                                    </div>
+                                    <div class="org-card__info">
+                                        <h4 class="org-card__name">{{ $staff->position_title }}</h4>
+                                        @if($staff->staff_division)
+                                            <p class="org-card__role">Divisi {{ $staff->staff_division }}</p>
+                                        @endif
+                                        @if($staff->staff_count)
+                                            <span class="m-badge m-badge--primary-soft">{{ $staff->staff_count }} Staf</span>
+                                        @endif
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
                     </div>
-                    <h3>{{ $staff->position_title }}</h3>
-                    @if($staff->staff_division)
-                    <p>{{ $staff->staff_division }}</p>
-                    @endif
-                    @if($staff->staff_count)
-                    <p>{{ $staff->staff_count }} Staff</p>
-                    @endif
-                </div>
-                @endforeach
+                @endif
             </div>
+        </div>
+    </section>
+
+    {{-- 4. Lokasi (Tab Musperin 1 / Musperin 2 + Google Maps Lazy-Load) --}}
+    <section id="lokasi" class="m-section m-section--surface profile-section">
+        <div class="m-container">
+            @include('partials.user.section-heading', [
+                'title' => 'Lokasi Museum',
+                'description' => 'Informasi alamat, jam operasional, fasilitas, dan peta interaktif untuk setiap gedung Musperin.',
+            ])
+
+            @if($locations->count() > 0)
+                <div class="lokasi-tabs m-segmented" role="tablist" aria-label="Pilih gedung museum">
+                    @foreach($locations as $index => $location)
+                        <button
+                            type="button"
+                            class="tab-btn m-segmented__item {{ $index === 0 ? 'active' : '' }}"
+                            role="tab"
+                            id="tab-lokasi-{{ $index + 1 }}"
+                            aria-controls="musperin{{ $index + 1 }}"
+                            aria-selected="{{ $index === 0 ? 'true' : 'false' }}"
+                            data-tab="musperin{{ $index + 1 }}"
+                        >
+                            {{ $location->name }}
+                        </button>
+                    @endforeach
+                </div>
+
+                @foreach($locations as $index => $location)
+                    @php
+                        $fallbackMaps = [
+                            0 => 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d248.8834125907005!2d98.68917518874265!3d3.556448522145945!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30313049053a852d%3A0xabbdd59e512b1d5a!2sMuseum%20Perkebunan%20Indonesia%20(MUSPERIN-1)!5e0!3m2!1sid!2sid!4v1753561355621!5m2!1sid!2sid',
+                            1 => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d248.8758309311707!2d98.68053767411446!3d3.584421351903523!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3031317a94519557%3A0x98858f1ea7439af2!2sMuseum%20Perkebunan%20Indonesia%20-%202!5e0!3m2!1sid!2sid!4v1753561396909!5m2!1sid!2sid',
+                        ];
+                        $mapEmbedUrl = \App\Models\ProfileLocation::extractMapEmbedUrl($location->map_embed ?? null)
+                            ?? ($fallbackMaps[$index] ?? $fallbackMaps[0]);
+                        $cleanTel = preg_replace('/[^0-9+]/', '', (string) $location->phone);
+                    @endphp
+                    <div
+                        class="lokasi-panel {{ $index === 0 ? 'active' : '' }}"
+                        id="musperin{{ $index + 1 }}"
+                        role="tabpanel"
+                        aria-labelledby="tab-lokasi-{{ $index + 1 }}"
+                        @if($index !== 0) hidden @endif
+                    >
+                        <div class="lokasi-detail">
+                            <h3 class="lokasi-detail__title">{{ $location->name }}</h3>
+                            <ul class="lokasi-detail__list">
+                                <li>
+                                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                    <span>{{ $location->address }}</span>
+                                </li>
+                                <li>
+                                    <i class="far fa-clock" aria-hidden="true"></i>
+                                    <span>Jam Operasional: {{ $location->operating_hours }}</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-phone" aria-hidden="true"></i>
+                                    <a href="tel:{{ $cleanTel }}">{{ $location->phone }}</a>
+                                </li>
+                            </ul>
+
+                            @if(!empty($location->facilities))
+                                <div class="lokasi-facilities">
+                                    <span class="lokasi-facilities__label">Fasilitas Tersedia:</span>
+                                    <div class="m-chip-bar">
+                                        @foreach($location->facilities as $facility)
+                                            <span class="m-badge m-badge--primary-soft">{{ $facility }}</span>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            <div class="lokasi-detail__cta">
+                                <a
+                                    href="https://www.google.com/maps/search/?api=1&query={{ urlencode($location->address) }}"
+                                    class="m-btn m-btn--primary m-btn--sm"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <i class="fas fa-directions" aria-hidden="true"></i>
+                                    <span>Petunjuk Arah</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="lokasi-map">
+                            <iframe
+                                src="{{ $mapEmbedUrl }}"
+                                title="Peta lokasi {{ $location->name }}"
+                                loading="lazy"
+                                allowfullscreen
+                                referrerpolicy="no-referrer-when-downgrade"
+                            ></iframe>
+                        </div>
+                    </div>
+                @endforeach
             @endif
         </div>
     </section>
 
-    <!-- Lokasi Section -->
-    <section id="lokasi" class="profile-section lokasi">
-        <div class="section-header">
-            <div class="map-icon"><i class="fas fa-map-marked-alt"></i></div>
-            <h2>Lokasi Museum</h2>
-        </div>
-        <div class="lokasi-container">
-            <div class="lokasi-tabs">
-                @foreach($locations as $index => $location)
-                <button class="tab-btn {{ $index == 0 ? 'active' : '' }}" data-tab="musperin{{ $index + 1 }}">{{ $location->name }}</button>
-                @endforeach
-            </div>
-            
-            @foreach($locations as $index => $location)
-            <div class="lokasi-content {{ $index == 0 ? 'active' : '' }}" id="musperin{{ $index + 1 }}">
-                <div class="lokasi-detail">
-                    <h3><i class="fas {{ $index == 0 ? 'fa-university' : 'fa-building' }}"></i> {{ $location->name }}</h3>
-                    <p><i class="fas fa-map-marker-alt"></i> {{ $location->address }}</p>
-                    <p><i class="fas fa-clock"></i> Jam Operasional: {{ $location->operating_hours }}</p>
-                    <p><i class="fas fa-phone"></i> {{ $location->phone }}</p>
-                    @if($location->facilities)
-                    <p><i class="fas fa-info-circle"></i> Fasilitas: {{ implode(', ', $location->facilities) }}</p>
-                    @endif
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($location->address) }}" class="direction-btn" target="_blank" rel="noopener"><i class="fas fa-directions"></i> Dapatkan Petunjuk Arah</a>
-                </div>
-                <div class="lokasi-map">
-                    @php($mapEmbedUrl = \App\Models\ProfileLocation::extractMapEmbedUrl($location->map_embed ?? null))
-                    @if($mapEmbedUrl)
-                    <iframe src="{{ $mapEmbedUrl }}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                    @else
-                    <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d248.8834125907005!2d98.68917518874265!3d3.556448522145945!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30313049053a852d%3A0xabbdd59e512b1d5a!2sMuseum%20Perkebunan%20Indonesia%20(MUSPERIN-1)!5e0!3m2!1sid!2sid!4v1753561355621!5m2!1sid!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                    @endif
-                </div>
-            </div>
-            @endforeach
-        </div>
-    </section>
-
-    <!-- Prestasi Section -->
+    {{-- 5. Prestasi & Penghargaan (Grid Bersih + Fallback Ikon jika Gambar Gagal Muat) --}}
     @if($achievements->count() > 0)
-    <section id="prestasi" class="profile-section">
-        <div class="section-header">
-            <div class="trophy-icon"><i class="fas fa-trophy"></i></div>
-            <h2>Prestasi & Penghargaan</h2>
-        </div>
-        
-        <div class="prestasi-container">
-            <div class="prestasi-timeline">
-                <div class="timeline-line"></div>
-                <div class="prestasi-items">
-                    @foreach($achievements as $achievement)
-                    <div class="prestasi-item">
-                        <div class="prestasi-year">{{ $achievement->year }}</div>
-                        <div class="prestasi-image">
-                            <img src="{{ Str::startsWith((string) $achievement->image, ['http://', 'https://']) ? $achievement->image : ($achievement->image ? asset('storage/' . $achievement->image) : 'https://images.unsplash.com/photo-1561070791-2526d30994b5?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=200&w=200') }}" alt="{{ $achievement->title }}" loading="lazy" decoding="async">
-                        </div>
-                        <div class="prestasi-content">
-                            <h3>{{ $achievement->title }}</h3>
-                            <p>{{ $achievement->description }}</p>
-                            @if($achievement->category)
-                            <span class="prestasi-badge">
-                                {{ $achievement->category }}
-                            </span>
+    <section id="prestasi" class="m-section profile-section">
+        <div class="m-container">
+            @include('partials.user.section-heading', [
+                'title' => 'Prestasi & Penghargaan',
+                'description' => 'Apresiasi dan sertifikasi atas komitmen Museum Perkebunan Indonesia dalam tata kelola, edukasi, dan inovasi.',
+            ])
+
+            <div class="prestasi-grid">
+                @foreach($achievements as $achievement)
+                    @php
+                        $achievementImg = Str::startsWith((string) $achievement->image, ['http://', 'https://'])
+                            ? $achievement->image
+                            : ($achievement->image ? asset('storage/' . $achievement->image) : null);
+                    @endphp
+                    <article class="prestasi-card">
+                        <div class="prestasi-card__thumb {{ $achievementImg ? '' : 'is-fallback' }}">
+                            @if($achievementImg)
+                                <img
+                                    src="{{ $achievementImg }}"
+                                    alt="{{ $achievement->title }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    data-fallback-icon
+                                >
                             @endif
+                            <div class="prestasi-card__fallback" aria-hidden="true">
+                                <i class="fas fa-award"></i>
+                            </div>
                         </div>
-                    </div>
-                    @endforeach
-                </div>
+                        <div class="prestasi-card__body">
+                            <div class="prestasi-card__meta">
+                                <span class="m-badge m-badge--accent-soft">{{ $achievement->year }}</span>
+                                @if($achievement->category)
+                                    <span class="m-badge m-badge--primary-soft">{{ $achievement->category }}</span>
+                                @endif
+                            </div>
+                            <h3 class="prestasi-card__title">{{ $achievement->title }}</h3>
+                            <p class="prestasi-card__desc">{{ $achievement->description }}</p>
+                        </div>
+                    </article>
+                @endforeach
             </div>
         </div>
     </section>
     @endif
 
-    <!-- Mitra Section -->
+    {{-- 6. Mitra Kami (Grid Logo Grayscale -> Berwarna saat Hover, Tanpa Tombol Scroll) --}}
     @if($partners->count() > 0)
-    <section id="mitra" class="profile-section mitra">
-        <div class="section-header">
-            <div class="partner-icon"><i class="fas fa-handshake"></i></div>
-            <h2>Mitra Kami</h2>
-        </div>
-        <div class="mitra-carousel">
-            @foreach($partners as $partner)
-            <div class="mitra-item">
-                @php($partnerWebp = \App\Services\ImageOptimizer::webpPath($partner->logo))
-                <picture>
-                    @if(\App\Services\ImageOptimizer::hasWebpVariant($partner->logo))
-                    <source srcset="{{ asset('storage/' . $partnerWebp) }}" type="image/webp">
-                    @endif
-                    <img src="{{ asset('storage/' . $partner->logo) }}" alt="{{ $partner->name }}" loading="lazy" decoding="async">
-                </picture>
-                <p>{{ $partner->name }}</p>
+    <section id="mitra" class="m-section m-section--surface profile-section">
+        <div class="m-container">
+            @include('partials.user.section-heading', [
+                'title' => 'Mitra Kami',
+                'description' => 'Lembaga dan instansi yang mendukung pelestarian sejarah serta pengembangan program edukasi Musperin.',
+            ])
+
+            <div class="mitra-grid">
+                @foreach($partners as $partner)
+                    @php($partnerWebp = \App\Services\ImageOptimizer::webpPath($partner->logo))
+                    <div class="mitra-card" tabindex="0">
+                        <div class="mitra-card__logo">
+                            <picture>
+                                @if(\App\Services\ImageOptimizer::hasWebpVariant($partner->logo))
+                                    <source srcset="{{ asset('storage/' . $partnerWebp) }}" type="image/webp">
+                                @endif
+                                <img src="{{ asset('storage/' . $partner->logo) }}" alt="Logo {{ $partner->name }}" loading="lazy" decoding="async">
+                            </picture>
+                        </div>
+                        <p class="mitra-card__name">{{ $partner->name }}</p>
+                    </div>
+                @endforeach
             </div>
-            @endforeach
         </div>
     </section>
     @endif

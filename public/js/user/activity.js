@@ -1,3 +1,4 @@
+// Activities Page — AJAX Progressive Filter, Search, Pagination & Accessible Detail Modal
 document.addEventListener('DOMContentLoaded', function() {
     const searchForm = document.getElementById('activitySearchForm');
     const searchInput = document.getElementById('searchInput');
@@ -5,11 +6,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const tabLinks = document.querySelectorAll('.activities-tabs .tab-button');
     const resultsWrapper = document.getElementById('activitiesResultsWrapper');
     const resultsContainer = document.getElementById('activitiesResults');
-    const notification = document.getElementById('copyNotification');
+
     const modal = document.getElementById('readMoreModal');
     const modalTitle = document.getElementById('modalTitle');
+    const modalBadges = document.getElementById('modalBadges');
+    const modalMeta = document.getElementById('modalMeta');
     const modalText = document.getElementById('modalText');
+    const modalFeaturesWrap = document.getElementById('modalFeaturesWrap');
+    const modalFeatures = document.getElementById('modalFeatures');
+    const modalWaLink = document.getElementById('modalWaLink');
     const closeBtn = modal ? modal.querySelector('.close') : null;
+    const dismissBtn = modal ? modal.querySelector('.activity-modal__dismiss') : null;
 
     const basePath = searchForm
         ? new URL(searchForm.getAttribute('action') || window.location.pathname, window.location.origin).pathname
@@ -18,6 +25,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let activeController = null;
     let searchDebounceTimer = null;
     let lastLoadedKey = window.location.pathname + window.location.search;
+    let lastFocusedTrigger = null;
 
     function normalizeType(rawType) {
         return rawType === 'permanent' || rawType === 'special' ? rawType : 'all';
@@ -67,56 +75,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // ===== RESPONSIVE CARD HEIGHT ADJUSTMENT =====
-    function adjustCardHeights() {
-        if (!resultsContainer) return;
-        const cards = resultsContainer.querySelectorAll('.activity-card:not(.hidden)');
-
-        cards.forEach(card => {
-            card.style.height = 'auto';
-        });
-
-        if (window.innerWidth > 768) {
-            const rows = [];
-            let currentRow = [];
-            let currentRowTop = null;
-
-            cards.forEach(card => {
-                const rect = card.getBoundingClientRect();
-
-                if (currentRowTop === null || Math.abs(rect.top - currentRowTop) < 10) {
-                    currentRow.push(card);
-                    currentRowTop = rect.top;
-                } else {
-                    if (currentRow.length > 0) {
-                        rows.push(currentRow);
-                    }
-                    currentRow = [card];
-                    currentRowTop = rect.top;
-                }
-            });
-
-            if (currentRow.length > 0) {
-                rows.push(currentRow);
-            }
-
-            rows.forEach(row => {
-                let maxHeight = 0;
-                row.forEach(card => {
-                    const height = card.offsetHeight;
-                    if (height > maxHeight) {
-                        maxHeight = height;
-                    }
-                });
-
-                row.forEach(card => {
-                    card.style.height = maxHeight + 'px';
-                });
-            });
-        }
-    }
-
-    // ===== AJAX FETCH FOR FILTER, SEARCH & PAGINATION =====
     async function loadActivities(targetUrl, options) {
         const historyMode = (options && options.historyMode) || 'push';
         const syncSearchInput = !options || options.syncSearchInput !== false;
@@ -184,8 +142,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
             window.scrollTo(prevScrollX, Math.min(prevScrollY, maxScrollY));
-
-            setTimeout(adjustCardHeights, 50);
         } catch (err) {
             if (err && err.name === 'AbortError') {
                 return;
@@ -218,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Intercept search form submission & debounced typing so both use identical server filtering
+    // Intercept search form submit & debounced typing
     if (searchForm && searchInput) {
         searchForm.addEventListener('submit', function(e) {
             e.preventDefault();
@@ -234,7 +190,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const currentType = typeInput ? typeInput.value : 'all';
             const query = this.value.trim();
 
-            // Keep tab hrefs synced immediately with latest typed search text
             tabLinks.forEach(link => {
                 const linkType = normalizeType(link.getAttribute('data-type'));
                 link.setAttribute('href', buildActivityUrl(basePath, linkType, query));
@@ -258,45 +213,112 @@ document.addEventListener('DOMContentLoaded', function() {
         loadActivities(window.location.href, { historyMode: 'none', syncSearchInput: true });
     });
 
-    // ===== DELEGATED INTERACTIONS INSIDE #activitiesResults =====
-    function showCopyNotification() {
-        if (notification) {
-            notification.classList.add('show');
-            notification.style.opacity = '1';
-
-            setTimeout(() => {
-                notification.classList.remove('show');
-                notification.style.opacity = '0';
-            }, 3000);
-        }
+    // Open / Close Accessible Detail Modal (DOM-safe, no innerHTML)
+    function createMetaItem(iconClass, text) {
+        const li = document.createElement('li');
+        const icon = document.createElement('i');
+        icon.className = iconClass;
+        icon.setAttribute('aria-hidden', 'true');
+        const span = document.createElement('span');
+        span.textContent = text;
+        li.appendChild(icon);
+        li.appendChild(span);
+        return li;
     }
 
-    function fallbackCopyTextToClipboard(text) {
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        textArea.style.top = '0';
-        textArea.style.left = '0';
-        textArea.style.position = 'fixed';
-        textArea.style.opacity = '0';
+    function openDetailModal(trigger) {
+        if (!modal || !modalTitle || !modalText) return;
+        lastFocusedTrigger = trigger;
 
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
+        const title = trigger.getAttribute('data-title') || '';
+        const typeLabel = trigger.getAttribute('data-type') || '';
+        const statusLabel = trigger.getAttribute('data-status') || '';
+        const dateLabel = trigger.getAttribute('data-date') || '';
+        const timeLabel = trigger.getAttribute('data-time') || '';
+        const locationLabel = trigger.getAttribute('data-location') || '';
+        const priceLabel = trigger.getAttribute('data-price') || '';
+        const description = trigger.getAttribute('data-description') || '';
+        const waUrl = trigger.getAttribute('data-wa-url') || '#';
 
+        let features = [];
         try {
-            if (document.execCommand('copy')) {
-                showCopyNotification();
-            }
+            const parsed = JSON.parse(trigger.getAttribute('data-features') || '[]');
+            if (Array.isArray(parsed)) features = parsed;
         } catch (err) {
-            console.error('Fallback: Could not copy text: ', err);
+            features = [];
         }
 
-        document.body.removeChild(textArea);
+        modalTitle.textContent = title;
+        modalText.textContent = description;
+
+        if (modalBadges) {
+            modalBadges.textContent = '';
+            if (typeLabel) {
+                const typeBadge = document.createElement('span');
+                typeBadge.className = 'm-badge ' + (typeLabel === 'Acara Khusus' ? 'm-badge--accent-soft' : 'm-badge--primary-soft');
+                typeBadge.textContent = typeLabel;
+                modalBadges.appendChild(typeBadge);
+            }
+            if (statusLabel) {
+                const statusBadge = document.createElement('span');
+                const cls = statusLabel === 'Berlangsung'
+                    ? 'm-badge--primary'
+                    : (statusLabel === 'Akan Datang' ? 'm-badge--accent' : 'm-badge--muted');
+                statusBadge.className = 'm-badge ' + cls;
+                statusBadge.textContent = statusLabel;
+                modalBadges.appendChild(statusBadge);
+            }
+        }
+
+        if (modalMeta) {
+            modalMeta.textContent = '';
+            if (dateLabel) modalMeta.appendChild(createMetaItem('far fa-calendar-alt', dateLabel));
+            if (timeLabel) modalMeta.appendChild(createMetaItem('far fa-clock', timeLabel));
+            if (locationLabel) modalMeta.appendChild(createMetaItem('fas fa-map-marker-alt', locationLabel));
+            if (priceLabel) modalMeta.appendChild(createMetaItem('fas fa-ticket-alt', priceLabel));
+        }
+
+        if (modalFeatures && modalFeaturesWrap) {
+            modalFeatures.textContent = '';
+            if (features.length > 0) {
+                modalFeaturesWrap.hidden = false;
+                features.forEach(item => {
+                    const li = document.createElement('li');
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-check-circle';
+                    icon.setAttribute('aria-hidden', 'true');
+                    const text = document.createElement('span');
+                    text.textContent = item;
+                    li.appendChild(icon);
+                    li.appendChild(text);
+                    modalFeatures.appendChild(li);
+                });
+            } else {
+                modalFeaturesWrap.hidden = true;
+            }
+        }
+
+        if (modalWaLink) {
+            modalWaLink.href = waUrl;
+        }
+
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (closeBtn) closeBtn.focus();
+    }
+
+    function closeDetailModal() {
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        document.body.style.overflow = '';
+        if (lastFocusedTrigger) {
+            lastFocusedTrigger.focus();
+            lastFocusedTrigger = null;
+        }
     }
 
     if (resultsContainer) {
         resultsContainer.addEventListener('click', function(e) {
-            // 1. Pagination links inside #activitiesResults
             const pageLink = e.target.closest('.pagination-container a[href]');
             if (pageLink) {
                 if (isModifiedClick(e)) return;
@@ -306,110 +328,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // 2. Contact phone copy button
-            const contactBtn = e.target.closest('.contact-number');
-            if (contactBtn) {
-                const phoneNumber = (contactBtn.getAttribute('data-phone') || contactBtn.textContent || '').trim();
-                if (!phoneNumber) return;
-
+            const detailBtn = e.target.closest('.activity-detail-btn');
+            if (detailBtn) {
                 e.preventDefault();
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(phoneNumber)
-                        .then(showCopyNotification)
-                        .catch(() => fallbackCopyTextToClipboard(phoneNumber));
-                } else {
-                    fallbackCopyTextToClipboard(phoneNumber);
-                }
-                return;
-            }
-
-            // 3. Read More modal trigger
-            const readMoreBtn = e.target.closest('.read-more-text');
-            if (readMoreBtn && modal && modalTitle && modalText) {
-                e.preventDefault();
-                e.stopPropagation();
-
-                const card = readMoreBtn.closest('.activity-card');
-                if (!card) return;
-                const titleEl = card.querySelector('h3');
-                const excerptEl = card.querySelector('.excerpt-text');
-
-                modalTitle.textContent = titleEl ? titleEl.textContent : '';
-                modalText.textContent = excerptEl ? excerptEl.textContent : '';
-                modal.style.display = 'block';
-                document.body.style.overflow = 'hidden';
-            }
-        });
-
-        resultsContainer.addEventListener('mousedown', function(e) {
-            const contactBtn = e.target.closest('.contact-number');
-            if (contactBtn) {
-                contactBtn.style.outline = 'none';
-            }
-        });
-
-        resultsContainer.addEventListener('focusout', function(e) {
-            const contactBtn = e.target.closest('.contact-number');
-            if (contactBtn) {
-                contactBtn.style.outline = '';
+                openDetailModal(detailBtn);
             }
         });
     }
 
-    // ===== MODAL CLOSE HANDLERS =====
-    if (closeBtn && modal) {
-        closeBtn.addEventListener('click', function() {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
-        });
-    }
+    if (closeBtn) closeBtn.addEventListener('click', closeDetailModal);
+    if (dismissBtn) dismissBtn.addEventListener('click', closeDetailModal);
 
-    window.addEventListener('click', function(event) {
-        if (modal && event.target === modal) {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
-    });
-
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape' && modal && modal.style.display === 'block') {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
-
-        if (event.key === 'Tab' && document.activeElement && document.activeElement.classList.contains('contact-number')) {
-            document.activeElement.style.outline = '2px solid #2d8659';
-        }
-
-        if (event.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('contact-number')) {
-            event.preventDefault();
-            document.activeElement.click();
-        }
-    });
-
-    // ===== SMOOTH SCROLLING FOR ANCHORS =====
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            const href = this.getAttribute('href');
-            if (href && href !== '#' && href.length > 1) {
-                const target = document.querySelector(href);
-                if (target) {
-                    e.preventDefault();
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeDetailModal();
             }
         });
-    });
-
-    // ===== RESIZE DEBOUNCING =====
-    function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            clearTimeout(timeout);
-            timeout = setTimeout(() => func(...args), wait);
-        };
     }
 
-    setTimeout(adjustCardHeights, 100);
-    window.addEventListener('resize', debounce(adjustCardHeights, 250));
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal && !modal.hidden) {
+            closeDetailModal();
+        }
+    });
 });

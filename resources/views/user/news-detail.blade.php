@@ -12,143 +12,164 @@
     $midpoint = (int) ceil(count($paragraphs) / 2);
 @endphp
 
-<!-- Bagian Utama Berita -->
-<main class="news-container">
-    <!-- Breadcrumb -->
-    <div class="breadcrumb">
-        <a href="{{ route('home') }}"><i class="fas fa-home"></i> Beranda</a> <i class="fas fa-chevron-right"></i>
-        <a href="{{ route('news.index') }}"><i class="fas fa-newspaper"></i> Berita</a> <i class="fas fa-chevron-right"></i>
-        <span>{{ Str::limit($news->title, 50) }}</span>
-    </div>
+<main class="news-detail">
+    <div class="m-container">
+        <nav aria-label="Breadcrumb">
+            <ol class="m-breadcrumb">
+                <li><a href="{{ route('home') }}">Beranda</a></li>
+                <li class="m-breadcrumb__sep" aria-hidden="true"><i class="fas fa-chevron-right"></i></li>
+                <li><a href="{{ route('news.index') }}">Berita</a></li>
+                <li class="m-breadcrumb__sep" aria-hidden="true"><i class="fas fa-chevron-right"></i></li>
+                <li class="m-breadcrumb__current" aria-current="page">{{ Str::limit($news->title, 55) }}</li>
+            </ol>
+        </nav>
 
-    <!-- Konten Berita Utama -->
-    <article class="news-article">
-        <div class="news-header">
-            <h1>{{ $news->title }}</h1>
-            <div class="news-meta">
-                <span><i class="far fa-calendar"></i> {{ $news->created_at->translatedFormat('d F Y') }}</span>
-                <span><i class="far fa-user"></i> {{ $news->author }}</span>
+        <article class="news-article">
+            <div class="news-header">
                 @if($news->tags->count() > 0)
-                <span><i class="far fa-folder"></i> {{ $news->tags->first()->name }}</span>
+                    <div class="news-header__chips">
+                        <span class="m-badge m-badge--primary-soft">{{ $news->tags->first()->name }}</span>
+                    </div>
                 @endif
-                <span><i class="far fa-eye"></i> {{ number_format($news->view_count) }} views</span>
-            </div>
-        </div>
-        
-        @if(isset($images[1]))
-        <div class="news-image">
-            <img src="{{ asset('storage/' . $images[1]->image) }}" alt="{{ $news->title }}">
-            @if($images[1]->caption)
-            <div class="image-caption">{{ $images[1]->caption }}</div>
-            @endif
-        </div>
-        @endif
-        
-        <div class="news-content">
-            @if($subsections->count() > 0)
-                {{-- Render all opening paragraphs --}}
-                @foreach($paragraphs as $p)
-                <p>{!! nl2br(e($p)) !!}</p>
-                @endforeach
-
-                {{-- Gallery images before subsections --}}
-                @if(isset($images[2]) || isset($images[3]))
-                <div class="news-gallery">
-                    @if(isset($images[2]))
-                    <div class="gallery-item">
-                        <img src="{{ asset('storage/' . $images[2]->image) }}" alt="Gambar 2" loading="lazy" decoding="async">
-                        @if($images[2]->caption)<div class="gallery-caption">{{ $images[2]->caption }}</div>@endif
-                    </div>
-                    @endif
-                    @if(isset($images[3]))
-                    <div class="gallery-item">
-                        <img src="{{ asset('storage/' . $images[3]->image) }}" alt="Gambar 3" loading="lazy" decoding="async">
-                        @if($images[3]->caption)<div class="gallery-caption">{{ $images[3]->caption }}</div>@endif
-                    </div>
-                    @endif
+                <h1>{{ $news->title }}</h1>
+                <div class="news-meta">
+                    <span><i class="far fa-calendar-alt" aria-hidden="true"></i> {{ $news->created_at->translatedFormat('d F Y') }}</span>
+                    <span><i class="far fa-user" aria-hidden="true"></i> {{ $news->author }}</span>
+                    <span><i class="far fa-eye" aria-hidden="true"></i> {{ number_format($news->view_count) }} kali dibaca</span>
                 </div>
-                @endif
+            </div>
 
-                {{-- Subsections --}}
-                @foreach($subsections as $sub)
-                <h2>{{ $sub->title }}</h2>
-                @foreach(preg_split('/\R\s*\R/', trim((string) $sub->content)) ?: [] as $sp)
-                <p>{!! nl2br(e($sp)) !!}</p>
-                @endforeach
-                @endforeach
-            @else
-                {{-- No subsections: interleave images in content --}}
-                @foreach($paragraphs as $index => $p)
+            @if(isset($images[1]))
+            <figure class="news-hero-image">
+                <img src="{{ asset('storage/' . $images[1]->image) }}" alt="{{ $news->title }}" fetchpriority="high">
+                @if($images[1]->caption)
+                <figcaption class="image-caption">{{ $images[1]->caption }}</figcaption>
+                @endif
+            </figure>
+            @endif
+
+            <div class="news-content m-prose">
+                @if($subsections->count() > 0)
+                    @foreach($paragraphs as $p)
                     <p>{!! nl2br(e($p)) !!}</p>
-                    @if($index + 1 === $midpoint && (isset($images[2]) || isset($images[3])))
+                    @endforeach
+
+                    @if(isset($images[2]) || isset($images[3]))
                     <div class="news-gallery">
                         @if(isset($images[2]))
-                        <div class="gallery-item">
-                            <img src="{{ asset('storage/' . $images[2]->image) }}" alt="Gambar 2" loading="lazy" decoding="async">
-                            @if($images[2]->caption)<div class="gallery-caption">{{ $images[2]->caption }}</div>@endif
-                        </div>
+                        <figure class="gallery-item">
+                            <img src="{{ asset('storage/' . $images[2]->image) }}" alt="{{ $images[2]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
+                            @if($images[2]->caption)<figcaption class="gallery-caption">{{ $images[2]->caption }}</figcaption>@endif
+                        </figure>
                         @endif
                         @if(isset($images[3]))
-                        <div class="gallery-item">
-                            <img src="{{ asset('storage/' . $images[3]->image) }}" alt="Gambar 3" loading="lazy" decoding="async">
-                            @if($images[3]->caption)<div class="gallery-caption">{{ $images[3]->caption }}</div>@endif
-                        </div>
+                        <figure class="gallery-item">
+                            <img src="{{ asset('storage/' . $images[3]->image) }}" alt="{{ $images[3]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
+                            @if($images[3]->caption)<figcaption class="gallery-caption">{{ $images[3]->caption }}</figcaption>@endif
+                        </figure>
                         @endif
                     </div>
                     @endif
-                @endforeach
-            @endif
 
-            @if($news->quote)
-            <blockquote>
-                "{{ $news->quote }}"
-            </blockquote>
-            @endif
-        </div>
-        
-        @if($news->tags->count() > 0)
-        <div class="news-tags">
-            <span><i class="fas fa-tags"></i> Tags:</span>
-            @foreach($news->tags as $tag)
-            <a href="{{ route('news.index', ['tag' => $tag->slug]) }}">{{ $tag->name }}</a>
-            @endforeach
-        </div>
-        @endif
-        
-        <div class="news-share">
-            <span>Bagikan artikel ini (<span id="share-count">{{ $news->share_count }}</span>x):</span>
-            <a href="javascript:void(0)" onclick="shareNews('facebook')" class="social-share facebook"><i class="fab fa-facebook-f"></i></a>
-            <a href="javascript:void(0)" onclick="shareNews('twitter')" class="social-share twitter"><i class="fab fa-twitter"></i></a>
-            <a href="javascript:void(0)" onclick="shareNews('linkedin')" class="social-share linkedin"><i class="fab fa-linkedin-in"></i></a>
-            <a href="javascript:void(0)" onclick="shareNews('whatsapp')" class="social-share whatsapp"><i class="fab fa-whatsapp"></i></a>
-        </div>
-    </article>
-    
-    @if($related->count() > 0)
-    <!-- Berita Terkait -->
-    <section class="related-news">
-        <h2><i class="fas fa-newspaper"></i> Berita Terkait</h2>
-        <div class="related-news-grid">
-            @foreach($related as $item)
-            <div class="news-card">
-                <div class="news-image">
-                    @php $img = $item->images->where('position', 1)->first(); @endphp
-                    <img src="{{ $img ? asset('storage/' . $img->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
-                    <div class="news-date">{{ $item->created_at->translatedFormat('d M Y') }}</div>
+                    @foreach($subsections as $sub)
+                    <h2>{{ $sub->title }}</h2>
+                    @foreach(preg_split('/\R\s*\R/', trim((string) $sub->content)) ?: [] as $sp)
+                    <p>{!! nl2br(e($sp)) !!}</p>
+                    @endforeach
+                    @endforeach
+                @else
+                    @foreach($paragraphs as $index => $p)
+                        <p>{!! nl2br(e($p)) !!}</p>
+                        @if($index + 1 === $midpoint && (isset($images[2]) || isset($images[3])))
+                        <div class="news-gallery">
+                            @if(isset($images[2]))
+                            <figure class="gallery-item">
+                                <img src="{{ asset('storage/' . $images[2]->image) }}" alt="{{ $images[2]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
+                                @if($images[2]->caption)<figcaption class="gallery-caption">{{ $images[2]->caption }}</figcaption>@endif
+                            </figure>
+                            @endif
+                            @if(isset($images[3]))
+                            <figure class="gallery-item">
+                                <img src="{{ asset('storage/' . $images[3]->image) }}" alt="{{ $images[3]->caption ?? 'Dokumentasi ' . $news->title }}" loading="lazy" decoding="async">
+                                @if($images[3]->caption)<figcaption class="gallery-caption">{{ $images[3]->caption }}</figcaption>@endif
+                            </figure>
+                            @endif
+                        </div>
+                        @endif
+                    @endforeach
+                @endif
+
+                @if($news->quote)
+                <blockquote>
+                    "{{ $news->quote }}"
+                </blockquote>
+                @endif
+            </div>
+
+            <div class="news-article__footer">
+                @if($news->tags->count() > 0)
+                <div class="news-tags">
+                    <span class="news-tags__label"><i class="fas fa-tags" aria-hidden="true"></i> Topik:</span>
+                    <div class="m-chip-bar">
+                        @foreach($news->tags as $tag)
+                        <a href="{{ route('news.index', ['tag' => $tag->slug]) }}" class="m-filter-chip">{{ $tag->name }}</a>
+                        @endforeach
+                    </div>
                 </div>
-                <div class="news-content">
-                    @if($item->tags->count() > 0)
-                    <span class="news-category">{{ $item->tags->first()->name }}</span>
-                    @endif
-                    <h3 class="news-title">{{ $item->title }}</h3>
-                    <p class="news-excerpt">{{ Str::limit(strip_tags($item->content), 100) }}</p>
-                    <a href="{{ route('news.show', $item->slug) }}" class="news-read-more">Baca Selengkapnya <i class="fas fa-arrow-right"></i></a>
+                @endif
+
+                <div class="news-share">
+                    <span class="news-share__label">Bagikan artikel (<span id="share-count">{{ $news->share_count }}</span>x):</span>
+                    <div class="news-share__buttons">
+                        <button type="button" onclick="shareNews('whatsapp')" class="social-share" aria-label="Bagikan ke WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></button>
+                        <button type="button" onclick="shareNews('facebook')" class="social-share" aria-label="Bagikan ke Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></button>
+                        <button type="button" onclick="shareNews('twitter')" class="social-share" aria-label="Bagikan ke X/Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></button>
+                        <button type="button" onclick="shareNews('linkedin')" class="social-share" aria-label="Bagikan ke LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></button>
+                    </div>
                 </div>
             </div>
-            @endforeach
-        </div>
-    </section>
-    @endif
+        </article>
+
+        @if($related->count() > 0)
+        <section class="related-news">
+            @include('partials.user.section-heading', [
+                'title' => 'Berita Terkait',
+                'description' => 'Artikel dan kabar lain dengan topik serupa dari Museum Perkebunan Indonesia.',
+                'linkUrl' => route('news.index'),
+                'linkLabel' => 'Lihat semua berita',
+            ])
+
+            <div class="related-news-grid">
+                @foreach($related as $item)
+                @php($img = $item->images->where('position', 1)->first())
+                <article class="m-card news-card">
+                    <div class="m-card__media">
+                        <img src="{{ $img ? asset('storage/' . $img->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
+                    </div>
+                    <div class="m-card__body">
+                        <div class="m-card__meta">
+                            @if($item->tags->count() > 0)
+                                <span class="m-badge m-badge--primary-soft">{{ $item->tags->first()->name }}</span>
+                            @endif
+                            <span class="m-card__meta-item">
+                                <i class="far fa-calendar-alt" aria-hidden="true"></i>
+                                {{ $item->created_at->translatedFormat('d M Y') }}
+                            </span>
+                        </div>
+                        <h3 class="m-card__title">{{ $item->title }}</h3>
+                        <p class="m-card__desc">{{ strip_tags($item->content) }}</p>
+                        <div class="m-card__footer">
+                            <a href="{{ route('news.show', $item->slug) }}" class="m-card__link m-card__link--stretched">
+                                Baca selengkapnya <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                @endforeach
+            </div>
+        </section>
+        @endif
+    </div>
 </main>
 @endsection
 
@@ -168,10 +189,9 @@ function shareNews(platform) {
 
     window.open(shareUrl, '_blank', 'noopener,noreferrer');
 
-    // AJAX increment share count
     fetch('{{ route("news.share", $news->slug) }}', {
         method: 'POST',
-        headers: { 
+        headers: {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': '{{ csrf_token() }}'
         }

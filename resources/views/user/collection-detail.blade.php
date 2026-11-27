@@ -6,134 +6,144 @@
 
 @section('content')
 <main class="collection-detail">
-    <div class="detail-container">
-        <nav class="breadcrumb">
-            <a href="{{ route('home') }}">Beranda</a>
-            <i class="fas fa-chevron-right"></i>
-            <a href="{{ route('collections.index') }}">Koleksi</a>
-            <i class="fas fa-chevron-right"></i>
-            <span>{{ $collection->name }}</span>
+    <div class="m-container">
+        <nav aria-label="Breadcrumb">
+            <ol class="m-breadcrumb">
+                <li><a href="{{ route('home') }}">Beranda</a></li>
+                <li class="m-breadcrumb__sep" aria-hidden="true"><i class="fas fa-chevron-right"></i></li>
+                <li><a href="{{ route('collections.index') }}">Koleksi</a></li>
+                <li class="m-breadcrumb__sep" aria-hidden="true"><i class="fas fa-chevron-right"></i></li>
+                <li class="m-breadcrumb__current" aria-current="page">{{ $collection->name }}</li>
+            </ol>
         </nav>
-        
+
         <div class="detail-grid">
             <div class="detail-media">
                 <div class="main-image">
-                    <img src="{{ asset('storage/' . $collection->image) }}" alt="{{ $collection->name }}" id="mainImage">
-                    <button class="zoom-button" aria-label="Zoom image">
-                        <i class="fas fa-search-plus"></i>
+                    <img src="{{ $collection->image ? asset('storage/' . $collection->image) : asset('images/layouts/no-image.png') }}" alt="{{ $collection->name }}" id="mainImage" fetchpriority="high">
+                    <button type="button" class="zoom-button" aria-label="Perbesar foto {{ $collection->name }}">
+                        <i class="fas fa-search-plus" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
 
             <article class="detail-info">
                 <header>
+                    @if($collection->category)
+                        <span class="m-badge m-badge--primary-soft">{{ $collection->category->name }}</span>
+                    @endif
                     <h1 class="detail-title">{{ $collection->name }}</h1>
                     <div class="detail-meta">
-                        @if($collection->category)
-                        <span class="category"><i class="fas fa-tag"></i> {{ $collection->category->name }}</span>
-                        @endif
-                        <span class="date"><i class="far fa-calendar-alt"></i> Ditambahkan: {{ $collection->created_at->translatedFormat('d F Y') }}</span>
+                        <span class="m-card__meta-item">
+                            <i class="far fa-calendar-alt" aria-hidden="true"></i>
+                            Ditambahkan {{ $collection->created_at->translatedFormat('d M Y') }}
+                        </span>
+                        <span class="m-card__meta-item">
+                            <i class="far fa-eye" aria-hidden="true"></i>
+                            {{ number_format($collection->view_count) }} kali dilihat
+                        </span>
                     </div>
                 </header>
-                
-                <div class="detail-content">
-                    <section class="description">
-                        <h2><i class="fas fa-align-left icon-section"></i> Deskripsi Koleksi</h2>
-                        {!! nl2br(e($collection->description)) !!}
+
+                <div class="detail-content m-prose">
+                    <section class="detail-block">
+                        <h2><i class="fas fa-align-left" aria-hidden="true"></i> Deskripsi Koleksi</h2>
+                        <p>{!! nl2br(e($collection->description)) !!}</p>
                     </section>
 
-                    <section class="specifications">
-                        <h2><i class="fas fa-list-alt icon-section"></i> Spesifikasi</h2>
-                        <div class="spec-grid">
+                    <section class="detail-block">
+                        <h2><i class="fas fa-list-alt" aria-hidden="true"></i> Spesifikasi</h2>
+                        <dl class="spec-grid">
                             <div class="spec-item">
-                                <i class="fas fa-ruler-combined"></i>
-                                <div>
-                                    <h3>Dimensi</h3>
-                                    <p>{{ $collection->dimension ?? '-' }}</p>
-                                </div>
+                                <dt><i class="fas fa-ruler-combined" aria-hidden="true"></i> Dimensi</dt>
+                                <dd>{{ $collection->dimension ?? '-' }}</dd>
                             </div>
                             <div class="spec-item">
-                                <i class="fas fa-weight-hanging"></i>
-                                <div>
-                                    <h3>Berat</h3>
-                                    <p>{{ $collection->weight !== null ? rtrim(rtrim((string) $collection->weight, '0'), '.') . ' kg' : '-' }}</p>
-                                </div>
+                                <dt><i class="fas fa-weight-hanging" aria-hidden="true"></i> Berat</dt>
+                                <dd>{{ $collection->weight !== null ? rtrim(rtrim((string) $collection->weight, '0'), '.') . ' kg' : '-' }}</dd>
                             </div>
                             <div class="spec-item">
-                                <i class="fas fa-layer-group"></i>
-                                <div>
-                                    <h3>Material</h3>
-                                    <p>{{ $collection->material ?? '-' }}</p>
-                                </div>
+                                <dt><i class="fas fa-layer-group" aria-hidden="true"></i> Material</dt>
+                                <dd>{{ $collection->material ?? '-' }}</dd>
                             </div>
                             <div class="spec-item">
-                                <i class="fas fa-heart"></i>
-                                <div>
-                                    <h3>Kondisi</h3>
-                                    <p>{{ $collection->condition ?? '-' }}</p>
-                                </div>
+                                <dt><i class="fas fa-shield-alt" aria-hidden="true"></i> Kondisi</dt>
+                                <dd>{{ $collection->condition ?? '-' }}</dd>
                             </div>
-                        </div>
+                        </dl>
                     </section>
 
                     @if($collection->history)
-                    <section class="history">
-                        <h2><i class="fas fa-landmark icon-section"></i> Sejarah</h2>
-                        {!! nl2br(e($collection->history)) !!}
+                    <section class="detail-block">
+                        <h2><i class="fas fa-landmark" aria-hidden="true"></i> Sejarah</h2>
+                        <p>{!! nl2br(e($collection->history)) !!}</p>
                     </section>
                     @endif
 
                     @if($collection->conservation)
-                    <section class="conservation">
-                        <h2><i class="fas fa-shield-alt icon-section"></i> Proses Konservasi</h2>
-                        {!! nl2br(e($collection->conservation)) !!}
+                    <section class="detail-block">
+                        <h2><i class="fas fa-hands-helping" aria-hidden="true"></i> Proses Konservasi</h2>
+                        <p>{!! nl2br(e($collection->conservation)) !!}</p>
                     </section>
                     @endif
-                </div>
 
+                    <div class="detail-back">
+                        <a href="{{ route('collections.index') }}" class="m-btn m-btn--outline m-btn--sm">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                            <span>Kembali ke Daftar Koleksi</span>
+                        </a>
+                    </div>
+                </div>
             </article>
         </div>
 
         @if($related->count() > 0)
-        <!-- Koleksi Terkait -->
         <section class="related-collections">
-            <h2 class="section-title"><i class="fas fa-link"></i> Koleksi Terkait</h2>
-            <div class="collection-grid">
+            @include('partials.user.section-heading', [
+                'title' => 'Koleksi Terkait',
+                'description' => 'Artefak lain dalam kategori yang sama di Museum Perkebunan Indonesia.',
+                'linkUrl' => route('collections.index'),
+                'linkLabel' => 'Lihat semua koleksi',
+            ])
+
+            <div class="related-grid">
                 @foreach($related as $item)
-                <div class="collection-card">
-                    <div class="card-image">
-                        <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" loading="lazy" decoding="async">
+                <article class="m-card">
+                    <div class="m-card__media">
+                        <img src="{{ $item->image ? asset('storage/' . $item->image) : asset('images/layouts/no-image.png') }}" alt="{{ $item->name }}" loading="lazy" decoding="async">
+                        @if($item->category)
+                            <div class="m-card__badges-top">
+                                <span class="m-badge m-badge--surface">{{ $item->category->name }}</span>
+                            </div>
+                        @endif
                     </div>
-                    <div class="card-content">
-                        <h3 class="card-title">{{ $item->name }}</h3>
-                        <div class="card-meta">
-                            <span class="card-date">
-                                <i class="fas fa-calendar-alt"></i> {{ $item->created_at->translatedFormat('d M Y') }}
+                    <div class="m-card__body">
+                        <div class="m-card__meta">
+                            <span class="m-card__meta-item">
+                                <i class="far fa-calendar-alt" aria-hidden="true"></i>
+                                Ditambahkan {{ $item->created_at->translatedFormat('d M Y') }}
                             </span>
-                            @if($item->category)
-                            <span class="card-category">
-                                <i class="fas fa-tag"></i> {{ $item->category->name }}
-                            </span>
-                            @endif
                         </div>
-                        <p class="card-description">
-                            {{ Str::limit(strip_tags($item->description), 100) }}
-                        </p>
-                        <a href="{{ route('collections.show', $item->id) }}" class="card-button"><i class="fas fa-info-circle"></i> Lihat Detail</a>
+                        <h3 class="m-card__title">{{ $item->name }}</h3>
+                        <p class="m-card__desc">{{ strip_tags($item->description) }}</p>
+                        <div class="m-card__footer">
+                            <a href="{{ route('collections.show', $item->id) }}" class="m-card__link m-card__link--stretched">
+                                Lihat detail <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
                     </div>
-                </div>
+                </article>
                 @endforeach
             </div>
         </section>
         @endif
-        
     </div>
 </main>
 
-<!-- Modal Zoom Gambar -->
-<div id="zoomModal" class="zoom-modal">
-  <span class="close-modal" id="closeZoom">&times;</span>
-  <img class="zoom-modal-content" id="zoomedImg">
+{{-- Modal Zoom Gambar --}}
+<div id="zoomModal" class="zoom-modal" role="dialog" aria-modal="true" aria-label="Pratinjau foto koleksi">
+    <button type="button" class="close-modal" id="closeZoom" aria-label="Tutup pratinjau foto">&times;</button>
+    <img class="zoom-modal-content" id="zoomedImg" alt="{{ $collection->name }}">
 </div>
 @endsection
 

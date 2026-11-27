@@ -1,51 +1,45 @@
 @if ($paginator->hasPages())
-<div class="pagination-container">
-    {{-- Previous Page Button --}}
+<nav class="pagination-container" aria-label="Navigasi halaman">
     @if ($paginator->onFirstPage())
-    <button class="pagination-button prev-next" disabled>
-        <i class="fas fa-chevron-left"></i>
-        <span>Sebelumnya</span>
-    </button>
+        <button type="button" class="pagination-button prev-next" disabled aria-label="Halaman sebelumnya">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            <span>Sebelumnya</span>
+        </button>
     @else
-    <a href="{{ $paginator->previousPageUrl() }}" class="pagination-button prev-next" style="text-decoration:none;">
-        <i class="fas fa-chevron-left"></i>
-        <span>Sebelumnya</span>
-    </a>
+        <a href="{{ $paginator->previousPageUrl() }}" class="pagination-button prev-next" rel="prev" aria-label="Halaman sebelumnya">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            <span>Sebelumnya</span>
+        </a>
     @endif
 
     <div class="page-numbers">
         @foreach ($elements as $element)
-            {{-- "Three Dots" Separator --}}
             @if (is_string($element))
-                <span class="ellipsis">{{ $element }}</span>
+                <span class="ellipsis" aria-hidden="true">{{ $element }}</span>
             @endif
 
-            {{-- Array Of Links --}}
             @if (is_array($element))
                 @foreach ($element as $page => $url)
                     @if ($page == $paginator->currentPage())
-                        <button class="pagination-button active">{{ $page }}</button>
+                        <button type="button" class="pagination-button active" aria-current="page">{{ $page }}</button>
                     @else
-                        <a href="{{ $url }}" class="pagination-button" style="text-decoration:none;">
-                            {{ $page }}
-                        </a>
+                        <a href="{{ $url }}" class="pagination-button">{{ $page }}</a>
                     @endif
                 @endforeach
             @endif
         @endforeach
     </div>
 
-    {{-- Next Page Button --}}
     @if ($paginator->hasMorePages())
-    <a href="{{ $paginator->nextPageUrl() }}" class="pagination-button prev-next" style="text-decoration:none;">
-        <span>Selanjutnya</span>
-        <i class="fas fa-chevron-right"></i>
-    </a>
+        <a href="{{ $paginator->nextPageUrl() }}" class="pagination-button prev-next" rel="next" aria-label="Halaman selanjutnya">
+            <span>Selanjutnya</span>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </a>
     @else
-    <button class="pagination-button prev-next" disabled>
-        <span>Selanjutnya</span>
-        <i class="fas fa-chevron-right"></i>
-    </button>
+        <button type="button" class="pagination-button prev-next" disabled aria-label="Halaman selanjutnya">
+            <span>Selanjutnya</span>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
     @endif
-</div>
+</nav>
 @endif
