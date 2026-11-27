@@ -191,17 +191,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (captionInput) captionInput.value = caption;
             if (imageInput) {
+                imageInput.value = '';
                 imageInput.removeAttribute('required');
                 imageInput.dataset.fileRequired = 'false';
             }
 
-            if (preview && imageUrl) {
-                preview.innerHTML = `
-                    <img src="${imageUrl}" alt="Preview">
-                    <button type="button" class="delete-image-btn" style="display:none;"></button>
-                `;
-                preview.classList.add('has-image');
-            }
+            renderImagePreview(preview, imageUrl, imageInput, false);
 
             if (updateUrl) form.action = updateUrl;
             if (methodInput) methodInput.value = 'PUT';
@@ -366,18 +361,15 @@ document.addEventListener('DOMContentLoaded', function() {
             const saveBtnText = document.getElementById('member-save-btn-text');
             const preview = document.getElementById('staff-photo-preview');
 
+            const photoInput = document.getElementById('staff-photo');
+            if (photoInput) photoInput.value = '';
+
             if (nameInput) nameInput.value = name || '';
             if (posInput) posInput.value = posTitle || '';
             if (rankInput) rankInput.value = posNumber || '';
             if (detailsInput) detailsInput.value = details || '';
 
-            if (preview && photoUrl) {
-                preview.innerHTML = `
-                    <img src="${photoUrl}" alt="Preview">
-                    <button type="button" class="delete-image-btn" style="display:none;"></button>
-                `;
-                preview.classList.add('has-image');
-            }
+            renderImagePreview(preview, photoUrl, photoInput, false);
 
             if (updateUrl) form.action = updateUrl;
             if (methodInput) methodInput.value = 'PUT';
@@ -654,18 +646,15 @@ document.addEventListener('DOMContentLoaded', function() {
             const saveBtnText = document.getElementById('achievement-save-btn-text');
             const preview = document.getElementById('achievement-image-preview');
 
+            const achImageInput = document.getElementById('achievement-image');
+            if (achImageInput) achImageInput.value = '';
+
             if (yearInput) yearInput.value = year || '';
             if (titleInput) titleInput.value = title || '';
             if (catInput) catInput.value = category || '';
             if (descInput) descInput.value = description || '';
 
-            if (preview && imageUrl) {
-                preview.innerHTML = `
-                    <img src="${imageUrl}" alt="Preview">
-                    <button type="button" class="delete-image-btn" style="display:none;"></button>
-                `;
-                preview.classList.add('has-image');
-            }
+            renderImagePreview(preview, imageUrl, achImageInput, false);
 
             if (updateUrl) form.action = updateUrl;
             if (methodInput) methodInput.value = 'PUT';
@@ -711,17 +700,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (nameInput) nameInput.value = name || '';
             if (logoInput) {
+                logoInput.value = '';
                 logoInput.removeAttribute('required');
                 logoInput.dataset.fileRequired = 'false';
             }
 
-            if (preview && logoUrl) {
-                preview.innerHTML = `
-                    <img src="${logoUrl}" alt="Preview">
-                    <button type="button" class="delete-image-btn" style="display:none;"></button>
-                `;
-                preview.classList.add('has-image');
-            }
+            renderImagePreview(preview, logoUrl, logoInput, false);
 
             if (updateUrl) form.action = updateUrl;
             if (methodInput) methodInput.value = 'PUT';
@@ -770,12 +754,56 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Fungsi untuk reset preview gambar
     function resetImagePreview(preview) {
+        if (!preview) return;
         const originalIcon = preview.getAttribute('data-original-icon') || 'fas fa-image';
-        preview.innerHTML = `
-            <i class="${originalIcon}"></i>
-            <p>Pratinjau gambar akan muncul di sini</p>
-        `;
+        preview.textContent = '';
+        preview.style.borderColor = '';
+
+        const iconEl = document.createElement('i');
+        iconEl.className = originalIcon;
+
+        const textEl = document.createElement('p');
+        textEl.textContent = 'Pratinjau gambar akan muncul di sini';
+
+        preview.appendChild(iconEl);
+        preview.appendChild(textEl);
         preview.classList.remove('has-image');
+    }
+
+    // Fungsi aman (tanpa innerHTML) untuk merender pratinjau gambar
+    function renderImagePreview(preview, imageSrc, inputElement, showDeleteBtn) {
+        if (!preview) return;
+        preview.textContent = '';
+        preview.style.borderColor = '';
+
+        if (!imageSrc) {
+            resetImagePreview(preview);
+            return;
+        }
+
+        const imgEl = document.createElement('img');
+        imgEl.src = imageSrc;
+        imgEl.alt = 'Preview';
+        preview.appendChild(imgEl);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'delete-image-btn';
+        if (!showDeleteBtn) {
+            deleteBtn.style.display = 'none';
+        } else {
+            deleteBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (confirm('Apakah Anda yakin ingin menghapus gambar ini?')) {
+                    if (inputElement) {
+                        inputElement.value = '';
+                    }
+                    resetImagePreview(preview);
+                }
+            });
+        }
+        preview.appendChild(deleteBtn);
+        preview.classList.add('has-image');
     }
     
     // ===== DYNAMIC LISTS MANAGEMENT =====
@@ -902,24 +930,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 const reader = new FileReader();
                 
                 reader.onload = function(e) {
-                    preview.innerHTML = `
-                        <img src="${e.target.result}" alt="Preview">
-                        <button type="button" class="delete-image-btn"></button>
-                    `;
-                    preview.classList.add('has-image');
-                    
-                    // Re-attach delete button event listener
-                    const deleteBtn = preview.querySelector('.delete-image-btn');
-                    if (deleteBtn) {
-                        deleteBtn.addEventListener('click', function(e) {
-                            e.stopPropagation();
-                            if (confirm('Apakah Anda yakin ingin menghapus gambar ini?')) {
-                                input.value = '';
-                                resetImagePreview(preview);
-                            }
-                        });
-                    }
-                }
+                    renderImagePreview(preview, e.target.result, input, true);
+                };
                 
                 reader.readAsDataURL(this.files[0]);
             }
