@@ -1,147 +1,139 @@
 @extends('layouts.admin')
-@section('title', 'Manajemen Koleksi - Admin Musperin')
+@section('title', 'Manajemen Koleksi — Admin Musperin')
+@section('breadcrumb', 'Koleksi')
+
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/admin/add_collection.css') }}">
 @endpush
 
 @section('content')
     @php
-        // Bulan dalam Bahasa Indonesia (untuk format tanggal seperti versi statis)
         $bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     @endphp
 
-    <div class="crud-panel-wrapper">
-
-        {{-- Header --}}
-        <div class="content-header">
-            <h1 class="header-koleksi">
-                <span class="header-icon"><i class="fas fa-book"></i></span>
-                <span class="header-text">Kelola Koleksi</span>
-            </h1>
+    <div class="adm-page-header">
+        <div class="adm-page-title-group">
+            <span class="adm-page-icon"><i class="fas fa-book-open"></i></span>
+            <div>
+                <h1 class="adm-page-title">Kelola Koleksi</h1>
+                <p class="adm-page-subtitle">Kelola katalog artefak, dokumentasi sejarah, dan status konservasi koleksi museum.</p>
+            </div>
         </div>
 
-        {{-- Switcher: Daftar (aktif) | Tambah (link ke create) --}}
-        <div class="switcher">
-            <a href="{{ route('admin.collections.index') }}" class="switch-btn active" style="text-decoration:none;">
+        <div class="adm-switcher">
+            <a href="{{ route('admin.collections.index') }}" class="adm-switch-btn active">
                 <i class="fas fa-list"></i> Daftar Koleksi
             </a>
-            <a href="{{ route('admin.collections.create') }}" class="switch-btn" style="text-decoration:none;">
+            <a href="{{ route('admin.collections.create') }}" class="adm-switch-btn">
                 <i class="fas fa-plus"></i> Tambah Koleksi
             </a>
         </div>
+    </div>
 
-        {{-- PANEL: DAFTAR KOLEKSI --}}
-        <div id="tablePanel" class="crud-card">
-            <div class="section-title"><i class="fas fa-table"></i> Daftar Koleksi</div>
-
-            {{-- Search Bar --}}
-            <form method="GET" action="{{ route('admin.collections.index') }}" class="search-container-center">
-                <div class="search-wrapper">
-                    <i class="fas fa-search search-icon"></i>
+    <div id="tablePanel" class="adm-card">
+        <div class="adm-toolbar">
+            <form method="GET" action="{{ route('admin.collections.index') }}" class="adm-search-form">
+                <div class="adm-search-box">
+                    <i class="fas fa-search"></i>
                     <input type="text" id="searchInput" name="search" value="{{ request('search') }}"
-                        placeholder="Cari koleksi..." class="search-input">
+                        placeholder="Cari nama atau kategori koleksi...">
                 </div>
+                <button type="submit" class="adm-btn adm-btn-soft adm-btn-sm">Cari</button>
+                @if(request('search'))
+                    <a href="{{ route('admin.collections.index') }}" class="adm-btn adm-btn-secondary adm-btn-sm">
+                        <i class="fas fa-rotate-left"></i> Reset
+                    </a>
+                @endif
             </form>
 
-            <div class="table-responsive">
-                <table id="collectionsTable">
-                    <thead>
+            <span class="adm-card-meta">Total {{ $collections->total() }} koleksi</span>
+        </div>
+
+        <div class="adm-table-wrap">
+            <table id="collectionsTable" class="adm-table">
+                <thead>
+                    <tr>
+                        <th>Koleksi</th>
+                        <th>Kategori</th>
+                        <th>Kondisi</th>
+                        <th>Ditambahkan</th>
+                        <th style="width: 120px; text-align: right;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    @forelse($collections as $collection)
+                        @php
+                            $condClass = match ($collection->condition) {
+                                'Baik' => 'adm-badge-green',
+                                'Perlu Perawatan' => 'adm-badge-warning',
+                                'Rusak Ringan', 'Rusak Berat' => 'adm-badge-danger',
+                                default => 'adm-badge-neutral',
+                            };
+                        @endphp
                         <tr>
-                            <th>Nama Koleksi</th>
-                            <th>Kategori</th>
-                            <th>Kondisi</th>
-                            <th>Tanggal Ditambahkan</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        @forelse($collections as $collection)
-                            <tr>
-                                <td>{{ $collection->name }}</td>
-                                <td>{{ $collection->category->name ?? '-' }}</td>
-                                <td>{{ $collection->condition ?? '-' }}</td>
-                                <td>
-                                    {{ $collection->created_at->day }}
-                                    {{ $bulan[$collection->created_at->month - 1] }}
-                                    {{ $collection->created_at->year }}
-                                </td>
-                                <td>
-                                    <a href="{{ route('admin.collections.edit', $collection) }}" class="action-btn edit-btn"
-                                        style="text-decoration:none;">
-                                        <i class="fas fa-edit"></i>
+                            <td>
+                                <div class="adm-cell-media">
+                                    @if($collection->image)
+                                        <img src="{{ asset('storage/' . $collection->image) }}" alt="{{ $collection->name }}" class="adm-thumb" loading="lazy">
+                                    @else
+                                        <span class="adm-thumb-placeholder" aria-hidden="true"><i class="fas fa-box-archive"></i></span>
+                                    @endif
+                                    <div>
+                                        <div class="adm-cell-title">{{ $collection->name }}</div>
+                                        @if($collection->material)
+                                            <div class="adm-cell-sub">{{ $collection->material }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="adm-badge adm-badge-gold">{{ $collection->category->name ?? 'Tanpa Kategori' }}</span>
+                            </td>
+                            <td>
+                                <span class="adm-badge {{ $condClass }}">{{ $collection->condition ?? '-' }}</span>
+                            </td>
+                            <td class="adm-tabular" style="white-space: nowrap; color: var(--adm-text-muted);">
+                                {{ $collection->created_at->day }}
+                                {{ $bulan[$collection->created_at->month - 1] }}
+                                {{ $collection->created_at->year }}
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="adm-actions">
+                                    <a href="{{ route('admin.collections.edit', $collection) }}"
+                                       class="adm-icon-btn adm-icon-btn-edit" title="Edit Koleksi">
+                                        <i class="fas fa-pen"></i>
                                     </a>
                                     <form action="{{ route('admin.collections.destroy', $collection) }}" method="POST"
-                                        style="display:inline;" onsubmit="return confirm('Yakin hapus koleksi ini?')">
+                                          style="display:inline;" onsubmit="return confirm('Yakin hapus koleksi ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="action-btn delete-btn">
+                                        <button type="submit" class="adm-icon-btn adm-icon-btn-delete" title="Hapus Koleksi">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" style="text-align:center; padding:30px; color:#666;">
-                                    @if(request('search'))
-                                        Tidak ada koleksi yang cocok dengan "{{ request('search') }}"
-                                    @else
-                                        Belum ada koleksi.
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            {{-- Pagination --}}
-            @if($collections->hasPages())
-                <div class="pagination-container">
-                    <div class="pagination-info" id="paginationInfo">
-                        Menampilkan {{ $collections->firstItem() }}-{{ $collections->lastItem() }} dari
-                        {{ $collections->total() }} koleksi
-                    </div>
-                    <div class="pagination-controls">
-                        @if($collections->onFirstPage())
-                            <button class="pagination-btn" disabled>
-                                <i class="fas fa-chevron-left"></i>
-                            </button>
-                        @else
-                            <a href="{{ $collections->previousPageUrl() }}" class="pagination-btn" style="text-decoration:none;">
-                                <i class="fas fa-chevron-left"></i>
-                            </a>
-                        @endif
-
-                        <div class="page-numbers" id="pageNumbers">
-                            @php
-                                $current = $collections->currentPage();
-                                $last = $collections->lastPage();
-                                $maxVisible = 5;
-                                $start = max(1, $current - intdiv($maxVisible, 2));
-                                $end = min($last, $start + $maxVisible - 1);
-                                if ($end - $start + 1 < $maxVisible) {
-                                    $start = max(1, $end - $maxVisible + 1);
-                                }
-                            @endphp
-                            @for($i = $start; $i <= $end; $i++)
-                                <a href="{{ $collections->url($i) }}" class="page-number {{ $i == $current ? 'active' : '' }}"
-                                    style="text-decoration:none; color:inherit;">{{ $i }}</a>
-                            @endfor
-                        </div>
-
-                        @if($collections->hasMorePages())
-                            <a href="{{ $collections->nextPageUrl() }}" class="pagination-btn" style="text-decoration:none;">
-                                <i class="fas fa-chevron-right"></i>
-                            </a>
-                        @else
-                            <button class="pagination-btn" disabled>
-                                <i class="fas fa-chevron-right"></i>
-                            </button>
-                        @endif
-                    </div>
-                </div>
-            @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5">
+                                <div class="adm-empty-state">
+                                    <div class="adm-empty-icon"><i class="fas fa-book-open"></i></div>
+                                    <p class="adm-empty-title">
+                                        @if(request('search'))
+                                            Tidak ada koleksi untuk "{{ request('search') }}"
+                                        @else
+                                            Belum ada koleksi terdaftar
+                                        @endif
+                                    </p>
+                                    <p class="adm-empty-text">Klik tombol "Tambah Koleksi" untuk menambahkan data koleksi baru.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
 
+        @include('partials.admin.pagination', ['paginator' => $collections, 'label' => 'koleksi'])
     </div>
 @endsection

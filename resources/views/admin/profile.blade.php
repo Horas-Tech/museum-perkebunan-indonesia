@@ -1,5 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'Manajemen Profil - Admin Musperin')
+@section('title', 'Manajemen Profil — Admin Musperin')
+@section('breadcrumb', 'Profil Museum')
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/admin/add_profile.css') }}">
 @endpush
@@ -63,22 +64,28 @@
         $partnerAction = $resolveFormAction('partner-form', route('admin.profile.partner.store'));
     @endphp
 
-    {{-- Header di luar kotak putih --}}
-    <div class="profile-header-outside">
-        <h1><i class="fas fa-info-circle icon"></i>Manajemen Profil Museum</h1>
-        <p>Kelola berbagai informasi profil museum melalui panel admin</p>
+    {{-- Header --}}
+    <div class="adm-page-header">
+        <div class="adm-page-title-group">
+            <span class="adm-page-icon"><i class="fas fa-landmark"></i></span>
+            <div>
+                <h1 class="adm-page-title">Manajemen Profil Museum</h1>
+                <p class="adm-page-subtitle">Kelola sejarah, visi & misi, struktur organisasi, lokasi, prestasi, dan mitra museum.</p>
+            </div>
+        </div>
     </div>
 
     @if($errors->any())
-        <div style="background:#fff3f3; border-left:4px solid #f44336; border-radius:8px; padding:14px 20px; margin-bottom:16px;">
-            <div style="color:#f44336; font-weight:600; margin-bottom:6px;">
-                <i class="fas fa-exclamation-circle"></i> Terjadi kesalahan validasi:
+        <div class="adm-alert adm-alert-danger" role="alert">
+            <i class="fas fa-circle-exclamation adm-alert-icon"></i>
+            <div class="adm-alert-body">
+                <div class="adm-alert-title">Terjadi kesalahan validasi:</div>
+                <ul class="adm-alert-list">
+                    @foreach($errors->all() as $e)
+                        <li>{{ $e }}</li>
+                    @endforeach
+                </ul>
             </div>
-            <ul style="margin:0; padding-left:20px; color:#721c24;">
-                @foreach($errors->all() as $e)
-                    <li>{{ $e }}</li>
-                @endforeach
-            </ul>
         </div>
     @endif
 

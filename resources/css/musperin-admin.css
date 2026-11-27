@@ -1,5 +1,2 @@
-@import '../../public/css/admin/sidebar.css';
-@import '../../public/css/admin/layout.css';
-@import '../../public/css/admin/footer.css';
-@import '../../public/css/admin/responsive.css';
-@import '../../public/css/admin/blade-compat.css';
+@import '../../public/css/admin/admin-tokens.css';
+@import '../../public/css/admin/admin-theme.css';
