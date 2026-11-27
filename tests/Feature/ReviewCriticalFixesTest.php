@@ -121,4 +121,36 @@ class ReviewCriticalFixesTest extends TestCase
             ->assertOk()
             ->assertSee('Konten berita simbol.');
     }
+
+    public function test_public_activities_search_matches_description_while_preserving_active_status_filter(): void
+    {
+        Activity::create([
+            'name' => 'Workshop Kopi Nusantara',
+            'type' => 'special',
+            'start_date' => '2026-09-01',
+            'end_date' => '2026-09-02',
+            'time' => '09:00 - 15:00 WIB',
+            'contact' => '+62 812-1111-2222',
+            'description' => 'Pelatihan teknik sangrai tradisional bersama ahli.',
+            'image' => 'activities/kopi.jpg',
+            'status' => 'active',
+        ]);
+
+        Activity::create([
+            'name' => 'Arsip Kegiatan Nonaktif',
+            'type' => 'special',
+            'start_date' => '2026-09-05',
+            'end_date' => '2026-09-06',
+            'time' => '09:00 - 15:00 WIB',
+            'contact' => '+62 812-1111-3333',
+            'description' => 'Sesi sangrai yang sudah ditutup.',
+            'image' => 'activities/arsip.jpg',
+            'status' => 'inactive',
+        ]);
+
+        $this->get(route('activities.index', ['search' => 'sangrai']))
+            ->assertOk()
+            ->assertSee('Workshop Kopi Nusantara')
+            ->assertDontSee('Arsip Kegiatan Nonaktif');
+    }
 }
