@@ -50,10 +50,13 @@ class CollectionController extends Controller
         }
 
         // Related collections (same category, exclude current)
-        $related = Collection::where('category_id', $collection->category_id)
-            ->where('id', '!=', $collection->id)
-            ->limit(4)
-            ->get();
+        $related = $collection->category_id !== null
+            ? Collection::with('category')
+                ->where('category_id', $collection->category_id)
+                ->where('id', '!=', $collection->id)
+                ->limit(4)
+                ->get()
+            : collect();
 
         // $carousels shared via View Composer in AppServiceProvider
         return view('user.collection-detail', compact('collection', 'related'));

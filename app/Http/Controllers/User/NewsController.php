@@ -10,7 +10,10 @@ class NewsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = News::with('tags', 'images');
+        $query = News::with([
+            'tags',
+            'images' => fn ($q) => $q->where('position', 1),
+        ]);
 
         if ($request->filled('search')) {
             $query->where('title', 'like', '%' . $request->search . '%');
@@ -42,13 +45,18 @@ class NewsController extends Controller
 
         // Related news (same tags)
         $tagIds = $news->tags->pluck('id');
-        $related = News::with('images', 'tags')
-            ->where('id', '!=', $news->id)
-            ->whereHas('tags', function ($q) use ($tagIds) {
-                $q->whereIn('tags.id', $tagIds);
-            })
-            ->limit(3)
-            ->get();
+        $related = $tagIds->isNotEmpty()
+            ? News::with([
+                'tags',
+                'images' => fn ($q) => $q->where('position', 1),
+            ])
+                ->where('id', '!=', $news->id)
+                ->whereHas('tags', function ($q) use ($tagIds) {
+                    $q->whereIn('tags.id', $tagIds);
+                })
+                ->limit(3)
+                ->get()
+            : collect();
 
         // $carousels shared via View Composer in AppServiceProvider
         return view('user.news-detail', compact('news', 'related'));
