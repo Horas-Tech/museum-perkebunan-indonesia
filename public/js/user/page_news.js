@@ -90,33 +90,21 @@ document.addEventListener('DOMContentLoaded', function() {
     let momentum = 0;
     let frame;
     
-    // Mouse events
+    // Mouseevents for horizontal drag scroll (mobile uses native CSS overflow-x + scroll-snap
+    // so vertical page scrolling is never blocked by touchmove preventDefault)
     newsGrid.addEventListener('mousedown', handleStart);
     newsGrid.addEventListener('mouseleave', handleEnd);
     newsGrid.addEventListener('mouseup', handleEnd);
     newsGrid.addEventListener('mousemove', handleMove);
     
-    // Touch events for mobile
-    newsGrid.addEventListener('touchstart', handleTouchStart, { passive: false });
-    newsGrid.addEventListener('touchend', handleTouchEnd);
-    newsGrid.addEventListener('touchmove', handleTouchMove, { passive: false });
-    
-    // Prevent default click behavior during drag
+    // Prevent default click behavior during mouse drag
     newsGrid.addEventListener('click', handleClick, true);
     
     function handleStart(e) {
+        if (newsGrid.scrollWidth <= newsGrid.clientWidth) return;
         isDown = true;
         newsGrid.style.cursor = 'grabbing';
         startX = e.pageX - newsGrid.offsetLeft;
-        scrollLeft = newsGrid.scrollLeft;
-        velocity = 0;
-        cancelAnimationFrame(frame);
-    }
-    
-    function handleTouchStart(e) {
-        isDown = true;
-        const touch = e.touches[0];
-        startX = touch.pageX - newsGrid.offsetLeft;
         scrollLeft = newsGrid.scrollLeft;
         velocity = 0;
         cancelAnimationFrame(frame);
@@ -134,34 +122,20 @@ document.addEventListener('DOMContentLoaded', function() {
         newsGrid.scrollLeft = newScrollLeft;
     }
     
-    function handleTouchMove(e) {
-        if (!isDown) return;
-        e.preventDefault();
-        
-        const touch = e.touches[0];
-        const x = touch.pageX - newsGrid.offsetLeft;
-        const walk = (x - startX) * 2;
-        const newScrollLeft = scrollLeft - walk;
-        
-        velocity = newsGrid.scrollLeft - newScrollLeft;
-        newsGrid.scrollLeft = newScrollLeft;
-    }
-    
     function handleEnd() {
         if (!isDown) return;
         
         isDown = false;
-        newsGrid.style.cursor = 'grab';
+        newsGrid.style.cursor = newsGrid.scrollWidth > newsGrid.clientWidth ? 'grab' : '';
         
         // Add momentum scrolling
         momentum = velocity * 0.95;
         if (Math.abs(momentum) > 0.5) {
             momentumScroll();
         }
-    }
-    
-    function handleTouchEnd() {
-        handleEnd();
+        setTimeout(() => {
+            velocity = 0;
+        }, 50);
     }
     
     function momentumScroll() {
@@ -192,8 +166,11 @@ document.addEventListener('DOMContentLoaded', function() {
         let scrollTimeout;
         
         newsGrid.addEventListener('scroll', function() {
+            const maxScroll = newsGrid.scrollWidth - newsGrid.clientWidth;
+            if (maxScroll <= 0) return;
+
             // Show scroll position indicator
-            const scrollPercentage = (newsGrid.scrollLeft / (newsGrid.scrollWidth - newsGrid.clientWidth)) * 100;
+            const scrollPercentage = (newsGrid.scrollLeft / maxScroll) * 100;
             
             // Add visual feedback for scroll position
             clearTimeout(scrollTimeout);

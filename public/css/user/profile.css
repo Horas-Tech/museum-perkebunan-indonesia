@@ -1146,7 +1146,8 @@
         padding: 3rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
-        overflow: hidden !important;
+        max-height: none !important;
+        overflow: visible !important;
     }
 
     .profile-section.struktur:hover {
@@ -1419,7 +1420,8 @@
         padding: 3rem !important;
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
-        overflow: hidden !important;
+        max-height: none !important;
+        overflow: visible !important;
     }
 
     .profile-section.struktur:hover {
@@ -1513,6 +1515,11 @@
         transition: transform 0.3s ease, box-shadow 0.3s ease !important;
         position: relative !important;
         overflow: hidden !important;
+    }
+
+    .profile-section.struktur {
+        max-height: none !important;
+        overflow: visible !important;
     }
 
     .profile-section.struktur:hover,

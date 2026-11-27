@@ -98,67 +98,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const isMobile = window.innerWidth <= 768;
         
         if (isMobile) {
-            // ========== MOBILE SCROLL BEHAVIOR ==========
-            let touchStartY = 0;
-            let isTouchScrolling = false;
-            let touchScrollTimeout;
-            
-            // Mouse enter/leave untuk mobile (touch devices)
-            strukturSection.addEventListener('touchstart', function(e) {
-                isMouseInside = true;
-                touchStartY = e.touches[0].clientY;
-                isTouchScrolling = false;
-                hideScrollHint();
-                
-                // Clear any existing timeout
-                if (touchScrollTimeout) {
-                    clearTimeout(touchScrollTimeout);
-                }
-            }, { passive: true });
-            
-            strukturSection.addEventListener('touchmove', function(e) {
-                if (!touchStartY || !isMouseInside) return;
-                
-                const touchY = e.touches[0].clientY;
-                const deltaY = touchStartY - touchY;
-                
-                // If movement is significant, it's a scroll gesture
-                if (Math.abs(deltaY) > 10) {
-                    isTouchScrolling = true;
-                    
-                    // Scroll internal struktur
-                    strukturSection.scrollTop += deltaY * 0.5;
-                    
-                    // Prevent page scroll sementara
-                    e.preventDefault();
-                }
-            }, { passive: false });
-            
-            strukturSection.addEventListener('touchend', function() {
-                touchStartY = 0;
-                
-                // Delay before allowing page scroll again
-                touchScrollTimeout = setTimeout(() => {
-                    isMouseInside = false;
-                    isTouchScrolling = false;
-                }, 300);
-            }, { passive: true });
-            
-            // Regular scroll event untuk mobile
-            strukturSection.addEventListener('scroll', function() {
-                hideScrollHint();
-                isMouseInside = true;
-                
-                // Reset timeout
-                if (touchScrollTimeout) {
-                    clearTimeout(touchScrollTimeout);
-                }
-                
-                touchScrollTimeout = setTimeout(() => {
-                    isMouseInside = false;
-                }, 500);
-            }, { passive: true });
-            
+            // Mobile: allow natural vertical page scrolling without blocking touchmove
+            strukturSection.addEventListener('touchstart', hideScrollHint, { passive: true });
         } else {
             // ========== DESKTOP SCROLL BEHAVIOR ==========
             
