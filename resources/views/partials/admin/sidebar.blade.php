@@ -1,12 +1,5 @@
 @php
-    $sidebarUser = auth()->user();
-    $sidebarName = $sidebarUser->full_name ?? $sidebarUser->username ?? 'Admin';
-    $sidebarRole = $sidebarUser->role ?? 'staff';
-    $sidebarInitials = collect(preg_split('/\s+/', trim((string) $sidebarName)) ?: [])
-        ->filter()
-        ->take(2)
-        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
-        ->implode('') ?: 'AD';
+    $sidebarRole = auth()->user()->role ?? 'staff';
 @endphp
 
 <aside class="sidebar" id="sidebar" aria-label="Navigasi Admin">
@@ -94,14 +87,6 @@
     </div>
 
     <div class="sidebar-footer">
-        <div class="sidebar-user-card">
-            <span class="sidebar-user-avatar" aria-hidden="true">{{ $sidebarInitials }}</span>
-            <div class="sidebar-user-meta">
-                <div class="sidebar-user-name">{{ $sidebarName }}</div>
-                <div class="sidebar-user-role">{{ ucfirst($sidebarRole) }}</div>
-            </div>
-        </div>
-
         <div class="sidebar-footer-actions">
             <form action="{{ route('admin.logout') }}" method="POST" style="margin:0;">
                 @csrf
