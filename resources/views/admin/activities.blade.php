@@ -2,10 +2,6 @@
 @section('title', 'Manajemen Kegiatan — Admin Musperin')
 @section('breadcrumb', 'Kegiatan')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_activity.css') }}">
-@endpush
-
 @section('content')
     <div class="adm-page-header">
         <div class="adm-page-title-group">
@@ -47,19 +43,19 @@
             <table id="activityTable" class="adm-table">
                 <thead>
                     <tr>
-                        <th style="width:52px;">No</th>
+                        <th class="w-[52px]">No</th>
                         <th>Kegiatan</th>
                         <th>Jenis</th>
                         <th>Tanggal</th>
                         <th>Jam</th>
                         <th>Harga</th>
-                        <th style="width:120px; text-align:right;">Aksi</th>
+                        <th class="w-[120px] text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="activityTableBody">
                     @forelse($activities as $index => $activity)
                         <tr>
-                            <td class="adm-tabular" style="color: var(--adm-text-muted);">{{ $activities->firstItem() + $index }}.</td>
+                            <td class="adm-tabular text-adm-text-muted">{{ $activities->firstItem() + $index }}.</td>
                             <td>
                                 <div class="adm-cell-media">
                                     @if($activity->image)
@@ -70,7 +66,7 @@
                                     <div>
                                         <div class="adm-cell-title">{{ $activity->name }}</div>
                                         @if($activity->status === 'inactive')
-                                            <div class="adm-cell-sub"><span class="adm-badge adm-badge-neutral" style="padding:2px 7px; font-size:0.7rem;">Tidak Aktif</span></div>
+                                            <div class="adm-cell-sub"><span class="adm-badge adm-badge-neutral py-[2px] px-[7px] text-[0.7rem]">Tidak Aktif</span></div>
                                         @endif
                                     </div>
                                 </div>
@@ -82,29 +78,29 @@
                                     <span class="adm-badge adm-badge-green">Pameran Tetap</span>
                                 @endif
                             </td>
-                            <td class="adm-tabular" style="white-space: nowrap; color: var(--adm-text-secondary);">
+                            <td class="adm-tabular whitespace-nowrap text-adm-text-secondary">
                                 @php
                                     $start = $activity->start_date?->format('d/m/Y');
                                     $end = $activity->end_date?->format('d/m/Y');
                                 @endphp
                                 {{ $start }}@if($end) s.d. {{ $end }}@endif
                             </td>
-                            <td style="white-space: nowrap; color: var(--adm-text-muted);">{{ $activity->time ?? '-' }}</td>
-                            <td class="adm-tabular" style="white-space: nowrap;">
+                            <td class="whitespace-nowrap text-adm-text-muted">{{ $activity->time ?? '-' }}</td>
+                            <td class="adm-tabular whitespace-nowrap">
                                 @if(!$activity->price || $activity->price == 0)
                                     <span class="adm-badge adm-badge-green">Gratis</span>
                                 @else
-                                    <span style="font-weight:600; color:var(--adm-text);">Rp {{ $activity->formattedPrice() }}</span>
+                                    <span class="font-semibold text-adm-text">Rp {{ $activity->formattedPrice() }}</span>
                                 @endif
                             </td>
-                            <td style="text-align:right;">
+                            <td class="text-right">
                                 <div class="adm-actions">
                                     <a href="{{ route('admin.activities.edit', $activity) }}"
                                        class="adm-icon-btn adm-icon-btn-edit" title="Edit Kegiatan">
                                         <i class="fas fa-pen"></i>
                                     </a>
                                     <form action="{{ route('admin.activities.destroy', $activity) }}" method="POST"
-                                          style="display:inline;" onsubmit="return confirm('Yakin hapus kegiatan ini?')">
+                                          class="inline" onsubmit="return confirm('Yakin hapus kegiatan ini?')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="adm-icon-btn adm-icon-btn-delete" title="Hapus Kegiatan">
                                             <i class="fas fa-trash"></i>

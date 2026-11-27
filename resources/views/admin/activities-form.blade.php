@@ -2,10 +2,6 @@
 @section('title', (isset($activity) ? 'Edit' : 'Tambah') . ' Kegiatan — Admin Musperin')
 @section('breadcrumb', isset($activity) ? 'Edit Kegiatan' : 'Tambah Kegiatan')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_activity.css') }}">
-@endpush
-
 @section('content')
     @php
         $existingFeatures = [];
@@ -127,13 +123,13 @@
 
                 <div class="adm-field">
                     <label class="adm-label">Status Kegiatan</label>
-                    <div class="radio-group">
-                        <label class="radio-pill">
-                            <input type="radio" name="status" value="active" {{ old('status', $activity->status ?? 'active') === 'active' ? 'checked' : '' }}>
+                    <div class="radio-group flex gap-[10px] flex-wrap pt-[2px]">
+                        <label class="radio-pill inline-flex items-center gap-[8px] py-[9px] px-[16px] rounded-[10px] border border-adm-border-strong bg-adm-surface-subtle text-[0.88rem] font-semibold text-adm-text-secondary cursor-pointer [transition:all_0.22s_cubic-bezier(0.22,1,0.36,1)] has-[input:checked]:bg-adm-primary-soft has-[input:checked]:border-adm-primary has-[input:checked]:text-adm-primary-dark">
+                            <input type="radio" name="status" value="active" class="accent-adm-primary m-0" {{ old('status', $activity->status ?? 'active') === 'active' ? 'checked' : '' }}>
                             <span>Aktif</span>
                         </label>
-                        <label class="radio-pill">
-                            <input type="radio" name="status" value="inactive" {{ old('status', $activity->status ?? 'active') === 'inactive' ? 'checked' : '' }}>
+                        <label class="radio-pill inline-flex items-center gap-[8px] py-[9px] px-[16px] rounded-[10px] border border-adm-border-strong bg-adm-surface-subtle text-[0.88rem] font-semibold text-adm-text-secondary cursor-pointer [transition:all_0.22s_cubic-bezier(0.22,1,0.36,1)] has-[input:checked]:bg-adm-primary-soft has-[input:checked]:border-adm-primary has-[input:checked]:text-adm-primary-dark">
+                            <input type="radio" name="status" value="inactive" class="accent-adm-primary m-0" {{ old('status', $activity->status ?? 'active') === 'inactive' ? 'checked' : '' }}>
                             <span>Tidak Aktif</span>
                         </label>
                     </div>
@@ -176,14 +172,14 @@
 
                 <div class="adm-field">
                     <label for="featureField" class="adm-label">Fitur / Highlight Kegiatan</label>
-                    <div class="feature-input">
+                    <div class="feature-input flex gap-[8px]">
                         <input type="text" id="featureField" class="adm-input"
                                placeholder="Masukkan highlight (misal: Tur interaktif)">
                         <button type="button" class="adm-btn adm-btn-soft" id="addFeatureBtn" aria-label="Tambah highlight">
                             <i class="fas fa-plus"></i>
                         </button>
                     </div>
-                    <div class="feature-list" id="featureList">
+                    <div class="feature-list flex flex-wrap gap-[8px] mt-[8px]" id="featureList">
                         @foreach($oldFeatures as $feat)
                             <div class="feature-item" data-feature="{{ $feat }}">
                                 <span>{{ $feat }}</span>

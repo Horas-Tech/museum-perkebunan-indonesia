@@ -1294,6 +1294,47 @@
         @apply text-[0.9rem] font-bold text-adm-primary-dark inline-flex items-center gap-[7px];
     }
 
+    /* JS-mutated activity image preview & dynamic feature pills (activities-form.blade.php) */
+    .activity-image-preview {
+        @apply relative w-full min-h-[200px] border-[2px] border-dashed border-adm-border-strong rounded-[var(--adm-radius-md)] bg-adm-surface-subtle flex flex-col items-center justify-center text-center gap-[6px] p-[20px] cursor-pointer overflow-hidden [transition:all_0.22s_cubic-bezier(0.22,1,0.36,1)];
+    }
+
+    .activity-image-preview:hover {
+        @apply border-adm-primary bg-adm-primary-tint;
+    }
+
+    .activity-image-preview.has-image {
+        @apply p-0 border-solid border-[1px] h-[210px];
+    }
+
+    .activity-image-preview p {
+        @apply mt-[2px] mx-0 mb-0 text-[0.88rem] font-semibold text-adm-text;
+    }
+
+    .activity-image-preview img {
+        @apply w-full h-full object-cover;
+    }
+
+    .activity-image-preview .upload-badge {
+        @apply w-[46px] h-[46px] rounded-[12px] bg-adm-primary-soft text-adm-primary inline-flex items-center justify-center text-[1.25rem];
+    }
+
+    .activity-image-preview .remove-image-btn {
+        @apply absolute top-[10px] right-[10px] w-[32px] h-[32px] rounded-[50%] [border:none] bg-[rgba(185,28,28,0.9)] text-white inline-flex items-center justify-center cursor-pointer [box-shadow:0_2px_8px_rgba(0,0,0,0.22)];
+    }
+
+    .feature-item {
+        @apply inline-flex items-center gap-[7px] pt-[6px] pr-[10px] pb-[6px] pl-[12px] rounded-[999px] bg-adm-accent-soft text-adm-accent-dark border border-adm-accent-border text-[0.82rem] font-semibold;
+    }
+
+    .remove-feature {
+        @apply [border:none] bg-transparent text-adm-accent-dark cursor-pointer py-0 px-[2px] leading-[1];
+    }
+
+    .remove-feature:hover {
+        @apply text-adm-danger;
+    }
+
     /* Admin Responsive Breakpoints */
     @media (max-width: 992px) {
         .sidebar {
