@@ -467,8 +467,13 @@ async function settleTransitionsAndCharts(page, { scrollTop = false } = {}) {
           try { anim.finish(); } catch (_) {}
         } else if (typeof CSSAnimation !== 'undefined' && anim instanceof CSSAnimation) {
           try {
-            anim.pause();
-            anim.currentTime = 0;
+            const iters = anim.effect?.getComputedTiming?.().iterations;
+            if (iters === Infinity) {
+              anim.pause();
+              anim.currentTime = 0;
+            } else {
+              anim.finish();
+            }
           } catch (_) {}
         }
       }
