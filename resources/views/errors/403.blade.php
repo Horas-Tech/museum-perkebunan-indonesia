@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>403 Akses Ditolak - Museum Perkebunan</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     @vite('resources/css/tailwind.css')
 </head>
-<body class="musperin-error [--primary:#c62828] [--secondary:#ef5350] [--accent:#ffab91] min-h-screen bg-[#f8fff8] flex justify-center items-center relative overflow-hidden">
+<body class="musperin-error [--primary:#c62828] [--secondary:#ef5350] [--accent:#ffab91] min-h-screen bg-[#f8fff8] flex justify-center items-center relative overflow-x-hidden overflow-y-auto">
     <div class="background-pattern"></div>
 
     <div class="err-container text-center p-[1rem] max-w-[500px] relative z-[1]">

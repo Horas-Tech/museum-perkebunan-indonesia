@@ -16,26 +16,26 @@ class CollectionController extends Controller
         $query = Collection::with('category');
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->whereContains('name', $request->search);
         }
         if ($request->filled('category')) {
             $query->where('category_id', $request->category);
         }
 
         if ($sort === 'popular') {
-            $query->orderBy('view_count', 'desc');
+            $query->orderByDesc('view_count');
         } else {
-            $query->orderBy('created_at', 'desc');
+            $query->orderByDesc('created_at');
         }
 
-        $collections = $query->paginate(12);
+        $collections = $query->orderByDesc('id')->paginate(12);
         $categoryData = Cache::remember('public:collection-categories', now()->addHour(), fn () =>
-            CollectionCategory::query()->select('id', 'name')->get()->map(fn (CollectionCategory $category) => $category->toArray())->all()
+            CollectionCategory::query()->whereHas('collections')->select('id', 'name')->orderBy('name')->get()->map(fn (CollectionCategory $category) => $category->toArray())->all()
         );
         $categories = collect($categoryData)->map(fn (array $category) => (object) $category);
 
-        // $carousels shared via View Composer in AppServiceProvider
-        return view('user.collection', compact('collections', 'categories', 'sort'));
+        return response()->view($request->ajax() ? 'partials.user.collection-list' : 'user.collection', compact('collections', 'categories', 'sort'))
+            ->setVary('X-Requested-With', false);
     }
 
     public function show($id)
@@ -45,7 +45,7 @@ class CollectionController extends Controller
         // Increment view count (once per session)
         $sessionKey = 'viewed_collection_' . $collection->id;
         if (!session()->has($sessionKey)) {
-            $collection->increment('view_count');
+            Collection::withoutTimestamps(fn () => $collection->increment('view_count'));
             session([$sessionKey => true]);
         }
 

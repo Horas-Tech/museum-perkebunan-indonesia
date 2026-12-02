@@ -25,14 +25,14 @@ class ActivityController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                  ->orWhere('description', 'like', '%' . $search . '%');
+                $q->whereContains('name', $search)
+                  ->orWhereContains('description', $search);
             });
         }
 
         $activities = $query->paginate(12);
 
-        // $carousels shared via View Composer in AppServiceProvider
-        return view('user.activity', compact('activities', 'type'));
+        return response()->view($request->ajax() ? 'partials.user.activity-list' : 'user.activity', compact('activities', 'type'))
+            ->setVary('X-Requested-With', false);
     }
 }

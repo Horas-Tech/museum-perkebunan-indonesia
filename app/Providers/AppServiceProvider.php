@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Carousel;
 use App\Models\Collection;
 use App\Models\News;
+use App\Models\NewsTag;
 use App\Models\OrgMember;
 use App\Models\ProfileAchievement;
 use App\Models\ProfileHistory;
@@ -14,9 +15,13 @@ use App\Models\ProfileLocation;
 use App\Models\ProfilePartner;
 use App\Models\ProfileVisionMission;
 use App\Models\User;
+use App\Models\Tag;
 use App\Models\CollectionCategory;
 use App\Observers\AuditObserver;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,6 +40,29 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Trust the reverse proxy / CDN in front of the app (when configured) so
+        // HTTPS detection, generated URLs, and client IPs (login rate limiting)
+        // reflect the real request instead of the proxy hop.
+        $trustedProxies = config('app.trusted_proxies');
+        if (is_string($trustedProxies) && trim($trustedProxies) !== '') {
+            $trustedProxies = trim($trustedProxies);
+            TrustProxies::at($trustedProxies === '*' ? '*' : array_values(array_filter(array_map('trim', explode(',', $trustedProxies)))));
+        }
+
+        // Substring search with `%` and `_` treated literally. `!` is used as the
+        // escape character because it behaves identically on MySQL and SQLite.
+        $whereContains = function (string $column, ?string $term, string $boolean = 'and') {
+            /** @var QueryBuilder $this */
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], (string) $term);
+
+            return $this->whereRaw($this->getGrammar()->wrap($column) . " LIKE ? ESCAPE '!'", ['%' . $escaped . '%'], $boolean);
+        };
+        QueryBuilder::macro('whereContains', $whereContains);
+        QueryBuilder::macro('orWhereContains', function (string $column, ?string $term) {
+            /** @var QueryBuilder $this */
+            return $this->whereContains($column, $term, 'or');
+        });
+
         // Register audit observers
         foreach ([
             Collection::class,
@@ -84,6 +112,17 @@ class AppServiceProvider extends ServiceProvider
         Carousel::deleted(fn () => Cache::forget('public:carousels'));
         CollectionCategory::saved(fn () => Cache::forget('public:collection-categories'));
         CollectionCategory::deleted(fn () => Cache::forget('public:collection-categories'));
+        // The public filter only lists categories that contain collections.
+        Collection::saved(fn () => Cache::forget('public:collection-categories'));
+        Collection::deleted(fn () => Cache::forget('public:collection-categories'));
+
+        $forgetNewsTags = fn () => DB::afterCommit(fn () => Cache::forget(Tag::PUBLIC_FILTER_CACHE_KEY));
+        Tag::saved($forgetNewsTags);
+        Tag::deleted($forgetNewsTags);
+        NewsTag::saved($forgetNewsTags);
+        NewsTag::deleted($forgetNewsTags);
+        News::deleted($forgetNewsTags);
+        News::restored($forgetNewsTags);
 
         foreach ([
             ProfileHistory::class,

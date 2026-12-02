@@ -2,10 +2,6 @@
 @section('title', 'Manajemen Akun — Admin Musperin')
 @section('breadcrumb', 'Manajemen Akun')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_account.css') }}">
-@endpush
-
 @section('content')
     <div class="adm-page-header">
         <div class="adm-page-title-group">
@@ -52,7 +48,7 @@
                         <th>Nama Pemilik</th>
                         <th>Username</th>
                         <th>Role</th>
-                        <th style="width: 170px; text-align: right;">Aksi</th>
+                        <th class="w-[170px] text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -74,19 +70,19 @@
                         @endphp
                         <tr data-id="{{ $account->id }}">
                             <td data-field="fullname">
-                                <div class="adm-cell-media" style="min-width: 180px;">
+                                <div class="adm-cell-media min-w-[180px]">
                                     <span class="adm-avatar-circle" aria-hidden="true">{{ $initials }}</span>
                                     <div>
                                         <div class="adm-cell-title">
                                             {{ $account->full_name }}
                                             @if($account->id === auth()->id())
-                                                <span class="adm-badge adm-badge-info" style="margin-left:6px; padding:2px 7px; font-size:0.68rem;">Anda</span>
+                                                <span class="adm-badge adm-badge-info ml-[6px] py-[2px] px-[7px] text-[0.68rem]">Anda</span>
                                             @endif
                                         </div>
                                     </div>
                                 </div>
                             </td>
-                            <td data-field="username" style="color: var(--adm-text-secondary); font-weight: 500;">
+                            <td data-field="username" class="text-adm-text-secondary font-medium">
                                 {{ $account->username }}
                             </td>
                             <td data-field="role">
@@ -94,7 +90,7 @@
                                     {{ ucfirst($account->role) }}
                                 </span>
                             </td>
-                            <td style="text-align: right;">
+                            <td class="text-right">
                                 <div class="adm-actions">
                                     @if($canManageAccount)
                                         <a href="{{ route('admin.accounts.edit', $account) }}"
@@ -110,8 +106,7 @@
 
                                     @if($account->id !== auth()->id() && $canManageAccount)
                                         <form action="{{ route('admin.accounts.destroy', $account) }}" method="POST"
-                                              class="delete-account-form"
-                                              style="display:inline;"
+                                              class="delete-account-form inline"
                                               data-confirm="Yakin hapus akun {{ $account->username }}?">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="adm-icon-btn adm-icon-btn-delete">

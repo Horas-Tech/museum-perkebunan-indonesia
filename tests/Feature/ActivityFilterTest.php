@@ -29,9 +29,10 @@ class ActivityFilterTest extends TestCase
             ->assertSee('id="activitiesLoading"', false)
             ->assertSee('href="' . route('activities.index', ['type' => 'all']) . '"', false)
             ->assertSee('href="' . route('activities.index', ['type' => 'permanent']) . '"', false)
-            ->assertSee('href="' . route('activities.index', ['type' => 'special']) . '"', false)
-            ->assertSee('class="tab-button active" data-type="permanent"', false)
-            ->assertSee('aria-current="page"', false);
+            ->assertSee('href="' . route('activities.index', ['type' => 'special']) . '"', false);
+
+        $this->assertHasElementWithClasses($response->getContent(), ['tab-button', 'active'], ['data-type' => 'permanent', 'aria-current' => 'page'], 'a');
+        $this->assertSame(1, $this->elementsWithClasses($response->getContent(), ['tab-button', 'active'], [], 'a')->length);
     }
 
     public function test_combined_type_and_description_search_preserves_query_across_tabs_and_pagination(): void
@@ -105,10 +106,10 @@ class ActivityFilterTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->get(route('activities.index', ['type' => 'unknown']))
+        $response = $this->get(route('activities.index', ['type' => 'unknown']))
             ->assertOk()
-            ->assertSee('Pameran Karet Nusantara')
-            ->assertSee('class="tab-button active" data-type="all"', false)
-            ->assertSee('aria-current="page"', false);
+            ->assertSee('Pameran Karet Nusantara');
+
+        $this->assertHasElementWithClasses($response->getContent(), ['tab-button', 'active'], ['data-type' => 'all', 'aria-current' => 'page'], 'a');
     }
 }

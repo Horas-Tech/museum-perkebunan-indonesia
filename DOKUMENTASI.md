@@ -22,13 +22,13 @@ Website resmi **Museum Perkebunan Indonesia (Musperin)** — sebuah CMS (Content
 | Komponen | Teknologi | Versi |
 |----------|-----------|-------|
 | Backend Framework | Laravel | 13.x |
-| Bahasa | PHP | ≥ 8.3 |
-| Database (Dev Lokal & Production) | MySQL / MariaDB | MySQL 5.7+ / 8.x |
+| Bahasa | PHP | ≥ 8.4 |
+| Database (Dev Lokal & Production) | MySQL | 8.0 (direkomendasikan) |
 | Database (Testing Default) | SQLite (`:memory:`) & MySQL (`musperin_test`) | - |
-| Frontend Build | Vite | 8.x |
-| Styling | Modular Custom CSS (dibundel via Vite) | - |
-| Frontend Library | jQuery, Slick Carousel, Chart.js | - |
-| Font | Google Fonts (Poppins, Roboto) | - |
+| Frontend Build | Vite | 8.x (butuh Node.js ≥ 22.12 atau ^20.19) |
+| Styling | Tailwind CSS v4 (dibundel via Vite) | 4.x |
+| Frontend Library | JavaScript vanilla, Chart.js (dashboard admin) | - |
+| Font | Google Fonts (Poppins, Playfair Display, Plus Jakarta Sans) | - |
 | Icon | Font Awesome | 6.x |
 | Testing | PHPUnit | 12.x |
 
@@ -37,10 +37,10 @@ Website resmi **Museum Perkebunan Indonesia (Musperin)** — sebuah CMS (Content
 ## 2. Cara Menjalankan Project (Getting Started)
 
 ### Prasyarat
-- **PHP** ≥ 8.3 (dengan ekstensi: `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `gd`)
+- **PHP** ≥ 8.4 (dengan ekstensi: `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `gd` dengan dukungan WebP, `exif`, `intl`). `composer.lock` memakai Symfony 8 yang mewajibkan PHP 8.4.
 - **Composer** ≥ 2.x
-- **Node.js** ≥ 18.x & **npm** ≥ 9.x
-- **MySQL** 5.7+ / 8.x atau **MariaDB** 10.6+ (untuk development lokal & production; mis. via MySQL Community Server, Laragon, XAMPP, DBngin, atau Herd Pro)
+- **Node.js** ≥ 22.12 LTS (atau ^20.19) & **npm** ≥ 10 — syarat Vite 8 / `laravel-vite-plugin` 3
+- **MySQL** 8.0 (untuk development lokal & production; mis. via MySQL Community Server, Laragon, XAMPP, DBngin, Herd Pro, atau `docker compose up -d`)
 - **Git**
 
 ### Setup Database MySQL Lokal
@@ -147,8 +147,12 @@ npm run build
 | `QUEUE_CONNECTION` | Driver queue | `database` |
 | `CACHE_STORE` | Driver cache | `database` |
 | `FILESYSTEM_DISK` | Disk penyimpanan file | `local` |
+| `TRUSTED_PROXIES` | Isi `*` atau daftar IP proxy **hanya** jika di belakang reverse proxy / load balancer / CDN (Cloudflare). Kosongkan jika tidak. | `*` |
+| `ADMIN_DEFAULT_USERNAME` | Username owner pertama yang dibuat `db:seed` | `admin` |
+| `ADMIN_DEFAULT_PASSWORD` | Password owner pertama. Wajib ≥ 12 karakter di luar `local`/`testing` | `****` |
+| `LOG_STACK` / `LOG_LEVEL` | Rotasi & level log. Produksi: `daily` / `warning` | `daily` |
 
-> **Catatan:** Akun admin default dibuat oleh seeder: username `admin`, password `changeme123`, role `owner`. **Segera ganti password setelah deploy.**
+> **Catatan:** Di `APP_ENV=local`/`testing`, bila `ADMIN_DEFAULT_PASSWORD` kosong, seeder membuat owner `admin` dengan password `changeme123`. Di environment lain seeder **menolak berjalan** tanpa password kuat. Kredensial dibaca lewat `config('app.admin_default')`, sehingga tetap terbaca setelah `config:cache`.
 
 ---
 
@@ -201,6 +205,9 @@ musperin/
 │   └── seeders/
 │       ├── DatabaseSeeder.php        # Seed akun owner awal
 │       └── DemoContentSeeder.php     # Konten contoh, dijalankan manual
+├── resources/css/tailwind.css        # Satu-satunya stylesheet: token tema, komponen (@layer components) & utility Tailwind v4
+├── resources/js/                     # Entry Vite yang mengimpor JS di public/js
+├── lang/id/                          # Terjemahan pesan validasi, auth & pagination (Bahasa Indonesia)
 ├── resources/views/
 │   ├── layouts/
 │   │   ├── admin.blade.php           # Layout utama admin (sidebar, flash msg)
@@ -208,17 +215,17 @@ musperin/
 │   ├── admin/                        # 13 view admin (dashboard, form, list, login)
 │   ├── user/                         # 7 view publik (home, koleksi, berita, profil, dll)
 │   ├── partials/                     # Komponen reusable (sidebar, header, footer, pagination)
-│   └── errors/                       # Custom error pages (403, 404, 419, 500, 502, 503)
+│   └── errors/                       # Custom error pages (403, 404, 413, 419, 500, 502, 503)
 ├── public/
-│   ├── css/admin/                    # 14 file CSS admin
-│   ├── css/user/                     # 11 file CSS publik
 │   ├── js/admin/                     # 2 file JS admin
 │   ├── js/user/                      # 8 file JS publik
 │   └── images/                       # Asset gambar statis (logo, carousel, dll)
 ├── routes/
 │   ├── web.php                       # Semua route (user + admin)
 │   └── console.php                   # Schedule: prune data harian jam 02:00
-├── tests/Feature/                    # 12 file Feature Test (lihat bagian Testing)
+├── tests/Feature/                    # Feature Test PHPUnit (lihat bagian Testing)
+├── tests/Frontend/                   # Unit test JS (`node --test tests/Frontend/*.test.mjs`)
+├── tests/visual/                     # Regresi visual Playwright (`node tests/visual/visual-regression.mjs`)
 ├── .env.example                      # Template environment (default MySQL)
 ├── composer.json                     # Dependency & script PHP (`composer test`, `composer test:mysql`)
 ├── package.json                      # Dependency Node.js
@@ -540,14 +547,17 @@ Terdapat satu scheduled command yang **harus** di-setup di server production:
 - Semua file upload disimpan di `storage/app/public/` melalui disk `public`
 - Sub-folder: `collections/`, `news/`, `activities/`, `carousels/`
 - **Wajib** jalankan `php artisan storage:link` agar file bisa diakses publik
-- Format gambar yang diterima: `jpg, jpeg, png, webp` — max **5MB** (carousel)
+- Format gambar yang diterima: `jpg, jpeg, png, webp` — max **5MB** (carousel), 2MB (berita/kegiatan/profil), 1MB (koleksi/logo mitra)
+- Setiap upload otomatis dibuatkan varian WebP (rotasi EXIF dari kamera HP ikut diterapkan) yang dipakai halaman publik lewat `<picture>`
+- Batas upload PHP diatur di `public/.user.ini` (PHP-FPM/CGI) dan `public/.htaccess` (mod_php): `upload_max_filesize=6M`, `post_max_size=16M`. **Nginx wajib** ditambah `client_max_body_size 16m;`
 
 ### Akun & Akses Default
 | Akun | Username | Password | Role |
 |------|----------|----------|------|
-| Default Owner | `admin` | `changeme123` | owner |
+| Default Owner (local/testing) | `admin` | `changeme123` | owner |
+| Default Owner (staging/production) | `ADMIN_DEFAULT_USERNAME` | `ADMIN_DEFAULT_PASSWORD` (wajib diisi) | owner |
 
-> ⚠️ **PENTING:** Ganti password default segera setelah deployment!
+> ⚠️ **PENTING:** Ganti password owner segera setelah deployment. Password akun baru minimal 8 karakter dan wajib mengandung huruf serta angka.
 
 ### Fitur Keamanan yang Sudah Diterapkan
 - **Rate Limiting Login:** Max 5 percobaan/menit per IP + username
@@ -558,6 +568,10 @@ Terdapat satu scheduled command yang **harus** di-setup di server production:
 - **Soft Deletes:** Untuk `news`, `collections`, `activities` — data tidak benar-benar hilang
 - **Role-Based Access:** Middleware `RoleAccess` membatasi akses per role
 - **Throttle API:** Share endpoint dibatasi 10 request/menit
+- **Security Headers:** Middleware `SecurityHeaders` mengirim `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, HSTS (saat HTTPS), dan `X-Robots-Tag: noindex` untuk `/admin`
+- **Input Hardening:** Middleware `RejectArrayQueryInput` membuang parameter query berbentuk array (`?search[]=x`); pencarian memakai macro `whereContains()` yang meng-escape `%` dan `_`
+- **SRI:** Font Awesome & Chart.js dari CDN dikunci dengan atribut `integrity`
+- **Trusted Proxies:** Dikonfigurasi lewat `TRUSTED_PROXIES` agar HTTPS & IP klien terbaca benar di belakang proxy/CDN
 
 ### Testing
 
@@ -618,22 +632,32 @@ Digunakan untuk memverifikasi kesesuaian query, tipe kolom, *strict mode*, dan i
 
 ### Dependency External (CDN)
 Website menggunakan beberapa library dari CDN — **butuh koneksi internet**:
-- Font Awesome 6.x (ikon)
-- Google Fonts: Poppins (publik), Roboto (admin)
-- jQuery 3.6 (publik)
-- Slick Carousel 1.8.1 (publik)
-- Chart.js (admin dashboard)
+- Font Awesome 6.5.2 (ikon, cdnjs, dengan SRI)
+- Google Fonts: Poppins & Playfair Display (publik), Plus Jakarta Sans (admin)
+- Chart.js 4.4.8 (dashboard admin, jsDelivr, dengan SRI)
 
 ### Catatan Deployment Production
-1. Set `APP_ENV=production` dan `APP_DEBUG=false`
-2. Jalankan `composer install --optimize-autoloader --no-dev`
-3. Jalankan `npm run build`
-4. Jalankan `php artisan config:cache && php artisan route:cache && php artisan view:cache`
-5. Setup cron job untuk scheduler (`php artisan schedule:run`)
+Checklist lengkap ada di [Audit_Check.md](Audit_Check.md). Ringkasnya:
+
+1. Server: PHP ≥ 8.4, MySQL 8, HTTPS aktif, document root ke `public/`
+2. `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`, `SESSION_SECURE_COOKIE=true`, `LOG_STACK=daily`, `LOG_LEVEL=warning`, `ADMIN_DEFAULT_PASSWORD` kuat, `TRUSTED_PROXIES` bila di belakang proxy/CDN
+3. Jalankan berurutan:
+   ```bash
+   composer install --optimize-autoloader --no-dev
+   php artisan key:generate          # hanya instalasi pertama
+   php artisan migrate --force
+   php artisan db:seed --force       # hanya instalasi pertama
+   php artisan storage:link
+   npm ci && npm run build           # pastikan public/hot TIDAK ikut ter-upload
+   php artisan optimize
+   ```
+4. Nginx: tambahkan `client_max_body_size 16m;` (Apache memakai `public/.htaccess` + `public/.user.ini`)
+5. Setup cron job untuk scheduler (`* * * * * cd /path && php artisan schedule:run`)
 6. Pastikan folder `storage/` dan `bootstrap/cache/` writable oleh web server
-7. Queue worker via Supervisor bersifat **opsional** (saat ini aplikasi belum mendispatch job ke antrean; aktifkan bila kelak menambahkan pengiriman email/job asinkron)
+7. Arahkan uptime monitor ke `/up` (bukan `/`)
+8. Queue worker via Supervisor bersifat **opsional** (saat ini aplikasi belum mendispatch job ke antrean)
 
 ---
 
-*Dokumentasi diperbarui terakhir: November 2026*
-*Versi Laravel: 13.x | PHP: ≥ 8.3*
+*Dokumentasi diperbarui terakhir: 28 November 2026*
+*Versi Laravel: 13.x | PHP: ≥ 8.4*

@@ -98,9 +98,14 @@
                 </div>
 
                 <div class="adm-field">
-                    <label for="activityEndDate" class="adm-label">Tanggal Berakhir</label>
+                    <label for="activityEndDate" class="adm-label">
+                        Tanggal Berakhir
+                        <span class="adm-required" id="endDateRequiredMark"
+                              style="{{ old('type', $activity->type ?? '') === 'permanent' ? 'display:none;' : '' }}">*</span>
+                    </label>
                     <input type="date" id="activityEndDate" name="end_date" class="adm-input"
-                           value="{{ old('end_date', isset($activity) && $activity->end_date ? \Carbon\Carbon::parse($activity->end_date)->format('Y-m-d') : '') }}">
+                           value="{{ old('end_date', isset($activity) && $activity->end_date ? \Carbon\Carbon::parse($activity->end_date)->format('Y-m-d') : '') }}"
+                           {{ old('type', $activity->type ?? '') === 'special' ? 'required' : '' }}>
                 </div>
 
                 <div class="adm-field">
@@ -148,7 +153,7 @@
                         @if(!isset($activity))<span class="adm-required">*</span>@endif
                     </label>
                     <div class="activity-upload-wrap">
-                        <input type="file" id="activityImage" name="image" accept="image/*" style="display:none;">
+                        <input type="file" id="activityImage" name="image" accept="image/*" class="hidden">
                         <div class="activity-image-preview {{ isset($activity) && $activity->image ? 'has-image' : '' }}" id="imagePreview">
                             @if(isset($activity) && $activity->image)
                                 <img src="{{ asset('storage/' . $activity->image) }}" alt="Preview">
@@ -159,7 +164,7 @@
                                 <span class="upload-badge"><i class="fas fa-cloud-arrow-up"></i></span>
                                 <p>Klik untuk memilih gambar kegiatan</p>
                                 <span class="adm-hint">Format JPG, PNG, WEBP (maks 2MB)</span>
-                                <button type="button" class="remove-image-btn" id="removeImageBtn" style="display:none;" title="Hapus gambar">
+                                <button type="button" class="remove-image-btn hidden" id="removeImageBtn" title="Hapus gambar">
                                     <i class="fas fa-times"></i>
                                 </button>
                             @endif
@@ -218,15 +223,30 @@
             const activityForm = document.getElementById('activityForm');
             const activityType = document.getElementById('activityType');
             const activityStartDate = document.getElementById('activityStartDate');
+            const activityEndDate = document.getElementById('activityEndDate');
             const startDateRequiredMark = document.getElementById('startDateRequiredMark');
+            const endDateRequiredMark = document.getElementById('endDateRequiredMark');
 
             function syncDateRequirement() {
                 if (!activityType || !activityStartDate) return;
                 const isSpecial = activityType.value === 'special';
                 activityStartDate.required = isSpecial;
+                if (activityEndDate) {
+                    activityEndDate.required = isSpecial;
+                    activityEndDate.min = activityStartDate.value || '';
+                }
                 if (startDateRequiredMark) {
                     startDateRequiredMark.style.display = isSpecial ? '' : 'none';
                 }
+                if (endDateRequiredMark) {
+                    endDateRequiredMark.style.display = isSpecial ? '' : 'none';
+                }
+            }
+
+            if (activityStartDate && activityEndDate) {
+                activityStartDate.addEventListener('change', function () {
+                    activityEndDate.min = this.value || '';
+                });
             }
 
             if (activityType) {
@@ -239,7 +259,7 @@
                     <span class="upload-badge"><i class="fas fa-cloud-arrow-up"></i></span>
                     <p>Klik untuk memilih gambar kegiatan</p>
                     <span class="adm-hint">Format JPG, PNG, WEBP (maks 2MB)</span>
-                    <button type="button" class="remove-image-btn" id="removeImageBtn" style="display:none;" title="Hapus gambar">
+                    <button type="button" class="remove-image-btn hidden" id="removeImageBtn" title="Hapus gambar">
                         <i class="fas fa-times"></i>
                     </button>
                 `;
@@ -378,14 +398,7 @@
                 if (existing) existing.remove();
 
                 const notif = document.createElement('div');
-                notif.className = 'js-notif';
-                notif.style.cssText = `
-                    position:fixed; top:20px; right:20px; z-index:9999;
-                    background:${type === 'success' ? '#166534' : '#B91C1C'};
-                    color:#fff; padding:13px 18px; border-radius:12px;
-                    box-shadow:0 10px 26px rgba(0,0,0,0.18);
-                    display:flex; align-items:center; gap:10px; font-size:0.88rem; font-weight:600;
-                `;
+                notif.className = `js-notif fixed top-[20px] right-[20px] z-[9999] text-white py-[13px] px-[18px] rounded-[12px] [box-shadow:0_10px_26px_rgba(0,0,0,0.18)] flex items-center gap-[10px] text-[0.88rem] font-semibold ${type === 'success' ? 'bg-[#166534]' : 'bg-[#B91C1C]'}`;
                 notif.innerHTML = `<i class="fas fa-${type === 'success' ? 'circle-check' : 'circle-exclamation'}"></i><span>${message}</span>`;
                 document.body.appendChild(notif);
                 setTimeout(() => { notif.style.opacity = '0'; notif.style.transition = 'opacity 0.25s'; setTimeout(() => notif.remove(), 260); }, 3200);

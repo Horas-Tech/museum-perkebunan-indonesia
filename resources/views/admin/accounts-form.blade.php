@@ -2,11 +2,12 @@
 @section('title', (isset($account) ? 'Edit' : 'Tambah') . ' Akun — Admin Musperin')
 @section('breadcrumb', isset($account) ? 'Edit Akun' : 'Tambah Akun')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_account.css') }}">
-@endpush
-
 @section('content')
+    @php
+        $passwordWrapCls = 'password-container relative flex items-center';
+        $passwordInputCls = 'adm-input pr-[44px]';
+        $passwordToggleCls = 'toggle-password absolute right-[6px] w-[34px] h-[34px] [border:none] rounded-[8px] bg-transparent text-adm-text-muted inline-flex items-center justify-center cursor-pointer [transition:background_0.18s_ease,color_0.18s_ease] hover:bg-adm-surface-muted hover:text-adm-primary-dark';
+    @endphp
     <div class="adm-page-header">
         <div class="adm-page-title-group">
             <span class="adm-page-icon"><i class="fas fa-users-gear"></i></span>
@@ -82,16 +83,16 @@
                         Password
                         @if(!isset($account))<span class="adm-required">*</span>@endif
                     </label>
-                    <div class="password-container">
-                        <input type="password" name="password" id="password" class="adm-input"
+                    <div class="{{ $passwordWrapCls }}">
+                        <input type="password" name="password" id="password" class="{{ $passwordInputCls }}"
                                placeholder="Masukkan password" {{ isset($account) ? '' : 'required' }}>
-                        <button type="button" class="toggle-password" id="toggle-password-btn" aria-label="Tampilkan password">
+                        <button type="button" class="{{ $passwordToggleCls }}" id="toggle-password-btn" aria-label="Tampilkan password">
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>
-                    @if(isset($account))
-                        <span class="adm-hint">Kosongkan jika tidak ingin mengubah password.</span>
-                    @endif
+                    <span class="adm-hint">
+                        Minimal 8 karakter, mengandung huruf dan angka.@if(isset($account)) Kosongkan jika tidak ingin mengubah password.@endif
+                    </span>
                 </div>
 
                 <div class="adm-field">
@@ -99,10 +100,10 @@
                         Konfirmasi Password
                         @if(!isset($account))<span class="adm-required">*</span>@endif
                     </label>
-                    <div class="password-container">
-                        <input type="password" name="password_confirmation" id="confirm-password" class="adm-input"
+                    <div class="{{ $passwordWrapCls }}">
+                        <input type="password" name="password_confirmation" id="confirm-password" class="{{ $passwordInputCls }}"
                                placeholder="Ulangi password" {{ isset($account) ? '' : 'required' }}>
-                        <button type="button" class="toggle-password" id="toggle-confirm-btn" aria-label="Tampilkan konfirmasi password">
+                        <button type="button" class="{{ $passwordToggleCls }}" id="toggle-confirm-btn" aria-label="Tampilkan konfirmasi password">
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>

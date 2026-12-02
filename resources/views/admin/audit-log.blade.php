@@ -2,10 +2,6 @@
 @section('title', 'Histori Aktivitas — Admin Musperin')
 @section('breadcrumb', 'Histori Aktivitas')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/history.css') }}">
-@endpush
-
 @section('content')
     @php
         $actionLabels = ['created' => 'Menambahkan', 'updated' => 'Mengedit', 'deleted' => 'Menghapus'];
@@ -26,6 +22,8 @@
         ];
 
         $bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        $filterFieldCls = 'adm-field mb-0';
     @endphp
 
     <div class="adm-page-header">
@@ -40,9 +38,9 @@
 
     <div class="adm-card">
         {{-- Filter Controls --}}
-        <form method="GET" action="{{ request()->url() }}" class="history-filter-form">
-            <div class="history-filter-grid">
-                <div class="adm-field">
+        <form method="GET" action="{{ request()->url() }}" class="history-filter-form mb-[20px] pb-[18px] border-b border-b-adm-border flex flex-col gap-[14px]">
+            <div class="history-filter-grid grid grid-cols-[repeat(4,minmax(0,1fr))] max-960:grid-cols-[repeat(2,minmax(0,1fr))] max-560:grid-cols-1 gap-[12px]">
+                <div class="{{ $filterFieldCls }}">
                     <label for="object-filter" class="adm-label">Objek</label>
                     <select id="object-filter" name="object" class="adm-select" onchange="this.form.submit()">
                         <option value="">Semua Objek</option>
@@ -52,7 +50,7 @@
                     </select>
                 </div>
 
-                <div class="adm-field">
+                <div class="{{ $filterFieldCls }}">
                     <label for="action-filter" class="adm-label">Aksi</label>
                     <select id="action-filter" name="action" class="adm-select" onchange="this.form.submit()">
                         <option value="">Semua Aksi</option>
@@ -62,7 +60,7 @@
                     </select>
                 </div>
 
-                <div class="adm-field">
+                <div class="{{ $filterFieldCls }}">
                     <label for="user-filter" class="adm-label">Role</label>
                     <select id="user-filter" name="role" class="adm-select" onchange="this.form.submit()">
                         <option value="">Semua Role</option>
@@ -72,15 +70,15 @@
                     </select>
                 </div>
 
-                <div class="adm-field">
+                <div class="{{ $filterFieldCls }}">
                     <label for="date-filter" class="adm-label">Tanggal</label>
                     <input type="date" id="date-filter" name="date" value="{{ request('date') }}" class="adm-input"
                         onchange="this.form.submit()">
                 </div>
             </div>
 
-            <div class="history-search-row">
-                <div class="adm-search-box" style="flex: 1; max-width: 420px;">
+            <div class="history-search-row flex items-center gap-[10px] flex-wrap">
+                <div class="adm-search-box flex-1 max-w-[420px]">
                     <i class="fas fa-search"></i>
                     <input type="text" id="search-input" name="search" value="{{ request('search') }}"
                         placeholder="Cari nama user, objek, atau keterangan...">
@@ -91,7 +89,7 @@
                 <a href="{{ request()->url() }}" id="reset-filters" class="adm-btn adm-btn-secondary adm-btn-sm">
                     <i class="fas fa-rotate-right"></i> Reset
                 </a>
-                <span class="adm-card-meta" style="margin-left:auto;">Total {{ $logs->total() }} catatan</span>
+                <span class="adm-card-meta ml-auto">Total {{ $logs->total() }} catatan</span>
             </div>
         </form>
 
@@ -131,7 +129,7 @@
                         <tr data-object="{{ $object }}" data-action="{{ $actionLabels[$action] ?? $action }}"
                             data-user="{{ $role }}" data-date="{{ $tgl->format('Y-m-d') }}">
                             <td>
-                                <div class="history-user-cell">
+                                <div class="history-user-cell inline-flex items-center gap-[10px] whitespace-nowrap">
                                     <span class="adm-avatar-circle" aria-hidden="true">{{ $initials }}</span>
                                     <span class="adm-cell-title">{{ $userName }}</span>
                                 </div>
@@ -146,15 +144,15 @@
                                 </span>
                             </td>
                             <td>
-                                <span class="history-object-pill">
+                                <span class="history-object-pill inline-flex items-center gap-[7px] text-[0.85rem] font-semibold text-adm-text-secondary whitespace-nowrap [&_i]:text-adm-primary">
                                     <i class="fas {{ $objectIcons[$object] ?? 'fa-cube' }}" aria-hidden="true"></i>
                                     <span>{{ $object }}</span>
                                 </span>
                             </td>
-                            <td class="history-desc-cell">
+                            <td class="history-desc-cell text-[0.86rem]/[1.45] max-w-[340px]">
                                 {{ $log->description ?: '-' }}
                             </td>
-                            <td class="adm-tabular" style="white-space: nowrap; color: var(--adm-text-muted); font-size: 0.84rem;">
+                            <td class="adm-tabular whitespace-nowrap text-adm-text-muted text-[0.84rem]">
                                 {{ $tanggalFormatted }}
                             </td>
                         </tr>

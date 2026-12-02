@@ -155,7 +155,7 @@
                             <div class="image-preview">
                                 <img src="{{ asset('storage/' . $img['image']) }}" alt="preview">
                             </div>
-                            <input type="file" style="display:none;" accept="image/jpeg,image/png,image/webp" name="image_{{ $img['position'] ?? ($idx + 1) }}">
+                            <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp" name="image_{{ $img['position'] ?? ($idx + 1) }}">
                             <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm upload-btn w-full">
                                 <i class="fas fa-upload"></i> Ganti Gambar
                             </button>
@@ -171,7 +171,7 @@
                             <div class="image-preview image-preview-placeholder">
                                 <div><i class="fas fa-image"></i><br>Belum ada gambar dipilih</div>
                             </div>
-                            <input type="file" style="display:none;" accept="image/jpeg,image/png,image/webp" name="image_1">
+                            <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp" name="image_1">
                             <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm upload-btn w-full">
                                 <i class="fas fa-upload"></i> Pilih Gambar
                             </button>
@@ -352,6 +352,7 @@
                         if (!file) return;
                         if (file.size > 2 * 1024 * 1024) {
                             showNotif('Ukuran file terlalu besar! Maksimal 2MB.', 'error');
+                            fileInput.value = '';
                             return;
                         }
                         const reader = new FileReader();
@@ -400,8 +401,8 @@
                     <div class="image-preview image-preview-placeholder">
                         <div><i class="fas fa-image"></i><br>Belum ada gambar dipilih</div>
                     </div>
-                    <input type="file" style="display:none;" accept="image/jpeg,image/png,image/webp" name="image_${pos}">
-                    <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm upload-btn" style="width:100%;">
+                    <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp" name="image_${pos}">
+                    <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm upload-btn w-full">
                         <i class="fas fa-upload"></i> Pilih Gambar
                     </button>
                 `;
@@ -480,7 +481,7 @@
                         <label class="adm-label">Judul Sub Bab</label>
                         <input type="text" class="adm-input sub-title-input" name="subsections[${idx}][title]" placeholder="Masukkan judul sub bab">
                     </div>
-                    <div class="adm-field" style="margin-bottom:0;">
+                    <div class="adm-field mb-0">
                         <label class="adm-label">Isi Sub Bab</label>
                         <textarea class="adm-textarea sub-content-input" name="subsections[${idx}][content]" placeholder="Tulis isi sub bab di sini..." rows="4"></textarea>
                     </div>
@@ -524,14 +525,7 @@
                 const existing = document.querySelector('.js-notif');
                 if (existing) existing.remove();
                 const notif = document.createElement('div');
-                notif.className = 'js-notif';
-                notif.style.cssText = `
-                    position:fixed; top:20px; right:20px; z-index:9999;
-                    background:${type === 'success' ? '#166534' : '#B91C1C'};
-                    color:#fff; padding:13px 18px; border-radius:12px;
-                    box-shadow:0 10px 26px rgba(0,0,0,0.18);
-                    display:flex; align-items:center; gap:10px; font-size:0.88rem; font-weight:600;
-                `;
+                notif.className = `js-notif fixed top-[20px] right-[20px] z-[9999] text-white py-[13px] px-[18px] rounded-[12px] [box-shadow:0_10px_26px_rgba(0,0,0,0.18)] flex items-center gap-[10px] text-[0.88rem] font-semibold ${type === 'success' ? 'bg-[#166534]' : 'bg-[#B91C1C]'}`;
                 notif.innerHTML = `<i class="fas fa-${type === 'success' ? 'circle-check' : 'circle-exclamation'}"></i><span>${message}</span>`;
                 document.body.appendChild(notif);
                 setTimeout(() => { notif.style.opacity = '0'; notif.style.transition = 'opacity 0.25s'; setTimeout(() => notif.remove(), 260); }, 3200);

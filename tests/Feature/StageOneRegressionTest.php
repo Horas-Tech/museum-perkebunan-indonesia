@@ -91,7 +91,7 @@ class StageOneRegressionTest extends TestCase
     {
         $disk = Storage::fake('public');
         $owner = User::factory()->create([
-            'username' => env('ADMIN_DEFAULT_USERNAME', 'admin'), 'role' => 'owner', 'full_name' => 'Pemilik Lama',
+            'username' => config('app.admin_default.username', 'admin'), 'role' => 'owner', 'full_name' => 'Pemilik Lama',
         ])->refresh();
         $this->seed(DatabaseSeeder::class);
         $this->assertDatabaseCount('users', 1);

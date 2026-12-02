@@ -14,13 +14,15 @@ class CollectionController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Collection::with('category')->latest();
+        $query = Collection::with('category:id,name')->latest();
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->whereContains('name', $request->search);
         }
 
-        $collections = $query->paginate(10)->withQueryString();
+        $collections = $query->paginate(10, [
+            'id', 'name', 'category_id', 'condition', 'material', 'image', 'created_at',
+        ])->withQueryString();
         return view('admin.collections', compact('collections'));
     }
 

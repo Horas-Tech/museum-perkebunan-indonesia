@@ -1,9 +1,6 @@
 @extends('layouts.admin')
 @section('title', 'Manajemen Profil — Admin Musperin')
 @section('breadcrumb', 'Profil Museum')
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_profile.css') }}">
-@endpush
 
 @section('content')
     @php
@@ -62,6 +59,10 @@
 
         $partnerMethod = $resolveFormMethod('partner-form');
         $partnerAction = $resolveFormAction('partner-form', route('admin.profile.partner.store'));
+
+        $tabHeaderCls = 'tab-header flex items-center justify-between gap-[14px] flex-wrap pb-[16px] mb-[20px] border-b border-b-adm-border';
+        $tabHeadingCls = 'm-0 text-[1.15rem] font-bold text-adm-text inline-flex items-center gap-[9px]';
+        $tabActionsCls = 'tab-actions inline-flex items-center gap-[6px] flex-wrap p-[4px] bg-adm-surface-muted border border-adm-border rounded-[11px]';
     @endphp
 
     {{-- Header --}}
@@ -89,9 +90,9 @@
         </div>
     @endif
 
-    <div class="profile-container">
+    <div class="profile-container bg-adm-surface border border-adm-border rounded-[var(--adm-radius-lg)] [box-shadow:var(--adm-shadow-sm)] overflow-hidden">
         {{-- Tab navigasi --}}
-        <div class="tabs">
+        <div class="tabs flex items-center gap-[6px] py-[12px] px-[16px] bg-adm-surface-subtle border-b border-b-adm-border overflow-x-auto [scrollbar-width:thin]">
             <button class="tab-button {{ $activeTab === 'history' ? 'active' : '' }}" data-tab="history">
                 <i class="fas fa-history"></i> Sejarah
             </button>
@@ -113,13 +114,13 @@
         </div>
 
         {{-- Konten tab --}}
-        <div class="tab-content-container">
+        <div class="tab-content-container p-[24px] max-640:p-[16px]">
 
             {{-- ============ TAB SEJARAH ============ --}}
             <div id="history" class="tab-content {{ $activeTab === 'history' ? 'active' : '' }}">
-                <div class="tab-header">
-                    <h2><i class="fas fa-history"></i> Sejarah Museum</h2>
-                    <div class="tab-actions">
+                <div class="{{ $tabHeaderCls }}">
+                    <h2 class="{{ $tabHeadingCls }}"><i class="fas fa-history text-adm-primary"></i> Sejarah Museum</h2>
+                    <div class="{{ $tabActionsCls }}">
                         <button class="action-button list-button {{ !$historyHasOpenForm ? 'active' : '' }}"><i class="fas fa-list"></i> Daftar Sejarah</button>
                         <button class="action-button add-event-button {{ $openForm === 'history-event-form' ? 'active' : '' }}"><i class="fas fa-plus-circle"></i> Tambah
                             Peristiwa</button>
@@ -215,7 +216,7 @@
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             <form action="{{ route('admin.profile.history.destroy', $h) }}" method="POST"
-                                                style="display:inline;" onsubmit="return confirm('Hapus peristiwa ini?')">
+                                                class="inline" onsubmit="return confirm('Hapus peristiwa ini?')">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="delete-button"><i
                                                         class="fas fa-trash"></i></button>
@@ -224,7 +225,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" style="text-align:center; padding:30px;">Belum ada data sejarah</td>
+                                        <td colspan="4" class="text-center p-[30px]">Belum ada data sejarah</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -232,15 +233,15 @@
                     </div>
 
                     {{-- Galeri Gambar Sejarah --}}
-                    <div class="history-gallery">
-                        <h3>Galeri Foto Sejarah</h3>
-                        <div class="gallery-grid" id="history-gallery-grid">
+                    <div class="history-gallery mt-[26px]">
+                        <h3 class="mt-0 mx-0 mb-[14px] text-[1rem] font-bold text-adm-text">Galeri Foto Sejarah</h3>
+                        <div class="gallery-grid grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[16px]" id="history-gallery-grid">
                             @forelse($historyImages as $img)
-                                <div class="gallery-item">
-                                    <div class="gallery-image">
+                                <div class="gallery-item border border-adm-border rounded-[var(--adm-radius-md)] overflow-hidden bg-adm-surface [box-shadow:var(--adm-shadow-xs)]">
+                                    <div class="gallery-image relative aspect-[16/10] bg-adm-surface-muted overflow-hidden">
                                         <img src="{{ asset('storage/' . $img->image) }}"
-                                            alt="{{ $img->caption ?? 'Foto sejarah' }}">
-                                        <div class="gallery-img-actions">
+                                            alt="{{ $img->caption ?? 'Foto sejarah' }}" class="w-full h-full object-cover">
+                                        <div class="gallery-img-actions absolute top-[8px] right-[8px] flex gap-[4px]">
                                             <button type="button" class="edit-button edit-history-image-btn" title="Edit gambar"
                                                 data-id="{{ $img->id }}"
                                                 data-caption="{{ $img->caption }}"
@@ -249,7 +250,7 @@
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             <form action="{{ route('admin.profile.history-image.destroy', $img) }}"
-                                                method="POST" style="display:inline;"
+                                                method="POST" class="inline"
                                                 onsubmit="return confirm('Hapus gambar ini?')">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="delete-button" title="Hapus gambar"><i
@@ -257,10 +258,10 @@
                                             </form>
                                         </div>
                                     </div>
-                                    <div class="gallery-caption">{{ $img->caption ?? 'Tanpa keterangan' }}</div>
+                                    <div class="gallery-caption py-[10px] px-[12px] text-[0.83rem] text-adm-text-secondary font-medium">{{ $img->caption ?? 'Tanpa keterangan' }}</div>
                                 </div>
                             @empty
-                                <p style="grid-column:1/-1; text-align:center; color:#666;">Belum ada foto sejarah</p>
+                                <p class="col-span-full text-center text-[#666]">Belum ada foto sejarah</p>
                             @endforelse
                         </div>
                     </div>
@@ -269,9 +270,9 @@
 
             {{-- ============ TAB VISI & MISI ============ --}}
             <div id="vision" class="tab-content {{ $activeTab === 'vision' ? 'active' : '' }}">
-                <div class="tab-header">
-                    <h2><i class="fas fa-eye"></i> Visi & Misi Museum</h2>
-                    <div class="tab-actions">
+                <div class="{{ $tabHeaderCls }}">
+                    <h2 class="{{ $tabHeadingCls }}"><i class="fas fa-eye text-adm-primary"></i> Visi & Misi Museum</h2>
+                    <div class="{{ $tabActionsCls }}">
                         <button class="action-button list-button {{ $openForm === 'vision-form' ? '' : 'active' }}"><i class="fas fa-list"></i> Lihat Visi
                             Misi</button>
                         <button class="action-button add-button {{ $openForm === 'vision-form' ? 'active' : '' }}"><i class="fas fa-pen-to-square"></i> Edit Visi
@@ -330,29 +331,27 @@
 
                 {{-- Tampilan Visi Misi --}}
                 <div class="list-container {{ $openForm === 'vision-form' ? 'hidden' : '' }}">
-                    <div class="vision-container">
-                        <div class="vision-card">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                                <h3 style="margin:0;">Visi Museum</h3>
-                                <button type="button" class="edit-button edit-vision-btn" title="Edit Visi & Misi"
-                                    style="width:34px; height:34px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer;">
+                    <div class="vision-container grid grid-cols-[repeat(2,minmax(0,1fr))] max-900:grid-cols-1 gap-[18px]">
+                        <div class="vision-card bg-adm-surface-subtle border border-adm-border border-t-[3px] border-t-adm-primary rounded-[var(--adm-radius-md)] py-[20px] px-[22px]">
+                            <div class="flex justify-between items-center mb-[12px]">
+                                <h3 class="m-0 text-[1.02rem] font-bold text-adm-text">Visi Museum</h3>
+                                <button type="button" class="edit-button edit-vision-btn w-[34px] h-[34px] rounded-[8px] inline-flex items-center justify-center bg-[#e8f5e9] text-[#2e7d32] [border:none] cursor-pointer" title="Edit Visi & Misi">
                                     <i class="fas fa-edit"></i>
                                 </button>
                             </div>
-                            <p>{{ $visionMission->vision ?? 'Belum ada visi yang ditetapkan.' }}</p>
+                            <p class="m-0 text-adm-text-secondary leading-[1.65]">{{ $visionMission->vision ?? 'Belum ada visi yang ditetapkan.' }}</p>
                         </div>
-                        <div class="mission-card">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                                <h3 style="margin:0;">Misi Museum</h3>
-                                <button type="button" class="edit-button edit-vision-btn" title="Edit Visi & Misi"
-                                    style="width:34px; height:34px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer;">
+                        <div class="mission-card bg-adm-surface-subtle border border-adm-border border-t-[3px] border-t-adm-accent rounded-[var(--adm-radius-md)] py-[20px] px-[22px]">
+                            <div class="flex justify-between items-center mb-[12px]">
+                                <h3 class="m-0 text-[1.02rem] font-bold text-adm-text">Misi Museum</h3>
+                                <button type="button" class="edit-button edit-vision-btn w-[34px] h-[34px] rounded-[8px] inline-flex items-center justify-center bg-[#e8f5e9] text-[#2e7d32] [border:none] cursor-pointer" title="Edit Visi & Misi">
                                     <i class="fas fa-edit"></i>
                                 </button>
                             </div>
                             @if($visionMission && $visionMission->missions && count($visionMission->missions) > 0)
-                                <ul>
+                                <ul class="m-0 pl-[18px] text-adm-text-secondary leading-[1.65]">
                                     @foreach($visionMission->missions as $m)
-                                        <li>{{ $m }}</li>
+                                        <li class="mb-[6px]">{{ $m }}</li>
                                     @endforeach
                                 </ul>
                             @else
@@ -365,9 +364,9 @@
 
             {{-- ============ TAB STRUKTUR ORGANISASI ============ --}}
             <div id="structure" class="tab-content {{ $activeTab === 'structure' ? 'active' : '' }}">
-                <div class="tab-header">
-                    <h2><i class="fas fa-sitemap"></i> Struktur Organisasi</h2>
-                    <div class="tab-actions">
+                <div class="{{ $tabHeaderCls }}">
+                    <h2 class="{{ $tabHeadingCls }}"><i class="fas fa-sitemap text-adm-primary"></i> Struktur Organisasi</h2>
+                    <div class="{{ $tabActionsCls }}">
                         <button class="action-button list-button {{ !$structureHasOpenForm ? 'active' : '' }}"><i class="fas fa-list"></i> Daftar Staf</button>
                         <button class="action-button add-member-button {{ $openForm === 'member-form' ? 'active' : '' }}"><i class="fas fa-user-plus"></i> Tambah
                             Anggota</button>
@@ -445,22 +444,21 @@
                         </div>
                     </form>
 
-                    <div class="division-list" style="margin-top: 24px;">
+                    <div class="division-list mt-[24px] bg-adm-surface-subtle border border-adm-border rounded-[var(--adm-radius-md)] py-[18px] px-[20px]">
                         @foreach($orgMembers->where('is_staff', true) as $staff)
-                            <div class="division-item">
+                            <div class="division-item flex items-center justify-between py-[10px] px-[12px] rounded-[9px] bg-adm-surface border border-adm-border mb-[8px] last:mb-0 text-[0.88rem] font-medium text-adm-text">
                                 <span>{{ $staff->staff_division }} - {{ $staff->staff_count }} staff</span>
-                                <div style="display:inline-flex; gap:6px; align-items:center;">
-                                    <button type="button" class="edit-button edit-staff-btn" title="Edit Staf Divisi"
+                                <div class="inline-flex gap-[6px] items-center">
+                                    <button type="button" class="edit-button edit-staff-btn w-[28px] h-[28px] rounded-[6px] bg-[#e8f5e9] text-[#2e7d32] [border:none] cursor-pointer inline-flex items-center justify-center" title="Edit Staf Divisi"
                                         data-id="{{ $staff->id }}"
                                         data-division="{{ $staff->staff_division }}"
                                         data-count="{{ $staff->staff_count }}"
-                                        data-update-url="{{ route('admin.profile.org.update', $staff) }}"
-                                        style="width:28px; height:28px; border-radius:6px; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                                        data-update-url="{{ route('admin.profile.org.update', $staff) }}">
                                         <i class="fas fa-edit"></i>
                                     </button>
-                                    <form action="{{ route('admin.profile.org.destroy', $staff) }}" method="POST" style="display:inline;" onsubmit="return confirm('Hapus divisi ini?')">
+                                    <form action="{{ route('admin.profile.org.destroy', $staff) }}" method="POST" class="inline" onsubmit="return confirm('Hapus divisi ini?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="delete-button" title="Hapus Divisi" style="width:28px; height:28px; border-radius:6px;"><i class="fas fa-times"></i></button>
+                                        <button type="submit" class="delete-button w-[28px] h-[28px] rounded-[6px]" title="Hapus Divisi"><i class="fas fa-times"></i></button>
                                     </form>
                                 </div>
                             </div>
@@ -486,9 +484,9 @@
                                 @forelse($orgMembers->where('is_staff', false) as $m)
                                     <tr>
                                         <td>
-                                            <div class="avatar">
+                                            <div class="avatar w-[44px] h-[44px] rounded-[50%] overflow-hidden bg-adm-primary-soft border border-adm-primary-border inline-flex items-center justify-center">
                                                 @if($m->photo)
-                                                    <img src="{{ asset('storage/' . $m->photo) }}" alt="{{ $m->name }}">
+                                                    <img src="{{ asset('storage/' . $m->photo) }}" alt="{{ $m->name }}" class="w-full h-full object-cover">
                                                 @else
                                                     @php
                                                         $initials = collect(preg_split('/\s+/', trim((string) ($m->name ?? ''))) ?: [])
@@ -497,7 +495,7 @@
                                                             ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
                                                             ->implode('');
                                                     @endphp
-                                                    <span class="avatar-fallback" aria-label="{{ $m->name }}">{{ $initials !== '' ? $initials : 'NA' }}</span>
+                                                    <span class="avatar-fallback text-[0.82rem] font-bold text-adm-primary-dark" aria-label="{{ $m->name }}">{{ $initials !== '' ? $initials : 'NA' }}</span>
                                                 @endif
                                             </div>
                                         </td>
@@ -517,7 +515,7 @@
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             <form action="{{ route('admin.profile.org.destroy', $m) }}" method="POST"
-                                                style="display:inline;" onsubmit="return confirm('Hapus anggota ini?')">
+                                                class="inline" onsubmit="return confirm('Hapus anggota ini?')">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="delete-button"><i
                                                         class="fas fa-trash"></i></button>
@@ -526,26 +524,25 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" style="text-align:center; padding:30px;">Belum ada anggota</td>
+                                        <td colspan="6" class="text-center p-[30px]">Belum ada anggota</td>
                                     </tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
 
-                    <div class="division-summary">
-                        <h3>Jumlah Staf per Divisi</h3>
+                    <div class="division-summary mt-[22px] bg-adm-surface-subtle border border-adm-border rounded-[var(--adm-radius-md)] py-[18px] px-[20px]">
+                        <h3 class="mt-0 mx-0 mb-[14px] text-[1rem] font-bold text-adm-text">Jumlah Staf per Divisi</h3>
                         @if($orgMembers->where('is_staff', true)->count() > 0)
-                            <ul>
+                            <ul class="list-none m-0 p-0">
                                 @foreach($orgMembers->where('is_staff', true) as $staff)
-                                    <li style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                    <li class="flex justify-between items-center py-[10px] px-[12px] rounded-[9px] bg-adm-surface border border-adm-border mb-[8px] text-[0.88rem] font-medium text-adm-text">
                                         <span>{{ $staff->staff_division }} - {{ $staff->staff_count }} staff</span>
-                                        <button type="button" class="edit-button edit-staff-btn" title="Edit Staf Divisi"
+                                        <button type="button" class="edit-button edit-staff-btn w-[26px] h-[26px] rounded-[6px] bg-[#e8f5e9] text-[#2e7d32] [border:none] cursor-pointer inline-flex items-center justify-center" title="Edit Staf Divisi"
                                             data-id="{{ $staff->id }}"
                                             data-division="{{ $staff->staff_division }}"
                                             data-count="{{ $staff->staff_count }}"
-                                            data-update-url="{{ route('admin.profile.org.update', $staff) }}"
-                                            style="width:26px; height:26px; border-radius:6px; background:#e8f5e9; color:#2e7d32; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+                                            data-update-url="{{ route('admin.profile.org.update', $staff) }}">
                                             <i class="fas fa-edit"></i>
                                         </button>
                                     </li>
@@ -560,9 +557,9 @@
 
             {{-- ============ TAB LOKASI ============ --}}
             <div id="location" class="tab-content {{ $activeTab === 'location' ? 'active' : '' }}">
-                <div class="tab-header">
-                    <h2><i class="fas fa-map-marker-alt"></i> Lokasi Museum</h2>
-                    <div class="tab-actions">
+                <div class="{{ $tabHeaderCls }}">
+                    <h2 class="{{ $tabHeadingCls }}"><i class="fas fa-map-marker-alt text-adm-primary"></i> Lokasi Museum</h2>
+                    <div class="{{ $tabActionsCls }}">
                         <button class="action-button list-button {{ $openForm === 'location-form' ? '' : 'active' }}"><i class="fas fa-list"></i> Daftar Lokasi</button>
                         <button class="action-button add-button {{ $openForm === 'location-form' ? 'active' : '' }}"><i class="fas fa-plus-circle"></i> Tambah Lokasi</button>
                     </div>
@@ -676,7 +673,7 @@
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             <form action="{{ route('admin.profile.location.destroy', $loc) }}" method="POST"
-                                                style="display:inline;" onsubmit="return confirm('Hapus lokasi ini?')">
+                                                class="inline" onsubmit="return confirm('Hapus lokasi ini?')">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="delete-button"><i
                                                         class="fas fa-trash"></i></button>
@@ -685,7 +682,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" style="text-align:center; padding:30px;">Belum ada lokasi</td>
+                                        <td colspan="5" class="text-center p-[30px]">Belum ada lokasi</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -693,21 +690,21 @@
                     </div>
 
                     @if($locations->count() > 0)
-                        <div class="location-details">
+                        <div class="location-details mt-[22px] grid grid-cols-[repeat(2,minmax(0,1fr))] max-900:grid-cols-1 gap-[18px]">
                             @foreach($locations as $loc)
-                                <div class="location-card">
-                                    <h3>{{ $loc->name }}</h3>
-                                    <p><strong>Alamat:</strong> {{ $loc->address }}</p>
-                                    <p><strong>Jam Operasional:</strong> {{ $loc->operating_hours }}</p>
-                                    <p><strong>Telepon:</strong> {{ $loc->phone }}</p>
-                                    <div class="map-preview">
+                                <div class="location-card border border-adm-border rounded-[var(--adm-radius-md)] p-[18px] bg-adm-surface-subtle">
+                                    <h3 class="mt-0 mx-0 mb-[10px] text-[1rem] font-bold text-adm-primary-dark">{{ $loc->name }}</h3>
+                                    <p class="mt-0 mx-0 mb-[6px] text-[0.85rem] text-adm-text-secondary"><strong>Alamat:</strong> {{ $loc->address }}</p>
+                                    <p class="mt-0 mx-0 mb-[6px] text-[0.85rem] text-adm-text-secondary"><strong>Jam Operasional:</strong> {{ $loc->operating_hours }}</p>
+                                    <p class="mt-0 mx-0 mb-[6px] text-[0.85rem] text-adm-text-secondary"><strong>Telepon:</strong> {{ $loc->phone }}</p>
+                                    <div class="map-preview mt-[12px] rounded-[10px] overflow-hidden border border-adm-border bg-adm-surface h-[220px]">
                                         @php($locMapUrl = \App\Models\ProfileLocation::extractMapEmbedUrl($loc->map_embed ?? null))
                                         @if($locMapUrl)
-                                            <iframe src="{{ $locMapUrl }}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                                            <iframe src="{{ $locMapUrl }}" width="600" height="450" class="w-full h-full [border:0]" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                                         @else
-                                            <div class="map-placeholder">
-                                                <i class="fas fa-map-marked-alt"></i>
-                                                <p>Belum ada peta</p>
+                                            <div class="map-placeholder h-full flex flex-col items-center justify-center gap-[6px] text-adm-text-muted text-[0.85rem]">
+                                                <i class="fas fa-map-marked-alt text-[1.5rem] text-adm-text-light"></i>
+                                                <p class="mt-0 mx-0 mb-[6px] text-[0.85rem] text-adm-text-secondary">Belum ada peta</p>
                                             </div>
                                         @endif
                                     </div>
@@ -720,9 +717,9 @@
 
             {{-- ============ TAB PRESTASI ============ --}}
             <div id="achievement" class="tab-content {{ $activeTab === 'achievement' ? 'active' : '' }}">
-                <div class="tab-header">
-                    <h2><i class="fas fa-trophy"></i> Prestasi & Penghargaan</h2>
-                    <div class="tab-actions">
+                <div class="{{ $tabHeaderCls }}">
+                    <h2 class="{{ $tabHeadingCls }}"><i class="fas fa-trophy text-adm-primary"></i> Prestasi & Penghargaan</h2>
+                    <div class="{{ $tabActionsCls }}">
                         <button class="action-button list-button {{ $openForm === 'achievement-form' ? '' : 'active' }}"><i class="fas fa-list"></i> Daftar
                             Prestasi</button>
                         <button class="action-button add-button {{ $openForm === 'achievement-form' ? 'active' : '' }}"><i class="fas fa-plus-circle"></i> Tambah Prestasi</button>
@@ -801,7 +798,7 @@
                                         <td>{{ $a->title }}</td>
                                         <td>
                                             @if($a->category)
-                                                <span class="badge">{{ $a->category }}</span>
+                                                <span class="badge inline-flex py-[4px] px-[10px] rounded-[999px] bg-adm-accent-soft text-adm-accent-dark border border-adm-accent-border text-[0.76rem] font-semibold">{{ $a->category }}</span>
                                             @else
                                                 -
                                             @endif
@@ -819,7 +816,7 @@
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             <form action="{{ route('admin.profile.achievement.destroy', $a) }}" method="POST"
-                                                style="display:inline;" onsubmit="return confirm('Hapus prestasi ini?')">
+                                                class="inline" onsubmit="return confirm('Hapus prestasi ini?')">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="delete-button"><i
                                                         class="fas fa-trash"></i></button>
@@ -828,7 +825,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" style="text-align:center; padding:30px;">Belum ada prestasi</td>
+                                        <td colspan="5" class="text-center p-[30px]">Belum ada prestasi</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -839,9 +836,9 @@
 
             {{-- ============ TAB MITRA ============ --}}
             <div id="partner" class="tab-content {{ $activeTab === 'partner' ? 'active' : '' }}">
-                <div class="tab-header">
-                    <h2><i class="fas fa-handshake"></i> Mitra Museum</h2>
-                    <div class="tab-actions">
+                <div class="{{ $tabHeaderCls }}">
+                    <h2 class="{{ $tabHeadingCls }}"><i class="fas fa-handshake text-adm-primary"></i> Mitra Museum</h2>
+                    <div class="{{ $tabActionsCls }}">
                         <button class="action-button list-button {{ $openForm === 'partner-form' ? '' : 'active' }}"><i class="fas fa-list"></i> Daftar Mitra</button>
                         <button class="action-button add-button {{ $openForm === 'partner-form' ? 'active' : '' }}"><i class="fas fa-plus-circle"></i> Tambah Mitra</button>
                     </div>
@@ -889,8 +886,8 @@
                                 @forelse($partners as $p)
                                     <tr>
                                         <td>
-                                            <div class="logo-preview">
-                                                <img src="{{ asset('storage/' . $p->logo) }}" alt="{{ $p->name }}">
+                                            <div class="logo-preview w-[84px] h-[46px] rounded-[8px] border border-adm-border bg-white p-[6px] inline-flex items-center justify-center">
+                                                <img src="{{ asset('storage/' . $p->logo) }}" alt="{{ $p->name }}" class="max-w-full max-h-full object-contain">
                                             </div>
                                         </td>
                                         <td>{{ $p->name }}</td>
@@ -903,7 +900,7 @@
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             <form action="{{ route('admin.profile.partner.destroy', $p) }}" method="POST"
-                                                style="display:inline;" onsubmit="return confirm('Hapus mitra ini?')">
+                                                class="inline" onsubmit="return confirm('Hapus mitra ini?')">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="delete-button"><i
                                                         class="fas fa-trash"></i></button>
@@ -912,7 +909,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="3" style="text-align:center; padding:30px;">Belum ada mitra</td>
+                                        <td colspan="3" class="text-center p-[30px]">Belum ada mitra</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -926,5 +923,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/admin/add_profile.js') }}"></script>
+    @vite('resources/js/musperin-admin-profile.js')
 @endpush

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class AccountController extends Controller
 {
@@ -24,8 +25,8 @@ class AccountController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('full_name', 'like', '%' . $request->search . '%')
-                  ->orWhere('username', 'like', '%' . $request->search . '%');
+                $q->whereContains('full_name', $request->search)
+                  ->orWhereContains('username', $request->search);
             });
         }
 
@@ -44,7 +45,7 @@ class AccountController extends Controller
         $validated = $request->validate([
             'full_name' => 'required|string|max:255',
             'username' => 'required|string|max:100|unique:users,username',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
             'role' => ['required', Rule::in($this->getAvailableRoles())],
         ]);
 
@@ -69,7 +70,7 @@ class AccountController extends Controller
             $validated = $request->validate([
                 'full_name' => 'required|string|max:255',
                 'username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($account->id)],
-                'password' => 'nullable|string|min:6|confirmed',
+                'password' => ['nullable', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
                 'role' => ['required', Rule::in($this->getAvailableRoles($actor))],
             ]);
 

@@ -14,6 +14,25 @@ class StoreNewsRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->normalizeNewsPayload();
+
+        // Compact uploaded image slots on create so leaving an earlier slot blank
+        // or deleting slot 1 still populates image_1 sequentially.
+        $uploaded = [];
+        foreach ([1, 2, 3] as $pos) {
+            if ($this->hasFile("image_{$pos}")) {
+                $uploaded[] = $this->file("image_{$pos}");
+                $this->files->remove("image_{$pos}");
+            }
+        }
+        foreach ($uploaded as $idx => $file) {
+            $this->files->set('image_' . ($idx + 1), $file);
+        }
+        $this->convertedFiles = null;
+    }
+
+    protected function normalizeNewsPayload(): void
+    {
         // Support tags submitted as JSON array from tags_array hidden input
         if (!$this->filled('tags') && $this->filled('tags_array')) {
             $decoded = json_decode((string) $this->input('tags_array'), true);
@@ -55,20 +74,6 @@ class StoreNewsRequest extends FormRequest
             }
             $this->convertedFiles = null;
         }
-
-        // Compact uploaded image slots on create so leaving an earlier slot blank
-        // or deleting slot 1 still populates image_1 sequentially.
-        $uploaded = [];
-        foreach ([1, 2, 3] as $pos) {
-            if ($this->hasFile("image_{$pos}")) {
-                $uploaded[] = $this->file("image_{$pos}");
-                $this->files->remove("image_{$pos}");
-            }
-        }
-        foreach ($uploaded as $idx => $file) {
-            $this->files->set('image_' . ($idx + 1), $file);
-        }
-        $this->convertedFiles = null;
     }
 
     public function rules(): array

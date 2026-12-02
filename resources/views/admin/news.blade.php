@@ -74,7 +74,7 @@
                         <h2 class="news-title mt-0 mx-0 mb-[6px] text-[1.02rem]/[1.35] font-bold text-adm-text">{{ $item->title }}</h2>
 
                         <p class="news-excerpt mt-0 mx-0 mb-[10px] text-[0.86rem]/[1.5] text-adm-text-secondary line-clamp-2">
-                            {{ $item->excerpt ?? Str::limit($item->content, 160) }}
+                            {{ Str::limit($item->excerpt ?? '', 160) }}
                         </p>
 
                         @if($item->tags->count() > 0)

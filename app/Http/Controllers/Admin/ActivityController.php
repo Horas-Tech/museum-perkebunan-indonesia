@@ -16,13 +16,15 @@ class ActivityController extends Controller
         $query = Activity::latest();
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->whereContains('name', $request->search);
         }
         if ($request->filled('type')) {
             $query->where('type', $request->type);
         }
 
-        $activities = $query->paginate(10)->withQueryString();
+        $activities = $query->paginate(10, [
+            'id', 'name', 'type', 'start_date', 'end_date', 'time', 'price', 'image', 'status',
+        ])->withQueryString();
         return view('admin.activities', compact('activities'));
     }
 

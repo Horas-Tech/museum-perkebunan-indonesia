@@ -3,20 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Masuk Admin Panel — Museum Perkebunan Indonesia</title>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="icon" type="image/webp" href="{{ asset('images/logos/logo.webp') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite('resources/css/tailwind.css')
 </head>
 <body class="m-0 min-h-screen [font-family:'Plus_Jakarta_Sans',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] bg-login-bg text-login-text [-webkit-font-smoothing:antialiased]">
     <div class="login-layout min-h-screen grid grid-cols-[1.05fr_1fr] max-960:grid-cols-1">
         {{-- Left Heritage Visual Panel --}}
         <section class="login-showcase relative overflow-hidden bg-login-deep flex max-960:hidden" aria-hidden="true">
-            <img src="{{ asset('images/profile/bangunan.jpg') }}" alt="" class="showcase-bg absolute inset-0 w-full h-full object-cover [transform:scale(1.02)]" fetchpriority="high">
+            <picture>
+                <source srcset="{{ asset('images/profile/bangunan.webp') }}" type="image/webp">
+                <img src="{{ asset('images/profile/bangunan.jpg') }}" alt="" class="showcase-bg absolute inset-0 w-full h-full object-cover [transform:scale(1.02)]" fetchpriority="high">
+            </picture>
             <div class="showcase-overlay absolute inset-0 [background:linear-gradient(165deg,rgba(20,51,34,0.72)_0%,rgba(20,51,34,0.56)_45%,rgba(14,38,25,0.92)_100%)]"></div>
             <div class="showcase-content relative z-[2] flex flex-col justify-between w-full py-[44px] px-[48px] text-white">
                 <div class="showcase-badge inline-flex items-center gap-[8px] self-start py-[8px] px-[14px] rounded-[999px] bg-[rgba(255,255,255,0.14)] border border-[rgba(255,255,255,0.22)] [backdrop-filter:blur(8px)] text-[0.8rem] font-semibold tracking-[0.03em]">

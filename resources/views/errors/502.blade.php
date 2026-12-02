@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>502 Bad Gateway - Museum Perkebunan</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     @vite('resources/css/tailwind.css')
 </head>
-<body class="musperin-error [--primary:#FF9800] [--secondary:#FFB74D] [--accent:#FFD54F] [--dark:#F57C00] min-h-screen [background:linear-gradient(135deg,#fff8f1_0%,#fffdf8_100%)] flex justify-center items-center relative overflow-hidden">
+<body class="musperin-error [--primary:#FF9800] [--secondary:#FFB74D] [--accent:#FFD54F] [--dark:#F57C00] min-h-screen [background:linear-gradient(135deg,#fff8f1_0%,#fffdf8_100%)] flex justify-center items-center relative overflow-x-hidden overflow-y-auto">
     @php
         $cloudBase = 'cloud absolute bg-[rgba(255,255,255,0.9)] rounded-[50%] [box-shadow:0_5px_15px_rgba(0,0,0,0.05)] [filter:blur(1px)] opacity-80';
         $reason502Cls = "reason-bullet inline-flex items-center gap-[8px] bg-[#fff3e0] px-[15px] py-[8px] rounded-[20px] [font-size:0.95em] [transition:all_0.3s_ease] hover:[transform:translateY(-2px)] hover:[box-shadow:0_4px_10px_rgba(255,152,0,0.1)] before:content-['•'] before:text-[#F57C00] before:[font-size:1.4em] before:leading-[1]";
@@ -51,7 +50,7 @@
 
             <div class="error-code text-[8rem] max-768:text-[5rem] font-bold [background-image:linear-gradient(45deg,var(--primary),var(--dark))] [-webkit-background-clip:text] bg-clip-text text-transparent leading-[1] mb-[1.5rem] [text-shadow:4px_4px_0_rgba(255,183,77,0.2)] relative [animation:errFloat_3s_ease-in-out_infinite]">502</div>
             <h1 class="error-message text-[var(--dark)] text-[1.75rem] max-768:text-[1.4rem] mb-[2rem] relative inline-block after:content-[''] after:absolute after:bottom-[-10px] after:left-[50%] after:[transform:translateX(-50%)] after:w-[60px] after:h-[3px] after:bg-[var(--accent)] after:rounded-[2px]">Bad Gateway</h1>
-            <p class="description text-[#5d4037] text-[1.1rem] leading-[1.7] mb-[3rem] max-w-[600px] mx-auto relative p-[25px] bg-[#fffaf2] rounded-[12px] border border-[#ffe0b2] [box-shadow:0_8px_20px_rgba(255,152,0,0.08)]">
+            <div class="description text-[#5d4037] text-[1.1rem] leading-[1.7] mb-[3rem] max-w-[600px] mx-auto relative p-[25px] bg-[#fffaf2] rounded-[12px] border border-[#ffe0b2] [box-shadow:0_8px_20px_rgba(255,152,0,0.08)]">
                 <span class="description-header block text-[1.2rem] [background-image:linear-gradient(45deg,#FF9800,#F57C00)] [-webkit-background-clip:text] bg-clip-text text-transparent font-semibold mb-[15px]">🌿 Oops! Terjadi masalah pada gateway server</span>
 
                 <div class="reasons flex max-768:flex-col gap-[15px] max-768:gap-[10px] justify-center items-center my-[20px] mx-0 flex-wrap">
@@ -64,7 +63,7 @@
                     Tim kami sedang memperbaiki koneksi. Silakan refresh halaman ini 
                     atau kembali ke halaman utama untuk melanjutkan penjelajahan! 🍃
                 </span>
-            </p>
+            </div>
 
             <a href="{{ route('home') }}" class="{{ $btn502Base }} [background:linear-gradient(135deg,var(--primary)_0%,var(--dark)_100%)]">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

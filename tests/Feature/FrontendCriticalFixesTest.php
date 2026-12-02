@@ -76,12 +76,14 @@ class FrontendCriticalFixesTest extends TestCase
             'username' => "mu'min",
         ]);
 
-        $this->actingAs($owner)
+        $html = $this->actingAs($owner)
             ->get(route('admin.accounts.index'))
             ->assertOk()
             ->assertDontSee('onsubmit="return confirm(', false)
-            ->assertSee('class="delete-account-form"', false)
-            ->assertSee('data-confirm="Yakin hapus akun mu&#039;min?"', false);
+            ->assertSee('data-confirm="Yakin hapus akun mu&#039;min?"', false)
+            ->getContent();
+
+        $this->assertHasElementWithClasses($html, ['delete-account-form'], [], 'form');
     }
 
     public function test_error_419_view_blocks_cross_origin_referer_and_external_links_use_noopener(): void

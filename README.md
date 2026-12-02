@@ -10,9 +10,9 @@ Aplikasi web dan Content Management System (CMS) resmi **Museum Perkebunan Indon
 
 ## Teknologi
 
-- **Backend:** PHP ≥ 8.3, Laravel 13.x
+- **Backend:** PHP ≥ 8.4, Laravel 13.x
 - **Database:** MySQL 8.x (produksi) / SQLite (pengembangan & pengujian)
-- **Frontend Asset Bundler:** Vite 8.x (CSS & JS modular khusus publik dan admin)
+- **Frontend Asset Bundler:** Vite 8.x + Tailwind CSS v4 (butuh Node.js ≥ 22.12 atau ^20.19)
 - **Pengujian Otomatis:** PHPUnit 12.x
 
 ## Instalasi Singkat
@@ -30,7 +30,9 @@ npm run build
 
 Jalankan `php artisan db:seed --class=DemoContentSeeder` secara manual untuk mengisi konten contoh di lingkungan pengembangan.
 
-> Akun awal hasil seeder: username `admin`, password `changeme123` (`owner`). Segera ubah password setelah instalasi di server produksi.
+> Akun awal hasil seeder di lingkungan `local`: username `admin`, password `changeme123` (`owner`). Di staging/production, isi `ADMIN_DEFAULT_PASSWORD` (minimal 12 karakter) sebelum `db:seed`; seeder menolak berjalan tanpa password kuat.
+>
+> Checklist deploy lengkap: [Audit_Check.md](Audit_Check.md).
 
 ## Menjalankan Pengembangan & Pengujian
 

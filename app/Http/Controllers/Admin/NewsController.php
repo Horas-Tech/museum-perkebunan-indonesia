@@ -17,10 +17,10 @@ class NewsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = News::with('tags')->latest();
+        $query = News::cardFields()->with(['tags', 'images:id,news_id,image,position'])->latest();
 
         if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
+            $query->whereContains('title', $request->search);
         }
 
         $news = $query->paginate(10)->withQueryString();
@@ -29,8 +29,7 @@ class NewsController extends Controller
 
     public function create()
     {
-        $tags = Tag::all();
-        return view('admin.news-form', compact('tags'));
+        return view('admin.news-form');
     }
 
     public function store(StoreNewsRequest $request)
@@ -69,36 +68,8 @@ class NewsController extends Controller
                 }
             }
             $this->compactImagePositions($news);
-
-            // Handle tags
-            if ($request->filled('tags')) {
-                $tagNames = array_map('trim', explode(',', $request->tags));
-                $tagIds = [];
-                foreach ($tagNames as $name) {
-                    if ($name === '') continue;
-                    $tagSlug = Str::slug($name);
-                    if ($tagSlug === '') continue;
-                    $tag = Tag::firstOrCreate(
-                        ['slug' => $tagSlug],
-                        ['name' => $name]
-                    );
-                    $tagIds[] = $tag->id;
-                }
-                $news->tags()->sync(array_values(array_unique($tagIds)));
-            }
-
-            // Handle subsections
-            if ($request->has('subsections')) {
-                foreach ($request->subsections as $index => $sub) {
-                    if (!empty($sub['title']) && !empty($sub['content'])) {
-                        $news->subsections()->create([
-                            'title' => $sub['title'],
-                            'content' => $sub['content'],
-                            'sort_order' => $index + 1,
-                        ]);
-                    }
-                }
-            }
+            $this->syncTags($news, $request);
+            $this->syncSubsections($news, $request);
         });
 
         return redirect()->route('admin.news.index')
@@ -108,8 +79,7 @@ class NewsController extends Controller
     public function edit(News $news)
     {
         $news->load('images', 'tags', 'subsections');
-        $tags = Tag::all();
-        return view('admin.news-form', compact('news', 'tags'));
+        return view('admin.news-form', compact('news'));
     }
 
     public function update(UpdateNewsRequest $request, News $news)
@@ -164,39 +134,8 @@ class NewsController extends Controller
 
             // Ensure final image positions have no gaps (1..N)
             $this->compactImagePositions($news);
-
-            // Handle tags
-            if ($request->filled('tags')) {
-                $tagNames = array_map('trim', explode(',', $request->tags));
-                $tagIds = [];
-                foreach ($tagNames as $name) {
-                    if ($name === '') continue;
-                    $tagSlug = Str::slug($name);
-                    if ($tagSlug === '') continue;
-                    $tag = Tag::firstOrCreate(
-                        ['slug' => $tagSlug],
-                        ['name' => $name]
-                    );
-                    $tagIds[] = $tag->id;
-                }
-                $news->tags()->sync(array_values(array_unique($tagIds)));
-            } else {
-                $news->tags()->detach();
-            }
-
-            // Handle subsections
-            $news->subsections()->delete();
-            if ($request->has('subsections')) {
-                foreach ($request->subsections as $index => $sub) {
-                    if (!empty($sub['title']) && !empty($sub['content'])) {
-                        $news->subsections()->create([
-                            'title' => $sub['title'],
-                            'content' => $sub['content'],
-                            'sort_order' => $index + 1,
-                        ]);
-                    }
-                }
-            }
+            $this->syncTags($news, $request, true);
+            $this->syncSubsections($news, $request, true);
         });
 
         return redirect()->route('admin.news.index')
@@ -219,6 +158,48 @@ class NewsController extends Controller
             $targetPosition = $index + 1;
             if ((int) $image->position !== $targetPosition) {
                 $image->update(['position' => $targetPosition]);
+            }
+        }
+    }
+
+    private function syncTags(News $news, Request $request, bool $detachWhenEmpty = false): void
+    {
+        if ($request->filled('tags')) {
+            $tagNames = array_map('trim', explode(',', (string) $request->tags));
+            $tagIds = [];
+            foreach ($tagNames as $name) {
+                if ($name === '') continue;
+                $tagSlug = Str::slug($name);
+                if ($tagSlug === '') continue;
+                $tag = Tag::firstOrCreate(
+                    ['slug' => $tagSlug],
+                    ['name' => $name]
+                );
+                $tagIds[] = $tag->id;
+            }
+            $news->tags()->sync(array_values(array_unique($tagIds)));
+        } elseif ($detachWhenEmpty) {
+            $news->tags()->detach();
+        }
+    }
+
+    private function syncSubsections(News $news, Request $request, bool $replaceExisting = false): void
+    {
+        if ($replaceExisting) {
+            $news->subsections()->delete();
+        }
+
+        if (!$request->has('subsections')) {
+            return;
+        }
+
+        foreach ($request->subsections as $index => $sub) {
+            if (!empty($sub['title']) && !empty($sub['content'])) {
+                $news->subsections()->create([
+                    'title' => $sub['title'],
+                    'content' => $sub['content'],
+                    'sort_order' => $index + 1,
+                ]);
             }
         }
     }

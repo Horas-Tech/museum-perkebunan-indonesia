@@ -117,12 +117,14 @@ class FrontendImportantBatch1Test extends TestCase
             ->assertSee('fa-user', false)
             ->assertSee('fa-user-friends', false);
 
-        $this->actingAs($owner)
+        $adminHtml = $this->actingAs($owner)
             ->get(route('admin.profile.index'))
             ->assertOk()
             ->assertDontSee('via.placeholder.com', false)
-            ->assertSee('class="avatar-fallback"', false)
-            ->assertSee('>AS<', false);
+            ->assertSee('>AS<', false)
+            ->getContent();
+
+        $this->assertHasElementWithClasses($adminHtml, ['avatar-fallback']);
     }
 
     public function test_site_header_class_is_scoped_separately_from_collection_detail_article_header(): void
@@ -148,6 +150,11 @@ class FrontendImportantBatch1Test extends TestCase
 
         $this->assertSame(1, $siteHeaders->length);
         $this->assertSame(1, $articleHeaders->length);
-        $this->assertSame('', $articleHeaders->item(0)->getAttribute('class'));
+
+        // The article header may carry layout utilities, but never the global
+        // site header class whose sticky/navigation styles would leak into it.
+        $articleHeaderClasses = preg_split('/\s+/', trim($articleHeaders->item(0)->getAttribute('class'))) ?: [];
+        $this->assertNotContains('site-header', $articleHeaderClasses);
+        $this->assertEmpty(array_filter($articleHeaderClasses, fn (string $class) => str_starts_with($class, 'site-header')));
     }
 }

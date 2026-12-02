@@ -127,7 +127,7 @@
                             <span class="upload-badge w-[46px] h-[46px] rounded-[12px] bg-adm-primary-soft text-adm-primary inline-flex items-center justify-center text-[1.25rem]"><i class="fas fa-cloud-arrow-up"></i></span>
                             <span class="upload-main-text text-[0.9rem] font-semibold text-adm-text">Klik atau seret gambar ke sini</span>
                             <span class="upload-sub-text text-[0.78rem] text-adm-text-muted">Format JPG atau PNG, ukuran maksimal 1MB</span>
-                            <input type="file" id="imageInput" name="image" accept="image/*" style="display: none;">
+                            <input type="file" id="imageInput" name="image" accept="image/*" class="hidden">
                         </label>
 
                         <div class="image-preview relative w-full max-w-[320px] h-[210px] rounded-[var(--adm-radius-md)] overflow-hidden border border-adm-border bg-adm-surface-subtle items-center justify-center" id="imagePreview"

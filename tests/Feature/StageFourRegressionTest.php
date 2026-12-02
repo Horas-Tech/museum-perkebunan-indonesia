@@ -42,10 +42,14 @@ class StageFourRegressionTest extends TestCase
         foreach (['activities' => 3, 'collections' => 4, 'news' => 3] as $table => $limit) {
             $cardQueries = array_values(array_filter($queries, function (string $query) use ($table) {
                 $sql = str_replace(['"', '`'], '', strtolower($query));
-                return str_starts_with($sql, 'select * from ' . $table . ' ');
+                return str_contains($sql, ' from ' . $table . ' ') && !str_starts_with($sql, 'select count(');
             }));
             $this->assertCount(1, $cardQueries);
             $this->assertStringContainsString('limit ' . $limit, strtolower($cardQueries[0]));
+            if ($table === 'news') {
+                $this->assertStringContainsString('excerpt', $cardQueries[0]);
+                $this->assertStringNotContainsString('content', $cardQueries[0]);
+            }
         }
     }
 

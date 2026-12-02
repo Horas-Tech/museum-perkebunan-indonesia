@@ -18,7 +18,7 @@ class HomeController extends Controller
             ->orderByDesc('id')
             ->limit(4)
             ->get();
-        $homeNews = News::with([
+        $homeNews = News::cardFields()->with([
             'tags',
             'images' => fn ($query) => $query->where('position', 1),
         ])->latest()->orderByDesc('id')->limit(3)->get();

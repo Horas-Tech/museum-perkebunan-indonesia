@@ -132,6 +132,46 @@ function syncMobileSidebar() {
 
 window.addEventListener('resize', syncMobileSidebar);
 
+// Prevent duplicate records when "Simpan" is clicked twice during a slow upload.
+// Registered on document (bubble phase) so it runs after form-level handlers
+// and skips submissions they cancelled (confirm() dialogs, JS validation).
+const SUBMIT_BUTTONS = 'button:not([type]), button[type="submit"], input[type="submit"]';
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+    if ((form.getAttribute('method') || 'get').toLowerCase() === 'get') return;
+
+    if (form.dataset.submitting === 'true') {
+        event.preventDefault();
+        return;
+    }
+
+    form.dataset.submitting = 'true';
+
+    // Disable only after the browser has captured the form data, so the
+    // clicked button's name/value is still submitted.
+    setTimeout(() => {
+        form.querySelectorAll(SUBMIT_BUTTONS).forEach((button) => {
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+        });
+    }, 0);
+});
+
+// Restore buttons when the page comes back from the back/forward cache.
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+
+    document.querySelectorAll('form[data-submitting="true"]').forEach((form) => {
+        delete form.dataset.submitting;
+        form.querySelectorAll(SUBMIT_BUTTONS).forEach((button) => {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+        });
+    });
+});
+
 document.addEventListener('keydown', (event) => {
     const sidebar = document.getElementById('sidebar');
     if (!isMobile() || !sidebar?.classList.contains('mobile-open')) return;

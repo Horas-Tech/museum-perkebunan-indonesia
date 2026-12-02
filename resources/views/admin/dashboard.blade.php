@@ -170,23 +170,22 @@
             <div class="dash-today-pill inline-flex items-center gap-[7px] py-[8px] px-[14px] rounded-[999px] bg-adm-primary-soft border border-adm-primary-border text-adm-primary-dark text-[0.84rem] font-medium">
                 <span class="dash-live-dot w-[8px] h-[8px] rounded-[50%] bg-adm-primary [box-shadow:0_0_0_3px_rgba(46,125,50,0.22)]" aria-hidden="true"></span>
                 <span>Hari ini:</span>
-                <strong id="todayVisitorCount" class="adm-tabular text-[1rem] font-bold">0</strong>
+                <strong id="todayVisitorCount" class="adm-tabular text-[1rem] font-bold">{{ number_format(array_sum($todayVisitors['values']), 0, ',', '.') }}</strong>
                 <span>kunjungan</span>
             </div>
         </div>
 
         <div class="dash-chart-canvas-wrap relative h-[320px] max-768:h-[250px] w-full">
             <canvas id="visitorChart"></canvas>
+            <p id="visitorChartError" role="status" hidden>Grafik kunjungan tidak dapat ditampilkan.</p>
         </div>
     </section>
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" crossorigin="anonymous"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        (() => {
             const canvas = document.getElementById('visitorChart');
-            if (!canvas || typeof Chart === 'undefined') return;
 
             function renderVisitorChart(labels, values) {
                 const ctx = canvas.getContext('2d');
@@ -262,20 +261,17 @@
                 });
             }
 
-            fetch('{{ route("admin.visitors.today") }}')
-                .then(res => res.json())
-                .then(data => {
-                    const labels = data.labels || ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
-                    const values = data.values || [0, 0, 0, 0, 0, 0];
-                    const total = values.reduce((a, b) => a + b, 0);
-                    const countEl = document.getElementById('todayVisitorCount');
-                    if (countEl) countEl.textContent = total.toLocaleString('id-ID');
-                    renderVisitorChart(labels, values);
-                })
-                .catch(err => {
-                    console.error('Gagal memuat data pengunjung:', err);
-                    renderVisitorChart(['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'], [0, 0, 0, 0, 0, 0]);
-                });
-        });
+            const visitors = @js($todayVisitors);
+            const chartScript = document.createElement('script');
+            chartScript.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.js';
+            chartScript.integrity = 'sha384-sitkSLEO56SJYRloHWybrHos3JVvByQSlOZYJ1HiExytjxUlVOernDbpQcOgwtW8';
+            chartScript.crossOrigin = 'anonymous';
+            chartScript.addEventListener('load', () => renderVisitorChart(visitors.labels, visitors.values));
+            chartScript.addEventListener('error', () => {
+                canvas.hidden = true;
+                document.getElementById('visitorChartError').hidden = false;
+            });
+            document.head.append(chartScript);
+        })();
     </script>
 @endpush

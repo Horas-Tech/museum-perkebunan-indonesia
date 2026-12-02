@@ -1,12 +1,5 @@
-// Activities Page — AJAX Progressive Filter, Search, Pagination & Accessible Detail Modal
 document.addEventListener('DOMContentLoaded', function() {
-    const searchForm = document.getElementById('activitySearchForm');
-    const searchInput = document.getElementById('searchInput');
-    const typeInput = document.getElementById('activityTypeInput');
-    const tabLinks = document.querySelectorAll('.activities-tabs .tab-button');
-    const resultsWrapper = document.getElementById('activitiesResultsWrapper');
-    const resultsContainer = document.getElementById('activitiesResults');
-
+    const activityList = document.querySelector('[data-filter-list]');
     const modal = document.getElementById('readMoreModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalBadges = document.getElementById('modalBadges');
@@ -18,200 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const closeBtn = modal ? modal.querySelector('.close') : null;
     const dismissBtn = modal ? modal.querySelector('.activity-modal__dismiss') : null;
 
-    const basePath = searchForm
-        ? new URL(searchForm.getAttribute('action') || window.location.pathname, window.location.origin).pathname
-        : window.location.pathname;
-
-    let activeController = null;
-    let searchDebounceTimer = null;
-    let lastLoadedKey = window.location.pathname + window.location.search;
     let lastFocusedTrigger = null;
-
-    function normalizeType(rawType) {
-        return rawType === 'permanent' || rawType === 'special' ? rawType : 'all';
-    }
-
-    function isModifiedClick(event) {
-        return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-    }
-
-    function buildActivityUrl(pathname, type, search) {
-        const url = new URL(pathname || basePath, window.location.origin);
-        url.search = '';
-        url.searchParams.set('type', normalizeType(type));
-        if (search) {
-            url.searchParams.set('search', search);
-        }
-        return url.toString();
-    }
-
-    function syncControlsFromUrl(urlString, options) {
-        const updateSearchInput = !options || options.updateSearchInput !== false;
-        const parsed = new URL(urlString, window.location.origin);
-        const activeType = normalizeType(parsed.searchParams.get('type'));
-        const urlSearch = parsed.searchParams.get('search') || '';
-
-        if (typeInput) {
-            typeInput.value = activeType;
-        }
-        if (updateSearchInput && searchInput) {
-            searchInput.value = urlSearch;
-        }
-
-        const effectiveSearch = updateSearchInput
-            ? urlSearch
-            : (searchInput ? searchInput.value.trim() : urlSearch);
-
-        tabLinks.forEach(link => {
-            const linkType = normalizeType(link.getAttribute('data-type'));
-            const isActive = linkType === activeType;
-            link.classList.toggle('active', isActive);
-            if (isActive) {
-                link.setAttribute('aria-current', 'page');
-            } else {
-                link.removeAttribute('aria-current');
-            }
-            link.setAttribute('href', buildActivityUrl(parsed.pathname, linkType, effectiveSearch));
-        });
-    }
-
-    async function loadActivities(targetUrl, options) {
-        const historyMode = (options && options.historyMode) || 'push';
-        const syncSearchInput = !options || options.syncSearchInput !== false;
-
-        if (!resultsContainer || !window.fetch || !window.DOMParser) {
-            window.location.href = targetUrl;
-            return;
-        }
-
-        if (activeController) {
-            activeController.abort();
-        }
-        const controller = new AbortController();
-        activeController = controller;
-
-        syncControlsFromUrl(targetUrl, { updateSearchInput: syncSearchInput });
-
-        if (resultsWrapper) {
-            resultsWrapper.classList.add('is-loading');
-        }
-        resultsContainer.setAttribute('aria-busy', 'true');
-
-        const prevScrollX = window.scrollX;
-        const prevScrollY = window.scrollY;
-
-        try {
-            const response = await fetch(targetUrl, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'text/html, application/xhtml+xml'
-                },
-                credentials: 'same-origin',
-                signal: controller.signal
-            });
-
-            if (!response.ok) {
-                throw new Error('HTTP ' + response.status);
-            }
-
-            const html = await response.text();
-            const doc = new DOMParser().parseFromString(html, 'text/html');
-            const nextResults = doc.getElementById('activitiesResults');
-
-            if (!nextResults) {
-                throw new Error('Missing #activitiesResults container');
-            }
-
-            resultsContainer.replaceChildren(...Array.from(nextResults.childNodes));
-
-            const finalUrl = response.url || targetUrl;
-            const finalParsed = new URL(finalUrl, window.location.origin);
-            const nextKey = finalParsed.pathname + finalParsed.search;
-
-            if (historyMode === 'push') {
-                if (window.location.pathname + window.location.search !== nextKey) {
-                    window.history.pushState({ activityFilterUrl: finalUrl }, '', finalUrl);
-                }
-            } else if (historyMode === 'replace') {
-                window.history.replaceState({ activityFilterUrl: finalUrl }, '', finalUrl);
-            }
-
-            lastLoadedKey = nextKey;
-            syncControlsFromUrl(finalUrl, { updateSearchInput: syncSearchInput });
-
-            const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-            window.scrollTo(prevScrollX, Math.min(prevScrollY, maxScrollY));
-        } catch (err) {
-            if (err && err.name === 'AbortError') {
-                return;
-            }
-            console.error('Gagal memuat filter kegiatan via fetch, kembali ke navigasi standar:', err);
-            window.location.href = targetUrl;
-        } finally {
-            if (activeController === controller) {
-                activeController = null;
-                if (resultsWrapper) {
-                    resultsWrapper.classList.remove('is-loading');
-                }
-                resultsContainer.removeAttribute('aria-busy');
-            }
-        }
-    }
-
-    // Intercept filter tab clicks (progressive enhancement over <a href>)
-    tabLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            if (isModifiedClick(e)) return;
-            e.preventDefault();
-            clearTimeout(searchDebounceTimer);
-
-            const targetType = normalizeType(this.getAttribute('data-type'));
-            const currentSearch = searchInput ? searchInput.value.trim() : '';
-            const targetUrl = buildActivityUrl(basePath, targetType, currentSearch);
-
-            loadActivities(targetUrl, { historyMode: 'push', syncSearchInput: false });
-        });
-    });
-
-    // Intercept search form submit & debounced typing
-    if (searchForm && searchInput) {
-        searchForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            clearTimeout(searchDebounceTimer);
-
-            const currentType = typeInput ? typeInput.value : 'all';
-            const targetUrl = buildActivityUrl(basePath, currentType, searchInput.value.trim());
-
-            loadActivities(targetUrl, { historyMode: 'push', syncSearchInput: false });
-        });
-
-        searchInput.addEventListener('input', function() {
-            const currentType = typeInput ? typeInput.value : 'all';
-            const query = this.value.trim();
-
-            tabLinks.forEach(link => {
-                const linkType = normalizeType(link.getAttribute('data-type'));
-                link.setAttribute('href', buildActivityUrl(basePath, linkType, query));
-            });
-
-            clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(function() {
-                const targetUrl = buildActivityUrl(basePath, currentType, searchInput.value.trim());
-                loadActivities(targetUrl, { historyMode: 'replace', syncSearchInput: false });
-            }, 320);
-        });
-    }
-
-    // Handle browser Back / Forward navigation
-    window.addEventListener('popstate', function() {
-        const currentKey = window.location.pathname + window.location.search;
-        if (currentKey === lastLoadedKey) {
-            return;
-        }
-        clearTimeout(searchDebounceTimer);
-        loadActivities(window.location.href, { historyMode: 'none', syncSearchInput: true });
-    });
 
     // Open / Close Accessible Detail Modal (DOM-safe, no innerHTML)
     function createMetaItem(iconClass, text) {
@@ -317,24 +117,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    if (resultsContainer) {
-        resultsContainer.addEventListener('click', function(e) {
-            const pageLink = e.target.closest('.pagination-container a[href]');
-            if (pageLink) {
-                if (isModifiedClick(e)) return;
-                e.preventDefault();
-                clearTimeout(searchDebounceTimer);
-                loadActivities(pageLink.href, { historyMode: 'push', syncSearchInput: true });
-                return;
-            }
-
-            const detailBtn = e.target.closest('.activity-detail-btn');
-            if (detailBtn) {
-                e.preventDefault();
-                openDetailModal(detailBtn);
-            }
-        });
-    }
+    activityList?.addEventListener('click', function(e) {
+        const detailBtn = e.target.closest('.activity-detail-btn');
+        if (detailBtn) {
+            e.preventDefault();
+            openDetailModal(detailBtn);
+        }
+    });
 
     if (closeBtn) closeBtn.addEventListener('click', closeDetailModal);
     if (dismissBtn) dismissBtn.addEventListener('click', closeDetailModal);

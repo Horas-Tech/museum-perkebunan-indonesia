@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class AuditLogController extends Controller
@@ -35,11 +34,11 @@ class AuditLogController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('description', 'like', "%{$search}%")
-                    ->orWhere('actor_name', 'like', "%{$search}%")
+                $q->whereContains('description', $search)
+                    ->orWhereContains('actor_name', $search)
                     ->orWhere(fn ($legacy) => $legacy->whereNull('actor_name')
-                        ->whereHas('user', fn ($user) => $user->where('full_name', 'like', "%{$search}%")))
-                    ->orWhereHas('user', fn ($user) => $user->where('username', 'like', "%{$search}%"));
+                        ->whereHas('user', fn ($user) => $user->whereContains('full_name', $search)))
+                    ->orWhereHas('user', fn ($user) => $user->whereContains('username', $search));
             });
         }
 
@@ -77,9 +76,6 @@ class AuditLogController extends Controller
             return $log;
         });
 
-        // Get distinct users for the User filter dropdown
-        $users = User::select('id', 'full_name', 'role')->orderBy('full_name')->get();
-
-        return view('admin.audit-log', compact('logs', 'users'));
+        return view('admin.audit-log', compact('logs'));
     }
 }

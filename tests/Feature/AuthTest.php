@@ -77,8 +77,8 @@ class AuthTest extends TestCase
         $fields = ['full_name' => 'Nama Uji', 'username' => 'testadmin', 'role' => 'staff'];
 
         $this->actingAs($owner)->put(route('admin.accounts.update', $owner), $fields + [
-            'password' => 'temporary-example',
-            'password_confirmation' => 'temporary-example',
+            'password' => 'temporary-example1',
+            'password_confirmation' => 'temporary-example1',
         ])->assertSessionHas('error')->assertSessionHas('_old_input', $fields);
     }
 

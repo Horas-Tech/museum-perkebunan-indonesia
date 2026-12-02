@@ -24,7 +24,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 existingModal.remove();
             }
 
-            const captionText = this.nextElementSibling ? this.nextElementSibling.textContent : '';
+            const figure = this.closest('figure');
+            const figcaptionEl = figure ? figure.querySelector('figcaption') : null;
+            const captionText = figcaptionEl ? figcaptionEl.textContent : '';
             const modal = document.createElement('div');
             modal.className = 'image-modal';
             modal.setAttribute('role', 'dialog');

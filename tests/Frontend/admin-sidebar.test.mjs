@@ -86,8 +86,8 @@ test('mobile focus wraps and desktop resize leaves navigation interactive', () =
 });
 
 test('profile leaves sidebar spacing to the shared admin layout', () => {
-    const profileScript = readFileSync(new URL('../../public/js/admin/add_profile.js', import.meta.url), 'utf8');
-    const layoutStyles = readFileSync(new URL('../../public/css/admin/admin-theme.css', import.meta.url), 'utf8');
+    const profileScript = readFileSync(new URL('../../resources/js/musperin-admin-profile.js', import.meta.url), 'utf8');
+    const layoutStyles = readFileSync(new URL('../../resources/css/tailwind.css', import.meta.url), 'utf8');
     assert.doesNotMatch(profileScript, /adjustMainContentMargin|\.style\.marginLeft/);
-    assert.match(layoutStyles, /\.admin-main-wrapper\s*\{[^}]*margin-left:\s*var\(--adm-sidebar-width\)/);
+    assert.match(layoutStyles, /\.admin-main-wrapper\s*\{[^}]*ml-\[var\(--adm-sidebar-width\)\]/);
 });

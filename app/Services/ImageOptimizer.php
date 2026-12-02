@@ -174,19 +174,53 @@ final class ImageOptimizer
             return;
         }
 
-        $ratio = min($maxWidth / $metadata[0], $maxHeight / $metadata[1], 1);
-        $width = max(1, (int) round($metadata[0] * $ratio));
-        $height = max(1, (int) round($metadata[1] * $ratio));
+        // Phone cameras store portrait photos sideways plus an EXIF Orientation
+        // tag. Browsers honour the tag for the original JPEG, but GD ignores it,
+        // so the WebP sibling must be rotated explicitly to match.
+        $source = self::applyExifOrientation($source, $sourcePath, (int) $metadata[2]);
+        $sourceWidth = imagesx($source);
+        $sourceHeight = imagesy($source);
+
+        $ratio = min($maxWidth / $sourceWidth, $maxHeight / $sourceHeight, 1);
+        $width = max(1, (int) round($sourceWidth * $ratio));
+        $height = max(1, (int) round($sourceHeight * $ratio));
         $target = imagecreatetruecolor($width, $height);
 
         imagealphablending($target, false);
         imagesavealpha($target, true);
         $transparent = imagecolorallocatealpha($target, 0, 0, 0, 127);
         imagefill($target, 0, 0, $transparent);
-        imagecopyresampled($target, $source, 0, 0, 0, 0, $width, $height, $metadata[0], $metadata[1]);
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $width, $height, $sourceWidth, $sourceHeight);
 
         $variantPath = Storage::disk('public')->path(self::webpPath($path));
         imagewebp($target, $variantPath, 82);
+    }
+
+    /**
+     * @param  \GdImage  $image
+     * @return \GdImage
+     */
+    private static function applyExifOrientation($image, string $path, int $imageType)
+    {
+        if ($imageType !== IMAGETYPE_JPEG || !function_exists('exif_read_data')) {
+            return $image;
+        }
+
+        $exif = @exif_read_data($path);
+        $angle = match ((int) ($exif['Orientation'] ?? 1)) {
+            3 => 180,
+            6 => -90,
+            8 => 90,
+            default => 0,
+        };
+
+        if ($angle === 0) {
+            return $image;
+        }
+
+        $rotated = imagerotate($image, $angle, 0);
+
+        return $rotated ?: $image;
     }
 
     private static function wouldExceedMemoryLimit(int $additionalBytes): bool

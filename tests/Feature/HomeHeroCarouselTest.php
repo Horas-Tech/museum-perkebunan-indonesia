@@ -28,13 +28,20 @@ class HomeHeroCarouselTest extends TestCase
         Carousel::create(['image' => 'carousels/inactive.jpg', 'is_active' => false]);
 
         $xpath = $this->homeDom();
-        $images = $xpath->query('//*[@data-hero-slide]/img');
+        $images = $xpath->query('//*[@data-hero-slide]/picture/img');
         $this->assertCount(1, $images);
         $this->assertSame(asset('images/profile/bangunan.jpg'), $images[0]->getAttribute('src'));
         $this->assertSame('eager', $images[0]->getAttribute('loading'));
         $preloads = $xpath->query('//head/link[@rel="preload" and @as="image"]');
-        $this->assertCount(1, $preloads);
-        $this->assertSame($images[0]->getAttribute('src'), $preloads[0]->getAttribute('href'));
+        $sources = $xpath->query('//*[@data-hero-slide]/picture/source');
+        $this->assertCount(2, $preloads);
+        $this->assertCount(2, $sources);
+        foreach ($preloads as $index => $preload) {
+            $this->assertSame($sources[$index]->getAttribute('srcset'), $preload->getAttribute('href'));
+            $this->assertSame('image/webp', $sources[$index]->getAttribute('type'));
+            $this->assertSame('image/webp', $preload->getAttribute('type'));
+        }
+        $this->assertSame($sources[0]->getAttribute('media'), $preloads[0]->getAttribute('media'));
         $this->assertCount(0, $xpath->query('//*[@data-hero-dot]'));
         $this->assertCount(0, $xpath->query('//*[@data-banner-carousel]'));
         $this->assertCount(0, $xpath->query('//section[@class="home-banners"]'));
@@ -47,13 +54,13 @@ class HomeHeroCarouselTest extends TestCase
         $before = Carousel::all()->toArray();
 
         $xpath = $this->homeDom();
-        $images = $xpath->query('//*[@data-banner-slide]/img');
+        $images = $xpath->query('//*[@data-banner-slide]//img');
         $this->assertCount(1, $images);
         $this->assertSame(asset('storage/carousels/photo.jpg'), $images[0]->getAttribute('src'));
         $this->assertSame('Banner Museum Perkebunan Indonesia', $images[0]->getAttribute('alt'));
         $this->assertSame('eager', $images[0]->getAttribute('loading'));
         $this->assertCount(0, $xpath->query('//*[@data-banner-dot or @data-banner-prev or @data-banner-next]'));
-        $this->assertCount(1, $xpath->query('//*[@data-hero-slide]/img'));
+        $this->assertCount(1, $xpath->query('//*[@data-hero-slide]/picture/img'));
         $this->assertCount(0, $xpath->query('//*[@data-hero-carousel]//img[contains(@src, "carousels/")]'));
         $this->assertCount(1, $xpath->query('//*[@data-hero-carousel]//h1'));
         $this->assertCount(1, $xpath->query('//*[@data-banner-carousel]/ancestor::section[1]/preceding-sibling::section[1][@data-hero-carousel]'));
@@ -69,7 +76,7 @@ class HomeHeroCarouselTest extends TestCase
         Carousel::create(['image' => 'carousels/hidden.jpg', 'sort_order' => 1, 'is_active' => false]);
 
         $xpath = $this->homeDom();
-        $images = $xpath->query('//*[@data-banner-slide]/img');
+        $images = $xpath->query('//*[@data-banner-slide]//img');
         $this->assertCount(2, $images);
         $this->assertSame(asset('storage/carousels/first.jpg'), $images[0]->getAttribute('src'));
         $this->assertSame(asset('storage/carousels/later.jpg'), $images[1]->getAttribute('src'));
@@ -90,8 +97,8 @@ class HomeHeroCarouselTest extends TestCase
                 $field => 'Ruang pamer & sejarah',
             ]]);
             $xpath = $this->homeDom();
-            $this->assertSame('Ruang pamer & sejarah', $xpath->query('//*[@data-banner-slide]/img')[0]->getAttribute('alt'));
-            $this->assertSame(asset('images/profile/bangunan.jpg'), $xpath->query('//*[@data-hero-slide]/img')[0]->getAttribute('src'));
+            $this->assertSame('Ruang pamer & sejarah', $xpath->query('//*[@data-banner-slide]//img')[0]->getAttribute('alt'));
+            $this->assertSame(asset('images/profile/bangunan.jpg'), $xpath->query('//*[@data-hero-slide]/picture/img')[0]->getAttribute('src'));
             $this->assertSame('Museum Perkebunan Indonesia', $xpath->query('//*[@data-hero-carousel]//h1')[0]->textContent);
         }
     }
@@ -101,11 +108,12 @@ class HomeHeroCarouselTest extends TestCase
         Carousel::create(['image' => 'carousels/photo.jpg', 'is_active' => true]);
 
         foreach (['/koleksi', '/kegiatan', '/berita', '/profil'] as $url) {
-            $this->get($url)->assertOk()
-                ->assertSee('class="m-page-header"', false)
+            $response = $this->get($url)->assertOk()
                 ->assertDontSee('data-hero-carousel', false)
                 ->assertDontSee('data-banner-carousel', false)
                 ->assertDontSee('storage/carousels/photo.jpg', false);
+
+            $this->assertHasElementWithClasses($response->getContent(), ['m-page-header'], [], 'section');
         }
     }
 

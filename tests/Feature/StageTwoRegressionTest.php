@@ -142,13 +142,16 @@ class StageTwoRegressionTest extends TestCase
     public function test_public_visit_is_included_in_dashboard_hourly_and_monthly_counts(): void
     {
         $this->travelTo(Carbon::parse('2026-02-03 14:42:00'));
+        $this->get(route('admin.visitors.today'))->assertUnauthorized()->assertJsonStructure(['message']);
         $this->get(route('news.index'))->assertOk();
         $this->assertDatabaseCount('visitors', 1);
         $owner = User::factory()->create(['role' => 'owner']);
 
         $this->actingAs($owner)->getJson(route('admin.visitors.today'))->assertOk()
             ->assertJsonPath('labels.14', '14:00')->assertJsonPath('values.14', 1);
-        $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('monthlyVisitors', 1);
+        $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('monthlyVisitors', 1)
+            ->assertViewHas('todayVisitors', fn ($series) => $series['values'][14] === 1)
+            ->assertDontSee('/admin/api/visitors-today', false);
     }
 
     public function test_audit_name_and_role_survive_account_edits_and_removal_with_fallback_for_old_rows(): void
