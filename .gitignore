@@ -20,6 +20,7 @@
 /storage/pail
 /vendor
 /database/visual_testing.sqlite
+/tests/visual/baseline
 /tests/visual/current
 /tests/visual/diffs
 Homestead.json
