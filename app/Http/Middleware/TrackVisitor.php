@@ -5,17 +5,24 @@ namespace App\Http\Middleware;
 use App\Models\Visitor;
 use Carbon\Carbon;
 use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class TrackVisitor
 {
+    /**
+     * Crawlers, uptime monitors, and scripted clients never keep cookies, so
+     * every one of their requests would otherwise count as a new visitor.
+     */
+    private const BOT_PATTERN = '/bot|crawl|spider|slurp|monitor|uptime|pingdom|lighthouse|headless|preview|scan|curl|wget|python|java\/|go-http|okhttp|axios|node-fetch|php\/|guzzle|httpclient|facebookexternalhit|whatsapp|telegram|discord|slack/i';
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
 
-        if ($response->getStatusCode() >= 400) {
+        if ($response->getStatusCode() >= 400 || !$request->isMethod('GET') || $this->isBot($request)) {
             return $response;
         }
 
@@ -35,10 +42,15 @@ class TrackVisitor
             // The session is already opened by Laravel. Remembering the daily
             // visit there avoids an extra database existence query on each
             // page navigation while retaining one unique visit per day.
-            Visitor::firstOrCreate(
-                ['session_id' => $sessionId, 'visited_date' => $today->toDateString()],
-                ['ip_address' => $request->ip(), 'visited_hour' => $currentHour],
-            );
+            try {
+                Visitor::whereDate('visited_date', $today)
+                    ->firstOrCreate(
+                        ['session_id' => $sessionId],
+                        ['visited_date' => $today, 'visited_hour' => $currentHour],
+                    );
+            } catch (UniqueConstraintViolationException) {
+                // Concurrent first request from the same visitor already inserted today's row.
+            }
             $request->session()->put($visitKey, true);
         }
 
@@ -48,5 +60,12 @@ class TrackVisitor
         }
 
         return $response;
+    }
+
+    private function isBot(Request $request): bool
+    {
+        $userAgent = trim((string) $request->userAgent());
+
+        return $userAgent === '' || preg_match(self::BOT_PATTERN, $userAgent) === 1;
     }
 }

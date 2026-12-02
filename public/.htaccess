@@ -24,6 +24,13 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
+# Batas upload untuk Apache + mod_php (PHP-FPM membaca public/.user.ini).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 16M
+    php_value memory_limit 256M
+</IfModule>
+
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml image/svg+xml font/ttf font/otf
 </IfModule>
@@ -33,15 +40,21 @@
 </IfModule>
 
 <IfModule mod_headers.c>
-    <FilesMatch "\.(?:css|js|mjs|jpg|jpeg|png|gif|webp|svg|ico|woff2?|ttf|otf)$">
+    # Gambar & font: cache 7 hari (upload memakai nama file ber-hash).
+    <FilesMatch "\.(?:jpg|jpeg|png|gif|webp|svg|ico|woff2?|ttf|otf)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
-</IfModule>
 
-<IfModule mod_setenvif.c>
-    SetEnvIf Request_URI "^/build/" versioned_asset
-</IfModule>
+    # CSS/JS di luar /build tidak memiliki hash versi, jadi browser wajib
+    # memvalidasi ulang (ETag/Last-Modified) agar tidak memakai versi lama
+    # setelah deploy.
+    <FilesMatch "\.(?:css|js|mjs)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 
-<IfModule mod_headers.c>
-    Header set Cache-Control "public, max-age=31536000, immutable" env=versioned_asset
+    # Aset hasil Vite (/build) ber-hash di nama file sehingga aman di-cache
+    # permanen. <If> dievaluasi setelah <FilesMatch>, jadi aturan ini menang.
+    <If "%{REQUEST_URI} =~ m#^/build/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
 </IfModule>

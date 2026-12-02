@@ -9,19 +9,20 @@ use App\Models\Collection;
 use App\Models\CollectionCategory;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class CollectionController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Collection::with('category')->latest();
+        $query = Collection::with('category:id,name')->latest();
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->whereContains('name', $request->search);
         }
 
-        $collections = $query->paginate(10)->withQueryString();
+        $collections = $query->paginate(10, [
+            'id', 'name', 'category_id', 'condition', 'material', 'image', 'created_at',
+        ])->withQueryString();
         return view('admin.collections', compact('collections'));
     }
 
@@ -53,14 +54,8 @@ class CollectionController extends Controller
     {
         $validated = $this->prepareCollectionData($request->validated());
 
-        if ($request->hasFile('image')) {
-            ImageOptimizer::delete($collection->image);
-            $validated['image'] = ImageOptimizer::store($request->file('image'), 'collections', 1600, 1600);
-        } else {
-            unset($validated['image']);
-        }
-
-        $collection->update($validated);
+        unset($validated['image']);
+        ImageOptimizer::update($collection, $validated, 'image', $request->file('image'), 'collections', 1600, 1600);
 
         return redirect()->route('admin.collections.index')
             ->with('success', 'Koleksi berhasil diperbarui.');

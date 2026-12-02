@@ -19,29 +19,64 @@ document.addEventListener('DOMContentLoaded', function() {
     const images = document.querySelectorAll('.gallery-item img');
     images.forEach(image => {
         image.addEventListener('click', function() {
-            const captionText = this.nextElementSibling ? this.nextElementSibling.textContent : '';
+            const existingModal = document.querySelector('.image-modal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            const figure = this.closest('figure');
+            const figcaptionEl = figure ? figure.querySelector('figcaption') : null;
+            const captionText = figcaptionEl ? figcaptionEl.textContent : '';
             const modal = document.createElement('div');
             modal.className = 'image-modal';
-            modal.innerHTML = `
-                <div class="modal-content">
-                    <img src="${this.src}" alt="${this.alt}">
-                    ${captionText ? `<div class="modal-caption">${captionText}</div>` : ''}
-                    <button class="modal-close">&times;</button>
-                </div>
-            `;
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+
+            const modalImg = document.createElement('img');
+            modalImg.src = this.src;
+            modalImg.alt = this.alt;
+            modalContent.appendChild(modalImg);
+
+            if (captionText) {
+                const captionEl = document.createElement('div');
+                captionEl.className = 'modal-caption';
+                captionEl.textContent = captionText;
+                modalContent.appendChild(captionEl);
+            }
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'modal-close';
+            closeBtn.setAttribute('aria-label', 'Tutup pratinjau gambar');
+            closeBtn.textContent = '\u00D7';
+            modalContent.appendChild(closeBtn);
+
+            modal.appendChild(modalContent);
             document.body.appendChild(modal);
-            
-            // Close modal on close button
-            modal.querySelector('.modal-close').addEventListener('click', function() {
+            document.body.style.overflow = 'hidden';
+
+            function closeModal() {
                 modal.remove();
-            });
-            
-            // Close modal on outside click
+                document.body.style.overflow = '';
+                document.removeEventListener('keydown', handleKeydown);
+            }
+
+            function handleKeydown(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            }
+
+            closeBtn.addEventListener('click', closeModal);
             modal.addEventListener('click', function(e) {
                 if (e.target === modal) {
-                    modal.remove();
+                    closeModal();
                 }
             });
+            document.addEventListener('keydown', handleKeydown);
         });
     });
 
@@ -57,33 +92,21 @@ document.addEventListener('DOMContentLoaded', function() {
     let momentum = 0;
     let frame;
     
-    // Mouse events
+    // Mouseevents for horizontal drag scroll (mobile uses native CSS overflow-x + scroll-snap
+    // so vertical page scrolling is never blocked by touchmove preventDefault)
     newsGrid.addEventListener('mousedown', handleStart);
     newsGrid.addEventListener('mouseleave', handleEnd);
     newsGrid.addEventListener('mouseup', handleEnd);
     newsGrid.addEventListener('mousemove', handleMove);
     
-    // Touch events for mobile
-    newsGrid.addEventListener('touchstart', handleTouchStart, { passive: false });
-    newsGrid.addEventListener('touchend', handleTouchEnd);
-    newsGrid.addEventListener('touchmove', handleTouchMove, { passive: false });
-    
-    // Prevent default click behavior during drag
+    // Prevent default click behavior during mouse drag
     newsGrid.addEventListener('click', handleClick, true);
     
     function handleStart(e) {
+        if (newsGrid.scrollWidth <= newsGrid.clientWidth) return;
         isDown = true;
         newsGrid.style.cursor = 'grabbing';
         startX = e.pageX - newsGrid.offsetLeft;
-        scrollLeft = newsGrid.scrollLeft;
-        velocity = 0;
-        cancelAnimationFrame(frame);
-    }
-    
-    function handleTouchStart(e) {
-        isDown = true;
-        const touch = e.touches[0];
-        startX = touch.pageX - newsGrid.offsetLeft;
         scrollLeft = newsGrid.scrollLeft;
         velocity = 0;
         cancelAnimationFrame(frame);
@@ -101,34 +124,20 @@ document.addEventListener('DOMContentLoaded', function() {
         newsGrid.scrollLeft = newScrollLeft;
     }
     
-    function handleTouchMove(e) {
-        if (!isDown) return;
-        e.preventDefault();
-        
-        const touch = e.touches[0];
-        const x = touch.pageX - newsGrid.offsetLeft;
-        const walk = (x - startX) * 2;
-        const newScrollLeft = scrollLeft - walk;
-        
-        velocity = newsGrid.scrollLeft - newScrollLeft;
-        newsGrid.scrollLeft = newScrollLeft;
-    }
-    
     function handleEnd() {
         if (!isDown) return;
         
         isDown = false;
-        newsGrid.style.cursor = 'grab';
+        newsGrid.style.cursor = newsGrid.scrollWidth > newsGrid.clientWidth ? 'grab' : '';
         
         // Add momentum scrolling
         momentum = velocity * 0.95;
         if (Math.abs(momentum) > 0.5) {
             momentumScroll();
         }
-    }
-    
-    function handleTouchEnd() {
-        handleEnd();
+        setTimeout(() => {
+            velocity = 0;
+        }, 50);
     }
     
     function momentumScroll() {
@@ -159,8 +168,11 @@ document.addEventListener('DOMContentLoaded', function() {
         let scrollTimeout;
         
         newsGrid.addEventListener('scroll', function() {
+            const maxScroll = newsGrid.scrollWidth - newsGrid.clientWidth;
+            if (maxScroll <= 0) return;
+
             // Show scroll position indicator
-            const scrollPercentage = (newsGrid.scrollLeft / (newsGrid.scrollWidth - newsGrid.clientWidth)) * 100;
+            const scrollPercentage = (newsGrid.scrollLeft / maxScroll) * 100;
             
             // Add visual feedback for scroll position
             clearTimeout(scrollTimeout);

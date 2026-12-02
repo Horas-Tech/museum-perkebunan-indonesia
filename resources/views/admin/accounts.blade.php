@@ -1,200 +1,162 @@
 @extends('layouts.admin')
-@section('title', 'Manajemen Akun - Admin Musperin')
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin/add_account.css') }}">
-@endpush
+@section('title', 'Manajemen Akun — Admin Musperin')
+@section('breadcrumb', 'Manajemen Akun')
 
 @section('content')
-
-    <div class="main-content">
-
-        {{-- Page Header --}}
-        <div class="page-header">
-            <div class="header-title">
-                <i class="fas fa-users-cog header-icon"></i>
-                <span>Manajemen Akun</span>
+    <div class="adm-page-header">
+        <div class="adm-page-title-group">
+            <span class="adm-page-icon"><i class="fas fa-users-gear"></i></span>
+            <div>
+                <h1 class="adm-page-title">Manajemen Akun</h1>
+                <p class="adm-page-subtitle">Kelola pengguna panel administrasi beserta hak akses perannya (Owner, Admin, Staff).</p>
             </div>
-            <div class="header-divider"></div>
         </div>
 
-        {{-- Tab Navigasi (Daftar Akun aktif, Tambah Akun link ke create) --}}
-        <div class="account-tabs">
-            <a href="{{ route('admin.accounts.index') }}" class="tab-button active" id="list-tab"
-                style="text-decoration:none;">
-                <i class="fas fa-list"></i>
-                <span>Daftar Akun</span>
+        <div class="adm-switcher">
+            <a href="{{ route('admin.accounts.index') }}" class="adm-switch-btn active" id="list-tab">
+                <i class="fas fa-list"></i> Daftar Akun
             </a>
-            <a href="{{ route('admin.accounts.create') }}" class="tab-button" id="add-tab" style="text-decoration:none;">
-                <i class="fas fa-user-plus"></i>
-                <span>Tambah Akun</span>
+            <a href="{{ route('admin.accounts.create') }}" class="adm-switch-btn" id="add-tab">
+                <i class="fas fa-user-plus"></i> Tambah Akun
             </a>
         </div>
+    </div>
 
-        {{-- Daftar Akun --}}
-        <div id="account-list-container" class="account-list-container fade-in">
-
-            {{-- Search Bar --}}
-            <form method="GET" action="{{ route('admin.accounts.index') }}" class="search-container">
-                <div class="search-box">
-                    <i class="fas fa-search search-icon"></i>
-                    <input type="text" id="search-input" name="search" class="search-input" placeholder="Cari akun..."
+    <div id="account-list-container" class="adm-card">
+        <div class="adm-toolbar">
+            <form method="GET" action="{{ route('admin.accounts.index') }}" class="adm-search-form">
+                <div class="adm-search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" name="search" placeholder="Cari nama atau username..."
                         value="{{ request('search') }}">
                 </div>
+                <button type="submit" class="adm-btn adm-btn-soft adm-btn-sm">Cari</button>
+                @if(request('search'))
+                    <a href="{{ route('admin.accounts.index') }}" class="adm-btn adm-btn-secondary adm-btn-sm">
+                        <i class="fas fa-rotate-left"></i> Reset
+                    </a>
+                @endif
             </form>
 
-            <div class="table-wrapper">
-                <table class="account-table">
-                    <thead>
-                        <tr>
-                            <th>Nama Pemilik</th>
-                            <th>Username</th>
-                            <th>Role</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($accounts as $account)
-                            <tr data-id="{{ $account->id }}">
-                                <td data-field="fullname">{{ $account->full_name }}</td>
-                                <td data-field="username">{{ $account->username }}</td>
-                                <td data-field="role">
-                                    <span class="role-badge {{ $account->role === 'staff' ? 'role-staff' : '' }}">
-                                        {{ ucfirst($account->role) }}
-                                    </span>
-                                </td>
-                                <td class="action-buttons">
-                                    @php
-                                        $canManageAccount = auth()->user()->role === 'owner'
-                                            || $account->id === auth()->id()
-                                            || $account->role === 'staff';
-                                    @endphp
+            <span class="adm-card-meta">Total {{ $accounts->total() }} akun</span>
+        </div>
+
+        <div class="adm-table-wrap">
+            <table class="adm-table account-table">
+                <thead>
+                    <tr>
+                        <th>Nama Pemilik</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th class="w-[170px] text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($accounts as $account)
+                        @php
+                            $initials = collect(preg_split('/\s+/', trim((string) ($account->full_name ?? ''))) ?: [])
+                                ->filter()
+                                ->take(2)
+                                ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))
+                                ->implode('') ?: 'US';
+                            $roleBadgeClass = match ($account->role) {
+                                'owner' => 'adm-badge-gold',
+                                'admin' => 'adm-badge-green',
+                                default => 'adm-badge-neutral',
+                            };
+                            $canManageAccount = auth()->user()->role === 'owner'
+                                || $account->id === auth()->id()
+                                || $account->role === 'staff';
+                        @endphp
+                        <tr data-id="{{ $account->id }}">
+                            <td data-field="fullname">
+                                <div class="adm-cell-media min-w-[180px]">
+                                    <span class="adm-avatar-circle" aria-hidden="true">{{ $initials }}</span>
+                                    <div>
+                                        <div class="adm-cell-title">
+                                            {{ $account->full_name }}
+                                            @if($account->id === auth()->id())
+                                                <span class="adm-badge adm-badge-info ml-[6px] py-[2px] px-[7px] text-[0.68rem]">Anda</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-field="username" class="text-adm-text-secondary font-medium">
+                                {{ $account->username }}
+                            </td>
+                            <td data-field="role">
+                                <span class="adm-badge {{ $roleBadgeClass }}">
+                                    {{ ucfirst($account->role) }}
+                                </span>
+                            </td>
+                            <td class="text-right">
+                                <div class="adm-actions">
                                     @if($canManageAccount)
-                                        <a href="{{ route('admin.accounts.edit', $account) }}" class="btn btn-edit"
-                                            style="text-decoration:none;">
-                                            <i class="fas fa-edit"></i> Edit
+                                        <a href="{{ route('admin.accounts.edit', $account) }}"
+                                           class="adm-icon-btn adm-icon-btn-edit">
+                                            <i class="fas fa-pen"></i> Edit
                                         </a>
                                     @else
-                                        <button class="btn btn-edit" disabled style="opacity:.4;cursor:not-allowed;"
-                                            title="Tidak dapat mengedit sesama Admin">
-                                            <i class="fas fa-edit"></i> Edit
+                                        <button type="button" class="adm-icon-btn adm-icon-btn-edit" disabled
+                                                title="Tidak dapat mengedit sesama Admin">
+                                            <i class="fas fa-pen"></i> Edit
                                         </button>
                                     @endif
+
                                     @if($account->id !== auth()->id() && $canManageAccount)
                                         <form action="{{ route('admin.accounts.destroy', $account) }}" method="POST"
-                                            style="display:inline;"
-                                            onsubmit="return confirm('Yakin hapus akun {{ $account->username }}?')">
+                                              class="delete-account-form inline"
+                                              data-confirm="Yakin hapus akun {{ $account->username }}?">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-delete">
+                                            <button type="submit" class="adm-icon-btn adm-icon-btn-delete">
                                                 <i class="fas fa-trash"></i> Hapus
                                             </button>
                                         </form>
                                     @else
-                                        <button class="btn btn-delete" disabled style="opacity:.4;cursor:not-allowed;"
-                                            title="{{ $account->id === auth()->id() ? 'Tidak bisa hapus akun sendiri' : 'Tidak dapat menghapus sesama Admin' }}">
+                                        <button type="button" class="adm-icon-btn adm-icon-btn-delete" disabled
+                                                title="{{ $account->id === auth()->id() ? 'Tidak bisa hapus akun sendiri' : 'Tidak dapat menghapus sesama Admin' }}">
                                             <i class="fas fa-trash"></i> Hapus
                                         </button>
                                     @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" style="text-align:center; padding:30px; color:#888;">
-                                    @if(request('search'))
-                                        Tidak ada akun yang cocok dengan "{{ request('search') }}"
-                                    @else
-                                        Belum ada akun.
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            {{-- Pagination --}}
-            <div class="pagination-container">
-                <div class="pagination-info">
-                    @if($accounts->total() > 0)
-                        <span id="pagination-info">
-                            Menampilkan
-                            <strong>{{ $accounts->firstItem() }}-{{ $accounts->lastItem() }}</strong>
-                            dari <strong>{{ $accounts->total() }}</strong> data
-                        </span>
-                    @else
-                        <span id="pagination-info">Tidak ada data yang ditemukan</span>
-                    @endif
-                </div>
-
-                @if($accounts->hasPages())
-                    <div class="pagination-controls">
-                        {{-- Prev --}}
-                        @if($accounts->onFirstPage())
-                            <button class="pagination-btn" id="prev-btn" disabled>
-                                <i class="fas fa-chevron-left"></i>
-                            </button>
-                        @else
-                            <a href="{{ $accounts->previousPageUrl() }}" style="text-decoration:none;">
-                                <button class="pagination-btn" id="prev-btn">
-                                    <i class="fas fa-chevron-left"></i>
-                                </button>
-                            </a>
-                        @endif
-
-                        {{-- Nomor halaman dengan ellipsis --}}
-                        <div class="pagination-numbers" id="pagination-numbers">
-                            @php
-                                $current = $accounts->currentPage();
-                                $last = $accounts->lastPage();
-                                $maxVisible = 5;
-                                $start = max(1, $current - intdiv($maxVisible, 2));
-                                $end = min($last, $start + $maxVisible - 1);
-                                if ($end - $start + 1 < $maxVisible) {
-                                    $start = max(1, $end - $maxVisible + 1);
-                                }
-                            @endphp
-
-                            @if($start > 1)
-                                <a href="{{ $accounts->url(1) }}" style="text-decoration:none;">
-                                    <button class="page-number">1</button>
-                                </a>
-                                @if($start > 2)
-                                    <span style="align-self:center; color:#999; padding:0 4px;">...</span>
-                                @endif
-                            @endif
-
-                            @for($i = $start; $i <= $end; $i++)
-                                <a href="{{ $accounts->url($i) }}" style="text-decoration:none;">
-                                    <button class="page-number {{ $i == $current ? 'active' : '' }}">{{ $i }}</button>
-                                </a>
-                            @endfor
-
-                            @if($end < $last)
-                                @if($end < $last - 1)
-                                    <span style="align-self:center; color:#999; padding:0 4px;">...</span>
-                                @endif
-                                <a href="{{ $accounts->url($last) }}" style="text-decoration:none;">
-                                    <button class="page-number">{{ $last }}</button>
-                                </a>
-                            @endif
-                        </div>
-
-                        {{-- Next --}}
-                        @if($accounts->hasMorePages())
-                            <a href="{{ $accounts->nextPageUrl() }}" style="text-decoration:none;">
-                                <button class="pagination-btn" id="next-btn">
-                                    <i class="fas fa-chevron-right"></i>
-                                </button>
-                            </a>
-                        @else
-                            <button class="pagination-btn" id="next-btn" disabled>
-                                <i class="fas fa-chevron-right"></i>
-                            </button>
-                        @endif
-                    </div>
-                @endif
-            </div>
-
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4">
+                                <div class="adm-empty-state">
+                                    <div class="adm-empty-icon"><i class="fas fa-users"></i></div>
+                                    <p class="adm-empty-title">
+                                        @if(request('search'))
+                                            Tidak ada akun yang cocok dengan "{{ request('search') }}"
+                                        @else
+                                            Belum ada akun terdaftar
+                                        @endif
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
 
+        @include('partials.admin.pagination', ['paginator' => $accounts, 'label' => 'akun'])
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.delete-account-form').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    const message = this.getAttribute('data-confirm');
+                    if (message && !window.confirm(message)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+    </script>
+@endpush

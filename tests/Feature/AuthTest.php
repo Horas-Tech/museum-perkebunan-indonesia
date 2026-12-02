@@ -47,6 +47,7 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertSessionHas('error');
+        $response->assertSessionHas('_old_input', ['username' => 'testadmin']);
         $this->assertGuest();
     }
 
@@ -65,8 +66,20 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertSessionHas('error');
+        $response->assertSessionHas('_old_input', ['username' => 'testadmin']);
         // Should contain throttle message
         $this->assertStringContainsString('Terlalu banyak', session('error'));
+    }
+
+    public function test_rejected_account_edit_only_flashes_safe_fields(): void
+    {
+        $owner = User::where('username', 'testadmin')->firstOrFail();
+        $fields = ['full_name' => 'Nama Uji', 'username' => 'testadmin', 'role' => 'staff'];
+
+        $this->actingAs($owner)->put(route('admin.accounts.update', $owner), $fields + [
+            'password' => 'temporary-example1',
+            'password_confirmation' => 'temporary-example1',
+        ])->assertSessionHas('error')->assertSessionHas('_old_input', $fields);
     }
 
     public function test_authenticated_user_redirected_from_login(): void

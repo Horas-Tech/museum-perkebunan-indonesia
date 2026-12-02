@@ -12,8 +12,9 @@ class CarouselController extends Controller
 {
     public function index()
     {
-        $carousels = Carousel::orderBy('sort_order')->get();
-        return view('admin.carousels', compact('carousels'));
+        $carousels = Carousel::orderBy('sort_order')->orderBy('id')->get();
+        $activeCount = $carousels->where('is_active', true)->count();
+        return view('admin.carousels', compact('carousels', 'activeCount'));
     }
 
     public function store(Request $request)
@@ -23,10 +24,9 @@ class CarouselController extends Controller
             'sort_order' => 'nullable|integer|min:0|max:255',
         ]);
 
-        $path = ImageOptimizer::store($request->file('image'), 'carousels', 1920, 720);
-
-        DB::transaction(function () use ($request, $path) {
-            $activeCount = Carousel::where('is_active', true)->lockForUpdate()->count();
+        ImageOptimizer::transaction(function (ImageOptimizer $images) use ($request) {
+            $path = $images->upload($request->file('image'), 'carousels', 1920, 720);
+            $activeCount = $this->countActiveForUpdate();
 
             Carousel::create([
                 'image' => $path,
@@ -46,13 +46,8 @@ class CarouselController extends Controller
             'sort_order' => 'nullable|integer|min:0|max:255',
         ]);
 
-        if ($request->hasFile('image')) {
-            ImageOptimizer::delete($carousel->image);
-            $carousel->image = ImageOptimizer::store($request->file('image'), 'carousels', 1920, 720);
-        }
-
-        $carousel->sort_order = $request->sort_order ?? $carousel->sort_order;
-        $carousel->save();
+        $attributes = $request->sort_order === null ? [] : ['sort_order' => $request->sort_order];
+        ImageOptimizer::update($carousel, $attributes, 'image', $request->file('image'), 'carousels', 1920, 720);
 
         return redirect()->route('admin.carousels.index')
             ->with('success', 'Carousel berhasil diperbarui.');
@@ -61,16 +56,15 @@ class CarouselController extends Controller
     public function toggle(Carousel $carousel)
     {
         $limitReached = DB::transaction(function () use ($carousel) {
-            if (!$carousel->is_active) {
-                $activeCount = Carousel::where('is_active', true)->lockForUpdate()->count();
-                if ($activeCount >= 3) {
-                    return true;
-                }
+            $activeCount = $this->countActiveForUpdate();
+            $carousel = Carousel::query()->lockForUpdate()->findOrFail($carousel->id);
+            if (!$carousel->is_active && $activeCount >= 3) {
+                return true;
             }
 
             $carousel->update(['is_active' => !$carousel->is_active]);
             return false;
-        });
+        }, 3);
 
         if ($limitReached) {
             return back()->with('error', 'Maksimal 3 carousel yang aktif.');
@@ -86,5 +80,10 @@ class CarouselController extends Controller
 
         return redirect()->route('admin.carousels.index')
             ->with('success', 'Carousel berhasil dihapus.');
+    }
+
+    private function countActiveForUpdate(): int
+    {
+        return Carousel::where('is_active', true)->orderBy('id')->lockForUpdate()->get(['id'])->count();
     }
 }

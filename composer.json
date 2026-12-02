@@ -6,7 +6,9 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
+        "ext-exif": "*",
+        "ext-gd": "*",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0"
     },
@@ -35,7 +37,7 @@
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
-            "@php artisan migrate --force --seed",
+            "@php artisan migrate --force",
             "npm install",
             "npm run build"
         ],
@@ -46,6 +48,10 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"
+        ],
+        "test:mysql": [
+            "@php artisan config:clear --ansi",
+            "@php artisan test --configuration=phpunit.mysql.xml"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

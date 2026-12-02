@@ -27,7 +27,7 @@ class AuthController extends Controller
             $seconds = RateLimiter::availableIn($throttleKey);
             return back()
                 ->with('error', "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.")
-                ->withInput();
+                ->withInput($request->only(['username']));
         }
 
         $credentials = $request->validate([
@@ -44,7 +44,8 @@ class AuthController extends Controller
 
         RateLimiter::hit($throttleKey, 60);
 
-        return back()->with('error', 'Username atau password salah.')->withInput();
+        return back()->with('error', 'Username atau password salah.')
+            ->withInput($request->only(['username']));
     }
 
     public function logout(Request $request)

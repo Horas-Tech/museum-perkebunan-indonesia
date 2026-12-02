@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ProfilePartner;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class PartnerController extends Controller
 {
@@ -18,7 +17,7 @@ class PartnerController extends Controller
         ]);
         $path = ImageOptimizer::store($request->file('logo'), 'partners', 400, 400);
         ProfilePartner::create(['name' => $request->name, 'logo' => $path]);
-        return back()->with('success', 'Partner berhasil ditambahkan.');
+        return back()->with('success', 'Partner berhasil ditambahkan.')->with('active_tab', 'partner');
     }
 
     public function update(Request $request, ProfilePartner $partner)
@@ -27,19 +26,14 @@ class PartnerController extends Controller
             'name' => 'required|string|max:255',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:1024',
         ]);
-        if ($request->hasFile('logo')) {
-            ImageOptimizer::delete($partner->logo);
-            $partner->logo = ImageOptimizer::store($request->file('logo'), 'partners', 400, 400);
-        }
-        $partner->name = $request->name;
-        $partner->save();
-        return back()->with('success', 'Partner berhasil diperbarui.');
+        ImageOptimizer::update($partner, ['name' => $request->name], 'logo', $request->file('logo'), 'partners', 400, 400);
+        return back()->with('success', 'Partner berhasil diperbarui.')->with('active_tab', 'partner');
     }
 
     public function destroy(ProfilePartner $partner)
     {
         ImageOptimizer::delete($partner->logo);
         $partner->delete();
-        return back()->with('success', 'Partner berhasil dihapus.');
+        return back()->with('success', 'Partner berhasil dihapus.')->with('active_tab', 'partner');
     }
 }

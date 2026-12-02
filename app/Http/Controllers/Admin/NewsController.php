@@ -10,18 +10,17 @@ use App\Models\NewsImage;
 use App\Models\Tag;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class NewsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = News::with('tags')->latest();
+        $query = News::cardFields()->with(['tags', 'images:id,news_id,image,position'])->latest();
 
         if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
+            $query->whereContains('title', $request->search);
         }
 
         $news = $query->paginate(10)->withQueryString();
@@ -30,17 +29,19 @@ class NewsController extends Controller
 
     public function create()
     {
-        $tags = Tag::all();
-        return view('admin.news-form', compact('tags'));
+        return view('admin.news-form');
     }
 
     public function store(StoreNewsRequest $request)
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($request, $validated) {
-            // Generate unique slug with collision check
+        ImageOptimizer::transaction(function (ImageOptimizer $images) use ($request, $validated) {
+            // Generate unique slug with collision check and non-empty fallback
             $baseSlug = Str::slug($validated['title']);
+            if ($baseSlug === '') {
+                $baseSlug = 'berita-' . Str::lower(Str::random(6));
+            }
             $slug = $baseSlug;
             $counter = 1;
             while (News::withTrashed()->where('slug', $slug)->exists()) {
@@ -58,7 +59,7 @@ class NewsController extends Controller
             // Handle images
             for ($i = 1; $i <= 3; $i++) {
                 if ($request->hasFile("image_{$i}")) {
-                    $path = ImageOptimizer::store($request->file("image_{$i}"), 'news', 1920, 1440);
+                    $path = $images->upload($request->file("image_{$i}"), 'news', 1920, 1440);
                     NewsImage::create([
                         'news_id' => $news->id,
                         'image' => $path,
@@ -66,34 +67,9 @@ class NewsController extends Controller
                     ]);
                 }
             }
-
-            // Handle tags
-            if ($request->filled('tags')) {
-                $tagNames = array_map('trim', explode(',', $request->tags));
-                $tagIds = [];
-                foreach ($tagNames as $name) {
-                    if (empty($name)) continue;
-                    $tag = Tag::firstOrCreate(
-                        ['slug' => Str::slug($name)],
-                        ['name' => $name]
-                    );
-                    $tagIds[] = $tag->id;
-                }
-                $news->tags()->sync($tagIds);
-            }
-
-            // Handle subsections
-            if ($request->has('subsections')) {
-                foreach ($request->subsections as $index => $sub) {
-                    if (!empty($sub['title']) && !empty($sub['content'])) {
-                        $news->subsections()->create([
-                            'title' => $sub['title'],
-                            'content' => $sub['content'],
-                            'sort_order' => $index + 1,
-                        ]);
-                    }
-                }
-            }
+            $this->compactImagePositions($news);
+            $this->syncTags($news, $request);
+            $this->syncSubsections($news, $request);
         });
 
         return redirect()->route('admin.news.index')
@@ -103,15 +79,21 @@ class NewsController extends Controller
     public function edit(News $news)
     {
         $news->load('images', 'tags', 'subsections');
-        $tags = Tag::all();
-        return view('admin.news-form', compact('news', 'tags'));
+        return view('admin.news-form', compact('news'));
     }
 
     public function update(UpdateNewsRequest $request, News $news)
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($request, $validated, $news) {
+        ImageOptimizer::transaction(function (ImageOptimizer $images) use ($request, $validated, $news) {
+            $news = News::query()->lockForUpdate()->findOrFail($news->id);
+            $deleteIds = $validated['delete_image_ids'] ?? [];
+            $hasUpload = ($validated['image_1'] ?? $validated['image_2'] ?? $validated['image_3'] ?? null) !== null;
+            if (!$hasUpload && !$news->images()->whereNotIn('id', $deleteIds)->exists()) {
+                throw ValidationException::withMessages(['image_1' => 'Berita harus memiliki minimal satu gambar.']);
+            }
+
             $news->update([
                 'title' => $validated['title'],
                 'author' => $validated['author'],
@@ -120,25 +102,28 @@ class NewsController extends Controller
             ]);
 
             // Delete images marked for removal
-            if ($request->filled('delete_image_ids')) {
+            if ($deleteIds !== []) {
                 $imagesToDelete = $news->images()
-                    ->whereIn('id', (array) $request->input('delete_image_ids'))
+                    ->whereIn('id', $deleteIds)
                     ->get();
                 foreach ($imagesToDelete as $imgToDelete) {
-                    ImageOptimizer::delete($imgToDelete->image);
+                    $images->retire($imgToDelete, 'image');
                     $imgToDelete->delete();
                 }
             }
 
+            // Re-number remaining images before applying slot replacements/additions
+            $this->compactImagePositions($news);
+
             // Handle images
             for ($i = 1; $i <= 3; $i++) {
                 if ($request->hasFile("image_{$i}")) {
+                    $path = $images->upload($request->file("image_{$i}"), 'news', 1920, 1440);
                     $existing = $news->images()->where('position', $i)->first();
                     if ($existing) {
-                        ImageOptimizer::delete($existing->image);
+                        $images->retire($existing, 'image');
                         $existing->delete();
                     }
-                    $path = ImageOptimizer::store($request->file("image_{$i}"), 'news', 1920, 1440);
                     NewsImage::create([
                         'news_id' => $news->id,
                         'image' => $path,
@@ -147,36 +132,10 @@ class NewsController extends Controller
                 }
             }
 
-            // Handle tags
-            if ($request->filled('tags')) {
-                $tagNames = array_map('trim', explode(',', $request->tags));
-                $tagIds = [];
-                foreach ($tagNames as $name) {
-                    if (empty($name)) continue;
-                    $tag = Tag::firstOrCreate(
-                        ['slug' => Str::slug($name)],
-                        ['name' => $name]
-                    );
-                    $tagIds[] = $tag->id;
-                }
-                $news->tags()->sync($tagIds);
-            } else {
-                $news->tags()->detach();
-            }
-
-            // Handle subsections
-            $news->subsections()->delete();
-            if ($request->has('subsections')) {
-                foreach ($request->subsections as $index => $sub) {
-                    if (!empty($sub['title']) && !empty($sub['content'])) {
-                        $news->subsections()->create([
-                            'title' => $sub['title'],
-                            'content' => $sub['content'],
-                            'sort_order' => $index + 1,
-                        ]);
-                    }
-                }
-            }
+            // Ensure final image positions have no gaps (1..N)
+            $this->compactImagePositions($news);
+            $this->syncTags($news, $request, true);
+            $this->syncSubsections($news, $request, true);
         });
 
         return redirect()->route('admin.news.index')
@@ -190,5 +149,58 @@ class NewsController extends Controller
 
         return redirect()->route('admin.news.index')
             ->with('success', 'Berita berhasil dihapus.');
+    }
+
+    private function compactImagePositions(News $news): void
+    {
+        $remaining = $news->images()->orderBy('position')->orderBy('id')->get();
+        foreach ($remaining as $index => $image) {
+            $targetPosition = $index + 1;
+            if ((int) $image->position !== $targetPosition) {
+                $image->update(['position' => $targetPosition]);
+            }
+        }
+    }
+
+    private function syncTags(News $news, Request $request, bool $detachWhenEmpty = false): void
+    {
+        if ($request->filled('tags')) {
+            $tagNames = array_map('trim', explode(',', (string) $request->tags));
+            $tagIds = [];
+            foreach ($tagNames as $name) {
+                if ($name === '') continue;
+                $tagSlug = Str::slug($name);
+                if ($tagSlug === '') continue;
+                $tag = Tag::firstOrCreate(
+                    ['slug' => $tagSlug],
+                    ['name' => $name]
+                );
+                $tagIds[] = $tag->id;
+            }
+            $news->tags()->sync(array_values(array_unique($tagIds)));
+        } elseif ($detachWhenEmpty) {
+            $news->tags()->detach();
+        }
+    }
+
+    private function syncSubsections(News $news, Request $request, bool $replaceExisting = false): void
+    {
+        if ($replaceExisting) {
+            $news->subsections()->delete();
+        }
+
+        if (!$request->has('subsections')) {
+            return;
+        }
+
+        foreach ($request->subsections as $index => $sub) {
+            if (!empty($sub['title']) && !empty($sub['content'])) {
+                $news->subsections()->create([
+                    'title' => $sub['title'],
+                    'content' => $sub['content'],
+                    'sort_order' => $index + 1,
+                ]);
+            }
+        }
     }
 }

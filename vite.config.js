@@ -4,31 +4,21 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     plugins: [
+        tailwindcss(),
         laravel({
             input: [
-                'resources/css/app.css',
-                'resources/js/app.js',
-                'resources/css/musperin-user.css',
+                'resources/css/tailwind.css',
                 'resources/js/musperin-user.js',
-                'resources/css/musperin-user-home.css',
                 'resources/js/musperin-user-home.js',
-                'resources/css/musperin-user-activity.css',
                 'resources/js/musperin-user-activity.js',
-                'resources/css/musperin-user-collection.css',
-                'resources/js/musperin-user-collection.js',
-                'resources/css/musperin-user-collection-detail.css',
                 'resources/js/musperin-user-collection-detail.js',
-                'resources/css/musperin-user-news.css',
-                'resources/css/musperin-user-news-detail.css',
                 'resources/js/musperin-user-news-detail.js',
-                'resources/css/musperin-user-profile.css',
                 'resources/js/musperin-user-profile.js',
-                'resources/css/musperin-admin.css',
                 'resources/js/musperin-admin.js',
+                'resources/js/musperin-admin-profile.js',
             ],
             refresh: true,
         }),
-        tailwindcss(),
     ],
     server: {
         watch: {

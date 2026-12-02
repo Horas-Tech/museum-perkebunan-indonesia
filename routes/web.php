@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware([TrackVisitor::class])->group(function () {
     Route::get('/', [User\HomeController::class, 'index'])->name('home');
     Route::get('/koleksi', [User\CollectionController::class, 'index'])->name('collections.index');
-    Route::get('/koleksi/{id}', [User\CollectionController::class, 'show'])->name('collections.show');
+    Route::get('/koleksi/{id}', [User\CollectionController::class, 'show'])->whereNumber('id')->name('collections.show');
     Route::get('/kegiatan', [User\ActivityController::class, 'index'])->name('activities.index');
     Route::get('/berita', [User\NewsController::class, 'index'])->name('news.index');
     Route::get('/berita/{slug}', [User\NewsController::class, 'show'])->name('news.show');
@@ -24,6 +24,7 @@ Route::middleware([TrackVisitor::class])->group(function () {
 // Share API — rate limited to prevent abuse
 Route::post('/api/berita/{slug}/share', [User\ShareController::class, 'increment'])
     ->middleware('throttle:10,1')
+    ->block(10, 3)
     ->name('news.share');
 
 /*

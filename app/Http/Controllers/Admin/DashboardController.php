@@ -10,24 +10,34 @@ use App\Models\User;
 use App\Models\Visitor;
 use App\Models\Carousel;
 use App\Models\OrgMember;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $today = Carbon::today();
-        $startOfMonth = Carbon::now()->startOfMonth();
+        $today = today();
+        $monthlyVisits = Visitor::where('visited_date', '>=', $today->copy()->startOfMonth()->toDateString())
+            ->where('visited_date', '<', $today->copy()->addDay()->toDateString())
+            ->selectRaw('visited_hour, COUNT(*) as monthly_count, SUM(CASE WHEN visited_date >= ? THEN 1 ELSE 0 END) as today_count', [$today->toDateString()])
+            ->groupBy('visited_hour')
+            ->toBase()
+            ->get();
+        $newsTotals = News::selectRaw('COUNT(*) as total, COALESCE(SUM(share_count), 0) as shares')->toBase()->first();
+        $totalEmployees = OrgMember::query()
+            ->selectRaw('COALESCE(SUM(CASE WHEN is_staff THEN staff_count ELSE 1 END), 0) as total')
+            ->toBase()
+            ->first()
+            ->total;
 
         $data = [
-            'monthlyVisitors' => Visitor::whereBetween('visited_date', [$startOfMonth, $today])->count(),
+            'monthlyVisitors' => $monthlyVisits->sum('monthly_count'),
+            'todayVisitors' => $this->hourlySeries($monthlyVisits->pluck('today_count', 'visited_hour')->all()),
             'totalAccounts' => User::count(),
             'totalActivities' => Activity::where('status', 'active')->count(),
             'totalCollections' => Collection::count(),
-            'totalNews' => News::count(),
-            'totalEmployees' => OrgMember::where('is_staff', false)->count() + (int) OrgMember::where('is_staff', true)->sum('staff_count'),
-            'totalShares' => News::sum('share_count'),
+            'totalNews' => (int) $newsTotals->total,
+            'totalEmployees' => (int) $totalEmployees,
+            'totalShares' => (int) $newsTotals->shares,
             'totalCarousels' => Carousel::where('is_active', true)->count(),
         ];
 
@@ -36,25 +46,29 @@ class DashboardController extends Controller
 
     public function visitorsToday()
     {
-        $today = Carbon::today()->toDateString();
-
-        $hourlyData = Visitor::where('visited_date', $today)
+        $today = today();
+        $hourlyData = Visitor::where('visited_date', '>=', $today->toDateString())
+            ->where('visited_date', '<', $today->copy()->addDay()->toDateString())
             ->selectRaw('visited_hour, COUNT(*) as count')
             ->groupBy('visited_hour')
-            ->orderBy('visited_hour')
             ->pluck('count', 'visited_hour')
-            ->toArray();
+            ->all();
 
+        return response()->json($this->hourlySeries($hourlyData));
+    }
+
+    private function hourlySeries(array $hourlyData): array
+    {
         $labels = [];
         $values = [];
         for ($h = 0; $h < 24; $h++) {
-            $labels[] = str_pad($h, 2, '0', STR_PAD_LEFT) . ':00';
-            $values[] = $hourlyData[$h] ?? 0;
+            $labels[] = sprintf('%02d:00', $h);
+            $values[] = (int) ($hourlyData[$h] ?? 0);
         }
 
-        return response()->json([
+        return [
             'labels' => $labels,
             'values' => $values,
-        ]);
+        ];
     }
 }

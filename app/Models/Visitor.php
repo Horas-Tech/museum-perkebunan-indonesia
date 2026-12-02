@@ -8,7 +8,6 @@ class Visitor extends Model
 {
     protected $fillable = [
         'session_id',
-        'ip_address',
         'visited_date',
         'visited_hour',
     ];

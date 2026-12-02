@@ -3,8 +3,8 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,11 +14,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/admin/login');
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->web(prepend: [\App\Http\Middleware\RejectArrayQueryInput::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Custom error handling for production
-        $exceptions->renderable(function (NotFoundHttpException $e) {
-            if (request()->expectsJson()) {
+        $wantsJson = fn (Request $request) => $request->expectsJson()
+            || $request->is('admin/api/visitors-today')
+            || $request->routeIs('news.share');
+
+        $exceptions->shouldRenderJsonWhen($wantsJson);
+        $exceptions->renderable(function (NotFoundHttpException $e, Request $request) use ($wantsJson) {
+            if ($wantsJson($request)) {
                 return response()->json(['message' => 'Resource tidak ditemukan.'], 404);
             }
         });

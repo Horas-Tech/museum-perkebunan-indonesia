@@ -11,7 +11,10 @@ class ActivityController extends Controller
     public function index(Request $request)
     {
         $type = $request->get('type', 'all');
-        $query = Activity::where('status', 'active');
+        if (!in_array($type, ['all', 'permanent', 'special'], true)) {
+            $type = 'all';
+        }
+        $query = Activity::onCalendar(now()->toDateString());
 
         if ($type === 'permanent') {
             $query->where('type', 'permanent');
@@ -20,12 +23,16 @@ class ActivityController extends Controller
         }
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereContains('name', $search)
+                  ->orWhereContains('description', $search);
+            });
         }
 
-        $activities = $query->latest()->paginate(12);
+        $activities = $query->paginate(12);
 
-        // $carousels shared via View Composer in AppServiceProvider
-        return view('user.activity', compact('activities', 'type'));
+        return response()->view($request->ajax() ? 'partials.user.activity-list' : 'user.activity', compact('activities', 'type'))
+            ->setVary('X-Requested-With', false);
     }
 }

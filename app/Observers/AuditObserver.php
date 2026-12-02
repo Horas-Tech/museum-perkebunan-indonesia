@@ -21,6 +21,8 @@ class AuditObserver
 
         AuditLog::create([
             'user_id' => auth()->id(),
+            'actor_name' => auth()->user()->full_name,
+            'actor_role' => auth()->user()->role,
             'action' => 'created',
             'target_type' => get_class($model),
             'target_id' => $model->id,
@@ -48,6 +50,8 @@ class AuditObserver
 
         AuditLog::create([
             'user_id' => auth()->id(),
+            'actor_name' => auth()->user()->full_name,
+            'actor_role' => auth()->user()->role,
             'action' => 'updated',
             'target_type' => get_class($model),
             'target_id' => $model->id,
@@ -63,6 +67,8 @@ class AuditObserver
 
         AuditLog::create([
             'user_id' => auth()->id(),
+            'actor_name' => auth()->user()->full_name,
+            'actor_role' => auth()->user()->role,
             'action' => 'deleted',
             'target_type' => get_class($model),
             'target_id' => $model->id,

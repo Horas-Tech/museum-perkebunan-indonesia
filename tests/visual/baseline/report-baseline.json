@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-11-27T16:38:36.578Z",
+  "args": {
+    "mode": "baseline",
+    "pages": [
+      "error"
+    ],
+    "widths": [
+      375,
+      1280
+    ],
+    "browsers": [
+      "firefox",
+      "webkit"
+    ],
+    "skipStates": true,
+    "onlyStates": false,
+    "skipStyles": false
+  },
+  "reports": [
+    {
+      "browser": "firefox",
+      "screenshots": 12,
+      "styleExports": 12,
+      "pixelFailures": [],
+      "aaNotes": [],
+      "styleFailures": [],
+      "consoleErrors": []
+    },
+    {
+      "browser": "webkit",
+      "screenshots": 12,
+      "styleExports": 12,
+      "pixelFailures": [],
+      "aaNotes": [],
+      "styleFailures": [],
+      "consoleErrors": []
+    }
+  ]
+}

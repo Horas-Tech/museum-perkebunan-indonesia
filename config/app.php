@@ -123,4 +123,34 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | Isi jika aplikasi berada di belakang reverse proxy, load balancer, atau
+    | CDN (mis. Cloudflare) yang meneruskan header X-Forwarded-*. Gunakan "*"
+    | untuk mempercayai proxy langsung di depan aplikasi, atau daftar IP/CIDR
+    | dipisah koma. Biarkan kosong jika PHP menerima trafik langsung, karena
+    | mempercayai header tersebut tanpa proxy memungkinkan pemalsuan IP.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Default Owner Account (Seeder)
+    |--------------------------------------------------------------------------
+    |
+    | Dibaca melalui config (bukan env() langsung di seeder) agar tetap
+    | berfungsi setelah `php artisan config:cache`.
+    |
+    */
+
+    'admin_default' => [
+        'username' => env('ADMIN_DEFAULT_USERNAME', 'admin'),
+        'password' => env('ADMIN_DEFAULT_PASSWORD'),
+    ],
+
 ];

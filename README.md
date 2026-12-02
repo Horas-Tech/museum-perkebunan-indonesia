@@ -1,58 +1,52 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Museum Perkebunan Indonesia (Musperin)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web dan Content Management System (CMS) resmi **Museum Perkebunan Indonesia (Musperin)** untuk menampilkan serta mengelola koleksi artefak, berita, kegiatan edukasi, profil museum, dan statistik kunjungan.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Halaman Publik:** Beranda dengan carousel dinamis, katalog & detail koleksi, berita & artikel (multi-gambar, sub-bab, tag, hitung bagikan), agenda kegiatan tetap & khusus, serta profil lengkap museum (sejarah, visi-misi, struktur organisasi, lokasi & peta, pencapaian, mitra).
+- **Panel Admin (`/admin`):** Dashboard statistik kunjungan harian/bulanan, CRUD koleksi, berita, kegiatan, carousel, 7 sub-fitur profil, manajemen akun berbasis peran (`owner`, `admin`, `staff`), serta pencatatan histori perubahan otomatis (`AuditObserver`).
+- **Optimasi & Keamanan:** Konversi gambar unggahan otomatis (`ImageOptimizer`), pembatasan percobaan login, pencabutan sesi aktif saat reset password, sanitasi URL Google Maps Embed, dan jadwal pembersihan data lawas (`app:prune-old-data`).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** PHP ≥ 8.4, Laravel 13.x
+- **Database:** MySQL 8.x (produksi) / SQLite (pengembangan & pengujian)
+- **Frontend Asset Bundler:** Vite 8.x + Tailwind CSS v4 (butuh Node.js ≥ 22.12 atau ^20.19)
+- **Pengujian Otomatis:** PHPUnit 12.x
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi Singkat
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+npm install
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Jalankan `php artisan db:seed --class=DemoContentSeeder` secara manual untuk mengisi konten contoh di lingkungan pengembangan.
 
-## Contributing
+> Akun awal hasil seeder di lingkungan `local`: username `admin`, password `changeme123` (`owner`). Di staging/production, isi `ADMIN_DEFAULT_PASSWORD` (minimal 12 karakter) sebelum `db:seed`; seeder menolak berjalan tanpa password kuat.
+>
+> Checklist deploy lengkap: [Audit_Check.md](Audit_Check.md).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Menjalankan Pengembangan & Pengujian
 
-## Code of Conduct
+```bash
+# Menjalankan server pengembangan lokal
+php artisan serve
+npm run dev
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Menjalankan seluruh pengujian otomatis
+php artisan test
+```
 
-## Security Vulnerabilities
+## Dokumentasi Lebih Lanjut
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Panduan arsitektur, skema database, alur autentikasi, dan deployment lengkap: [DOKUMENTASI.md](DOKUMENTASI.md)
+- Daftar audit pra-produksi: [AUDIT_PRA_PRODUKSI.md](AUDIT_PRA_PRODUKSI.md)
+- Checklist code review lanjutan: [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md)
